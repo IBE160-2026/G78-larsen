@@ -95,3 +95,6 @@
   summary: Row 3 of `.docs/sensorveiledning-kravsporing.md` still reports the test count of 2026-11-25 (812 tests: 610 API, 202 e2e).
   evidence: Story 5.3 and 5.4 added tests without refreshing it; the full run on 2026-11-27 had 223 e2e tests passing (the API count is in the session log).
   status: resolved 2026-11-27 (row 3 now reads 904 tests: 680 API, 224 e2e, from `pytest --collect-only` on main after PR #32/#33).
+- source_spec: none
+  summary: Story 5.5 part 2 — group-C race tests (C2–C5 and the Seat move X→Y against a Whole-sauna booking or opposite move in Y, 100 runs each, INV-1..INV-5 after each run) plus the story's closing README changes (`thorough` profile, SM-5 note, drop SC2/SC4/FR-29..FR-33 from "Not delivered") and recorded run times.
+  evidence: Split 2026-11-27 (Lisa) from Story 5.5 at the bmad-build scope check; the Hypothesis model test ships first in spec-5-5-placement-model-test, the races follow as their own spec under the same story.
