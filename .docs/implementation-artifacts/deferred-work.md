@@ -96,5 +96,17 @@
   evidence: Story 5.3 and 5.4 added tests without refreshing it; the full run on 2026-11-27 had 223 e2e tests passing (the API count is in the session log).
   status: resolved 2026-11-27 (row 3 now reads 904 tests: 680 API, 224 e2e, from `pytest --collect-only` on main after PR #32/#33).
 - source_spec: none
-  summary: Story 5.5 part 2 — group-C race tests (C2–C5 and the Seat move X→Y against a Whole-sauna booking or opposite move in Y, 100 runs each, INV-1..INV-5 after each run) plus the story's closing README changes (`thorough` profile, SM-5 note, drop SC2/SC4/FR-29..FR-33 from "Not delivered") and recorded run times.
+  summary: Story 5.5 part 2 — group-C race tests (C2–C5 and the Seat move X→Y against a Whole-sauna booking or opposite move in Y, 100 runs each, INV-1..INV-5 after each run) plus the story's closing README changes (SM-5 note, drop SC2/SC4/FR-29..FR-33 from "Not delivered") and recorded run times; the races must fail under `BP_TEST_MUTATE=nocheck`, which the sequential model test of part 1 cannot reach (its review, 2026-12-01).
   evidence: Split 2026-11-27 (Lisa) from Story 5.5 at the bmad-build scope check; the Hypothesis model test ships first in spec-5-5-placement-model-test, the races follow as their own spec under the same story.
+
+## Deferred from: code review of spec-5-5-placement-model-test (2026-12-01)
+
+- source_spec: spec-5-5-placement-model-test
+  summary: The grading guide's test count is stale — `.docs/sensorveiledning-kravsporing.md` row 3 reads 904 tests (680 API, 224 e2e); the model test makes it 681 API.
+  evidence: Code review 2026-12-01; refresh with Story 5.5 part 2's closing README changes, when the count changes again.
+- source_spec: spec-5-5-placement-model-test
+  summary: ARCHITECTURE-SPINE's Stack table lists hypothesis 6.170.15; `uv.lock` pins 6.170.22.
+  evidence: Code review 2026-12-01; the spine lets the lock decide the version, so only the table is stale.
+- source_spec: none
+  summary: `tests/test_dr4_migrations.py::test_0013_keeps_seat_bookings_and_drops_slice_whole_bookings` fails from 2026-12-01 09:00Z on — it inserts Windows at 2026-12-01 09:00Z/10:30Z into a scratch database on the real clock, so `trg_check_whole` raises "Window has started and has Seat bookings". A time bomb in the test, not a product bug; move its Windows to a date far ahead or set the scratch database's clock.
+  evidence: Full API run during the code review of spec-5-5-placement-model-test (2026-12-01): 1 failed, 680 passed; the test does not use `world` or `reset_world`.

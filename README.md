@@ -113,6 +113,8 @@ Hele settet (over 500 tester) tar 10–15 minutter, mer første gang imagene byg
 
 `BP_TEST_MUTATE=<navn>` slår av én beskyttelse i databasen (se `MUTATIONS` i `tests/conftest.py`) for å vise at testene da feiler.
 
+Modelltesten for Plassering (`tests/test_fr31_placement_model.py`, Hypothesis) kjører med profilen `default` i hver `uv run pytest`; den grundigere profilen `thorough` velges med `HYPOTHESIS_PROFILE=thorough uv run pytest tests/test_fr31_placement_model.py` (PowerShell: `$env:HYPOTHESIS_PROFILE="thorough"; uv run pytest tests/test_fr31_placement_model.py; Remove-Item Env:HYPOTHESIS_PROFILE`, så senere kjøringer i samme skall bruker `default` igjen).
+
 ## Administrator og eksempelbookinger
 
 Første gang backend starter, legger seeden inn én Administrator (`seeds/admin.json`); en omstart overskriver aldri passordet. Testinnloggingen gjelder bare lokalt:

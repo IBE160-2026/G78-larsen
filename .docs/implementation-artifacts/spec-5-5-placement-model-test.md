@@ -2,7 +2,8 @@
 title: 'Story 5.5 (part 1): Placement holds under any sequence — the Hypothesis model test'
 type: 'feature'
 created: '2026-11-27'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: 'ccec420a2cb6c79085a16896bc988a638ab482f0'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -57,21 +58,67 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `pyproject.toml`, `uv.lock` -- add `hypothesis` to the dev group (`uv add --dev hypothesis`).
-- [ ] `.gitignore` -- add `.hypothesis/`.
-- [ ] `tests/conftest.py` -- `reset_world` helper; register and load Hypothesis profiles (`HYPOTHESIS_PROFILE`, default `default`).
-- [ ] `tests/test_fr31_placement_model.py` (new) -- the machine, its shadow model and `test_placement_model` running it with the `pool`-style fixture.
-- [ ] `README.md` -- how to run the `thorough` profile (one line, in the test section).
-- [ ] `.docs/implementation-artifacts/deferred-work.md` -- drop `thorough` from the part-2 entry's summary.
+- [x] `pyproject.toml`, `uv.lock` -- add `hypothesis` to the dev group (`uv add --dev hypothesis`).
+- [x] `.gitignore` -- add `.hypothesis/`.
+- [x] `tests/conftest.py` -- `reset_world` helper; register and load Hypothesis profiles (`HYPOTHESIS_PROFILE`, default `default`).
+- [x] `tests/test_fr31_placement_model.py` (new) -- the machine, its shadow model and `test_placement_model` running it with the `pool`-style fixture.
+- [x] `README.md` -- how to run the `thorough` profile (one line, in the test section).
+- [x] `.docs/implementation-artifacts/deferred-work.md` -- drop `thorough` from the part-2 entry's summary.
 
 **Acceptance Criteria:**
 - Given `uv run pytest tests/test_fr31_placement_model.py`, when it runs with the `default` profile, then it passes and its run time is recorded in Implementation Notes.
 - Given one store protection switched off (`BP_TEST_MUTATE`, e.g. `nocheck` or `notriggers`), when the machine runs, then it fails (it bites); the mutation tried and the outcome are recorded in Implementation Notes.
 - Given the full API layer (`uv run pytest tests --ignore=tests/e2e`), then all tests pass, including those using `world`.
 
+### Review Findings
+
+Code review 2026-12-01 (Blind Hunter, Edge Case Hunter, Verification Gap, Acceptance Auditor) of the diff `ccec420`..working tree.
+
+- [x] [Review][Patch] The `default` profile rarely reaches the Cutoffs (decided 2026-12-01, Lisa: draw the starting clock in `@initialize` from anchors before both Cutoffs / between them / past both, each far from every edge) [tests/test_fr31_placement_model.py:50]
+- [x] [Review][Patch] FR-29's room-ahead rule is rebuilt in the test file (decided 2026-12-01, Lisa: move `bookable`, `seats_left` and the open-capacity sum into `tests/placement.py` as added functions; existing ones unchanged) [tests/test_fr31_placement_model.py:107]
+- [x] [Review][Patch] `change_invalid` refusals pass without checking `reason` — the "Same target" row expects `same_target`, but `call()` asserts only the code, and `change.py:274` also raises `change_invalid` `seats_exceed` [tests/test_fr31_placement_model.py:150]
+- [x] [Review][Patch] `self.cancelled` is collected but never read — dead state; remove it or check the cancelled Bookings with it [tests/test_fr31_placement_model.py:79]
+- [x] [Review][Patch] `reset_world` does not reset `cutoff_seats`/`cutoff_whole` although the model hardcodes 12 h/72 h — a test that fails between changing and restoring them (`test_fr25_manage_link.py:363/370`) would leave false failures behind [tests/conftest.py:247]
+- [x] [Review][Patch] The README's PowerShell example leaves `HYPOTHESIS_PROFILE=thorough` set, so every later `uv run pytest` in that shell runs the 25-minute profile [README.md:116]
+- [x] [Review][Patch] `last_updated` in sprint status goes backwards (21:00 → 20:28) [.docs/implementation-artifacts/sprint-status.yaml:32]
+- [x] [Review][Patch] The `nocheck` mutation, which does not bite here, is not a condition in the part-2 entry — add "the group-C races fail under `BP_TEST_MUTATE=nocheck`" so part 2 cannot close without it (AC-2) [.docs/implementation-artifacts/deferred-work.md:99]
+- [x] [Review][Patch] Three blank lines before `@pytest.fixture` (PEP 8: two) [tests/test_fr31_placement_model.py:345]
+- [x] [Review][Defer] Test count in the grading guide is stale (904 / 680 API; now 681 API) [.docs/sensorveiledning-kravsporing.md:11] — deferred: refresh with part 2's closing README changes, when the count changes again
+- [x] [Review][Defer] ARCHITECTURE-SPINE's Stack table still lists hypothesis 6.170.15; `uv.lock` pins 6.170.22 [ARCHITECTURE-SPINE.md] — deferred: agent-context document; the spine lets the lock decide the version
+
+**Rejected:**
+- Clock drift past a :00 Cutoff (low): needs more than 10 min of real time inside one example; the clock is set afresh in each `@initialize`; a guard adds complexity for a case met only under a debugger.
+- Unknown `HYPOTHESIS_PROFILE` aborts the suite (false): a loud failure on a misconfigured variable is correct behaviour.
+- `--hypothesis-profile` conflicts (false): initial conftests register the profiles before the Hypothesis plugin's `pytest_configure` loads the CLI profile, so it works and wins.
+- Profile named `default` overrides Hypothesis's built-in (rejected): the spec names it `default`; changing it edits the spec; nothing else uses Hypothesis.
+- "Split then refund" coverage overstated (false): the matrix row itself says split Bookings are skipped; the ledger checks the non-split Whole-sauna refund, and a `SplitRefund` would fail as an unexpected exception.
+- Split flag not checked for cancelled Bookings (low): negligible; a cancelled Booking's ledger is 0 either way.
+- Database port issue untracked (false): tracked in `.logs/lisa-larsen/issues.md` (2026-11-26 and 2026-11-27).
+- Module-level globals break with xdist (low): xdist is not a dependency; one machine per module.
+- Index-based picks instead of `Bundle`s (low): design preference; the recorded shrunk example is readable.
+- `settings=settings()` redundant (false): no defect; it carries the loaded profile.
+- Ledger asserts `remedy is not None` for every cancel (false today): every cancel path in the machine sets a remedy; revisit with If-time 7.
+- README does not state run times (low): cosmetic; times are in Implementation Notes.
+- AC-2 bite comes from the counter check, not INV-1..INV-5 (false): AC-2 asks only that the machine fails; it does.
+
 ## Implementation Notes
 
+- **Profiles** (`tests/conftest.py`): `default` = `max_examples=20, stateful_step_count=25`; `thorough` = `max_examples=300, stateful_step_count=60`; both `deadline=None`. `hypothesis` 6.170.22 in the dev group.
+- **Machine:** Windows 1 and 2; each example's clock starts at one of 2026-11-27 08:50Z (24 h before the first 72-hour Cutoff), 2026-11-30 08:50Z (past both 72-hour Cutoffs, 12 h 10 min before the first 12-hour one) or 2026-12-01 00:50Z (past every Cutoff) — changed at review 2026-12-01; it was 2026-11-27 08:50Z only — and moves 1–12 h per clock rule, stopping at 2026-12-01 03:50Z (before the Windows' 06:00 Oslo Release time, every start and deadline). Cutoffs lie on :00/:30 and the clock on :50, so real seconds passing never decide a Cutoff. Each rule predicts its outcome exactly in the service's refusal order (success or one code); a Manage grant is re-issued before every Change (grants last 30 minutes, the clock moves in hours). Move targets: "other Window" 3 of 4 draws, own Window (`same_target`) 1 of 4; a Whole-sauna move targets its own Sauna half the time (every other Sauna is `price_differs`).
+- **Store-equals-model invariant** also compares each Window's stored `booked` and `seat_capacity` counters with the model. Without this, no mutation in `MUTATIONS` that only removes a backstop is visible to a sequential machine, because every service checks Seats left before writing.
+- **Default run time** (Lisa's laptop, 2026-11-27): the test call takes 34 s; `uv run pytest tests/test_fr31_placement_model.py -q` takes 36–48 s wall clock, including database creation and migration. One sample of 20 examples had 317 service calls, and every rule both succeeded and was refused at least once across runs (`cutoff_passed` was reached in some runs, not all).
+- **Mutation check** (`BP_TEST_MUTATE`):
+  - `notriggers`: **fails** at the first Seat booking (Window 1's `booked` counter stays 0 while the model has 1).
+  - `no_whole_check`: **fails**; the shrunk example is `book_seats(1, w1)` then `book_whole(Rauha, w1)`, which succeeded where `sauna_unavailable` was predicted.
+  - `nocheck`: passes (does not bite). `booked_within_capacity` is only a backstop behind the service's own Seats-left check, so only concurrency can reach it; that is part 2's group-C races.
+- **Thorough run** (2026-11-27): `HYPOTHESIS_PROFILE=thorough uv run pytest tests/test_fr31_placement_model.py` passed; the test call took 1504 s (25 min 16 s wall clock).
+- **Full API layer** (2026-11-27): `uv run pytest -x -q tests --ignore=tests/e2e` — 681 passed (the 680 before this story plus the model test) in 610 s.
+- **Matrix coverage:** the "Fill and whole" and "Same target" rows are drawn in every `default` run. The "Past Cutoff" row needs the clock rule to move at least 24 h within one example, so `default` reaches it only in some runs; `thorough` reliably does. The "Split then refund" row is checked by the ledger invariant whenever a split and a Whole-sauna cancel occur in the same example.
+- **Environment:** the default database port 55432 is inside a Windows excluded port range (55394–55493) on this machine, so `docker compose up -d --wait db` failed. The runs here used `DB_PORT=55700` with `BP_DATABASE_URL=postgresql://postgres:booking@127.0.0.1:55700/booking_dev`, which recreated the dev `db` container with that port.
+
 ## Spec Change Log
+
+- 2026-12-01 (code review, Lisa's decisions): `tests/placement.py` gains `open_capacity` and `whole_bookable` (FR-29 room ahead) so the model's predictions no longer compute Fill-order capacity in the test file; the Code Map's "Reuse, do not change" still holds for every existing function. `@initialize` draws the starting clock from three anchors so `default` reaches `cutoff_passed` in every run. After the review patches: the default run passed in 21 s (27 s wall clock); `notriggers` and `no_whole_check` still fail it; the full API layer had 680 passed and 1 failed, `test_dr4_migrations.py::test_0013_…`, a date time bomb unrelated to this change (deferred-work.md).
 
 ## Review Triage Log
 

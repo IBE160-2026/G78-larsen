@@ -65,3 +65,6 @@ config/test-switches.toml
 
 # Shared text copied from content/ by frontend/scripts/run-next.mjs (AD-17)
 frontend/content/
+
+# Hypothesis example database (AD-26)
+.hypothesis/
