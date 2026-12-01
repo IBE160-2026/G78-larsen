@@ -293,3 +293,4 @@
 - [ ] 2026-12-01 [story-5-5-model-test](938-2026-11-27-20-23-40-story-5-5-model-test.md) — ingen GitHub-issues; lag issues for store punkter fra `issues.md`, eller si i README at `issues.md` og `deferred-work.md` er sporingen (sensorveiledningen rad 1)
 - [ ] 2026-12-01 [story-5-5-model-test](938-2026-11-27-20-23-40-story-5-5-model-test.md) — ruff (lint og format) er ikke satt opp, og det finnes ingen CI (sensorveiledningen rad 5)
 - [ ] 2026-12-01 [story-5-5-model-test](938-2026-11-27-20-23-40-story-5-5-model-test.md) — kansellering og flytting av hel badstue er ikke testet i kappløp (bare sekvensielt i modelltesten); samme lås, lav risiko
+- [ ] 2026-12-01 [e2e-main](937-2026-12-01-15-49-30-e2e-main.md) — ingen unntak fra åpningstidene (jul, nyttår); Administrator kan ikke endre økter eller stenge dager før FR-38/FR-40 (If-time 7). Dokumentert i README «Ikke levert»

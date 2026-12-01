@@ -22,6 +22,7 @@ Dette er ikke bygget per i dag (DR-2). Senere epics korter ned listen.
 
 - **Suksesskriteriene SC5–SC8**: gavekort (SC5), dørkoder (SC6), medlemskap og klippekort (SC7, bare visjon) og justerbare regler (SC8).
 - **FR-34 til FR-51**: holds, gjestekontoer, innstillinger, blokker, gavekort, dørkoder og mobiloppsett (FR-29 til FR-33, hel badstue, er levert, se over). Noen regler fra den første skiva (holds og blokker, FR-35, FR-36, FR-40, FR-41) finnes i databasen og har tester, men ingen side bruker dem ennå.
+- **Unntak fra åpningstidene** (for eksempel jul og nyttår): plattformen har de samme åtte øktene, 10:00–22:00, hver dag. Administrator kan ikke endre økter eller stenge dager, så jul og nyttår kan bookes som vanlige dager. Det kommer med FR-38 (endre økter) og FR-40 (blokker).
 - **Mobildelen av SC10**. Core er laget for laptop.
 - **WCAG 1.4.10 Reflow** (innhold i 320 CSS-piksler bredde uten rulling i to retninger) er ikke oppfylt før mobiloppsettet (FR-51) finnes. Det er det eneste avviket fra WCAG 2.2 AA som de automatiske testene kjenner, og tilgjengelighetsrapporten fra e2e-testene oppgir det. De manuelle testene og funnene deres står i [`tests/manual/core-accessibility.md`](tests/manual/core-accessibility.md).
 
