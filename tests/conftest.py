@@ -72,6 +72,8 @@ MUTATIONS = {
     "noverify": "DROP TRIGGER t_verify ON windows",
     "nolock": _NOLOCK + _NOLOCK_RECOMPUTE,
     "nolock+noverify": _NOLOCK + _NOLOCK_RECOMPUTE + "DROP TRIGGER t_verify ON windows",
+    # FR-32 C2: both guards off (the Window lock and the capacity CHECK); either one alone stops the race.
+    "nolock+nocheck": _NOLOCK + _NOLOCK_RECOMPUTE + "ALTER TABLE windows DROP CONSTRAINT booked_within_capacity",
     "nohold": "ALTER TABLE windows DROP CONSTRAINT booked_within_capacity; "
               "ALTER TABLE windows ADD CONSTRAINT booked_within_capacity CHECK (booked >= 0 AND booked <= seat_capacity)",
     "nofresh": "CREATE OR REPLACE FUNCTION window_held_seats(wid int) RETURNS int LANGUAGE sql VOLATILE AS "

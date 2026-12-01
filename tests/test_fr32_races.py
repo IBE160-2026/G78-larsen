@@ -22,6 +22,11 @@ Mutation outcome (2026-12-01): under `BP_TEST_MUTATE=nolock+noverify` C4 and C5 
 drifts from the rows); under `nolock` C4 and C5 fail with `500 internal_error` (with the verify trigger still on, the
 drift is refused inside the request); under `nocheck` all pass, as expected: every service locks the Windows and re-checks before
 writing, so `booked_within_capacity` is not reachable by a race. C2, C3 and the cross-Window race pass under all three.
+C2 has two guards that each stop it alone: the Window lock, and, without it, the row lock on `windows` taken by the
+trigger's `UPDATE` (the second request waits, then `whole_bookable` refuses Lumo or `booked_within_capacity` refuses
+the Seat). Under `nolock+nocheck` (both off) C2 fails in round 0: both requests get 201. C3 and the cross-Window race
+still pass there: they check only allowed end states, and no single guard removal can break those (a give-up only
+frees Seats; a move that loses to Kajo still fits), so they prove the end state, not the guard.
 """
 
 from __future__ import annotations
