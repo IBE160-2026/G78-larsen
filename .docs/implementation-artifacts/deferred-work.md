@@ -125,3 +125,4 @@
 - source_spec: `.docs/implementation-artifacts/spec-5-5-group-c-races.md`
   summary: `.docs/sensorveiledning-kravsporing.md` still opens with "Status per 2026-10-31", and row 3's Gjenstår column still lists the parallel capacity test (FR-11) as remaining.
   evidence: Pre-existing lines the code review of spec-5-5-group-c-races noticed (2026-12-01); refresh in the freeze (row 6 plans a final pass 12.-15.12).
+  status: resolved 2026-12-01 (the header now reads "Status per 2026-12-01" and names rows 1, 4 and 5 as not refreshed since planning; row 3's Gjenstår no longer lists FR-11, which `tests/test_fr11_last_seat_race.py` covers).
