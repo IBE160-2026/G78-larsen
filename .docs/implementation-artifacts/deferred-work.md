@@ -110,3 +110,4 @@
 - source_spec: none
   summary: `tests/test_dr4_migrations.py::test_0013_keeps_seat_bookings_and_drops_slice_whole_bookings` fails from 2026-12-01 09:00Z on — it inserts Windows at 2026-12-01 09:00Z/10:30Z into a scratch database on the real clock, so `trg_check_whole` raises "Window has started and has Seat bookings". A time bomb in the test, not a product bug; move its Windows to a date far ahead or set the scratch database's clock.
   evidence: Full API run during the code review of spec-5-5-placement-model-test (2026-12-01): 1 failed, 680 passed; the test does not use `world` or `reset_world`.
+  status: resolved 2026-12-01 (the test pins the scratch database's clock to `EARLY` with `set_clock` before inserting; `tests/test_dr4_migrations.py` 15 passed).
