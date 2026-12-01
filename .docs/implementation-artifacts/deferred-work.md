@@ -95,3 +95,35 @@
   summary: Row 3 of `.docs/sensorveiledning-kravsporing.md` still reports the test count of 2026-11-25 (812 tests: 610 API, 202 e2e).
   evidence: Story 5.3 and 5.4 added tests without refreshing it; the full run on 2026-11-27 had 223 e2e tests passing (the API count is in the session log).
   status: resolved 2026-11-27 (row 3 now reads 904 tests: 680 API, 224 e2e, from `pytest --collect-only` on main after PR #32/#33).
+- source_spec: none
+  summary: Story 5.5 part 2 — group-C race tests (C2–C5 and the Seat move X→Y against a Whole-sauna booking or opposite move in Y, 100 runs each, INV-1..INV-5 after each run) plus the story's closing README changes (SM-5 note, drop SC2/SC4/FR-29..FR-33 from "Not delivered") and recorded run times; the races must fail under `BP_TEST_MUTATE=nolock+noverify` (corrected 2026-12-01 by Lisa from `nocheck`: every service locks the Windows and re-checks before writing, so `nocheck` is unreachable by a race, confirmed by the 2026-12-01 run: all 5 races pass under `nocheck`), which the sequential model test of part 1 cannot reach (its review, 2026-12-01).
+  evidence: Split 2026-11-27 (Lisa) from Story 5.5 at the bmad-build scope check; the Hypothesis model test ships first in spec-5-5-placement-model-test, the races follow as their own spec under the same story.
+  status: resolved 2026-12-01 in spec-5-5-group-c-races (`tests/test_fr32_races.py`; the mutation outcomes are in that spec's Implementation Notes).
+
+## Deferred from: code review of spec-5-5-placement-model-test (2026-12-01)
+
+- source_spec: spec-5-5-placement-model-test
+  summary: The grading guide's test count is stale — `.docs/sensorveiledning-kravsporing.md` row 3 reads 904 tests (680 API, 224 e2e); the model test makes it 681 API.
+  evidence: Code review 2026-12-01; refresh with Story 5.5 part 2's closing README changes, when the count changes again.
+  status: resolved 2026-12-01 in spec-5-5-group-c-races (row 3 now reads 910 tests: 686 API, 224 e2e, from `pytest --collect-only`).
+- source_spec: spec-5-5-placement-model-test
+  summary: ARCHITECTURE-SPINE's Stack table lists hypothesis 6.170.15; `uv.lock` pins 6.170.22.
+  evidence: Code review 2026-12-01; the spine lets the lock decide the version, so only the table is stale.
+- source_spec: none
+  summary: `tests/test_dr4_migrations.py::test_0013_keeps_seat_bookings_and_drops_slice_whole_bookings` fails from 2026-12-01 09:00Z on — it inserts Windows at 2026-12-01 09:00Z/10:30Z into a scratch database on the real clock, so `trg_check_whole` raises "Window has started and has Seat bookings". A time bomb in the test, not a product bug; move its Windows to a date far ahead or set the scratch database's clock.
+  evidence: Full API run during the code review of spec-5-5-placement-model-test (2026-12-01): 1 failed, 680 passed; the test does not use `world` or `reset_world`.
+  status: resolved 2026-12-01 (the test pins the scratch database's clock to `EARLY` with `set_clock` before inserting; `tests/test_dr4_migrations.py` 15 passed).
+
+## Deferred from: code review of spec-5-5-group-c-races (2026-12-01)
+
+- source_spec: `.docs/implementation-artifacts/spec-5-5-group-c-races.md`
+  summary: C2, C3 and the cross-Window race (Seat or move against a Whole-sauna booking) have never been seen to fail under any mutation; the guard that orders them when `nolock` removes the Window lock is not named.
+  evidence: Under `nolock+noverify`, `nolock` and `nocheck` they pass 100 of 100 (spec Implementation Notes); only C4/C5 bite through counter drift. A mutation that also drops the remaining guard (likely the shared `windows` row UPDATE plus `trg_check_whole`), or a note naming it, would settle whether these three races can catch an interleaving.
+  status: partly resolved 2026-12-01 (the guard is named: without the Window lock, the trigger's `UPDATE windows` row lock orders the two requests, and the second is refused by `whole_bookable` (Lumo, `sauna_unavailable`) or by the CHECK `booked_within_capacity` (the Seat, `no_seat_free`). New mutation `nolock+nocheck` drops both: C2 fails in round 0 with both requests 201. C3 and the cross-Window race still pass under it; they check only allowed end states that no single guard removal can break (a give-up only frees Seats; a move that loses to Kajo still fits), so they prove the end state, not the guard. Recorded in `tests/test_fr32_races.py`'s docstring and the spec's Implementation Notes).
+- source_spec: `.docs/implementation-artifacts/spec-5-5-group-c-races.md`
+  summary: No race counts how often each allowed outcome occurs over its 100 rounds, so a one-sided race (always the same winner) would pass while proving only a serial order.
+  evidence: Unverified (maybe-false, medium if true). In C5 the start is 19-34 booked and Kajo whole needs 17 or fewer ahead of it, so Kajo can win only in rare seeds. Logging per-branch counts for one run of each race settles it.
+- source_spec: `.docs/implementation-artifacts/spec-5-5-group-c-races.md`
+  summary: `.docs/sensorveiledning-kravsporing.md` still opens with "Status per 2026-10-31", and row 3's Gjenstår column still lists the parallel capacity test (FR-11) as remaining.
+  evidence: Pre-existing lines the code review of spec-5-5-group-c-races noticed (2026-12-01); refresh in the freeze (row 6 plans a final pass 12.-15.12).
+  status: resolved 2026-12-01 (the header now reads "Status per 2026-12-01" and names rows 1, 4 and 5 as not refreshed since planning; row 3's Gjenstår no longer lists FR-11, which `tests/test_fr11_last_seat_race.py` covers).

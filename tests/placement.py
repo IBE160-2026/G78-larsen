@@ -8,6 +8,8 @@ tests compare `placement(wid)` with.
 
 - `raw(pg, wid)` reads those rows in one REPEATABLE READ snapshot; `brute_force(r)` places the booked Seats (never Holds) greedily in
   Fill order over the open Saunas; `violations(rows, r)` lists every broken invariant of a Placement.
+- `open_capacity(saunas, closed)` and `whole_bookable(saunas, closed, booked, sid)` (FR-29) give the same Fill-order
+  arithmetic on plain values, for the Story 5.5 model test's predictions.
 - `assert_invariants(pg, wid)` reads `placement(wid)` and the raw rows in one snapshot and asserts that INV-1 to INV-5
   hold, that `placement(wid)` equals the brute force, and that `seats_left(wid)` equals the open Capacity minus the
   booked and held Seats.
@@ -81,6 +83,25 @@ def brute_force(r: Raw) -> list[tuple[int, str, int]]:
             left -= seats
         out.append((sid, state, seats))
     return out
+
+
+def open_capacity(saunas: list[tuple[int, int]], closed: set[int]) -> int:
+    """The Capacity of the Saunas (`(sauna_id, capacity)` in Fill order) that are not in `closed`."""
+    return sum(cap for sid, cap in saunas if sid not in closed)
+
+
+def whole_bookable(saunas: list[tuple[int, int]], closed: set[int], booked: int, sid: int) -> bool:
+    """FR-29: Sauna `sid` can be booked whole when it is not closed and the `booked` Seats fit in the open Saunas ahead
+    of it in Fill order."""
+    if sid in closed:
+        return False
+    ahead = 0
+    for s, cap in saunas:
+        if s == sid:
+            break
+        if s not in closed:
+            ahead += cap
+    return booked <= ahead
 
 
 def violations(rows: list[tuple[int, str, int]], r: Raw) -> list[str]:

@@ -15,7 +15,7 @@ from psycopg.conninfo import make_conninfo
 
 from booking_platform import config
 from booking_platform.db import migrate as migrations
-from conftest import ADMIN_URL, ROOT, TEST_URL, start_backend
+from conftest import ADMIN_URL, EARLY, ROOT, TEST_URL, set_clock, start_backend
 
 BASELINE = "a92152ded6462f5e3c2d67935593d5180206e879"  # the commit before Story 1.1
 
@@ -233,6 +233,7 @@ def test_0013_keeps_seat_bookings_and_drops_slice_whole_bookings(tmp_path, scrat
     Saunas open for Seats again, and the new columns, setting and triggers are in place."""
     migrations.migrate(scratch_db, upto(tmp_path, "0012", "before"))
     with psycopg.connect(scratch_db) as c:
+        set_clock(c, EARLY)  # before the Windows start: a started Window with Seat bookings refuses a whole_bookings row
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 20, 1), (2, 'B', 24, 2)")
         c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z')), "
                   "(tstzrange('2026-12-01 10:30Z', '2026-12-01 12:00Z'))")

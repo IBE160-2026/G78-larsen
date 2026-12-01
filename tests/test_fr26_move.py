@@ -20,6 +20,7 @@ import pytest
 
 from client import api_client
 from conftest import clear, raw_booking, set_clock, state, win_start
+from placement import assert_invariants
 from test_fr10_through_the_api import guests, parallel
 from test_fr25_manage_link import BEFORE, NOT_FOUND, SAUNA_NAMES, TOKEN, book, open_link, rows
 
@@ -480,6 +481,8 @@ def test_opposite_moves_in_parallel_never_deadlock_or_oversell(before_cutoff, pg
         assert s1["booked"] == s1["real_booked"] == 39 and s2["booked"] == s2["real_booked"] == 39, (r, s1, s2)
         assert rows(pg, "SELECT window_id FROM bookings WHERE reference IN (%s, %s) ORDER BY reference = %s",
                     (ra, rb, rb)) == [(2,), (1,)]
+        assert_invariants(pg, 1)  # FR-32 cross-Window: an opposite Seat move
+        assert_invariants(pg, 2)
 
 
 def test_opposite_moves_where_one_fits_only_after_the_other(before_cutoff, pg):
@@ -496,6 +499,8 @@ def test_opposite_moves_where_one_fits_only_after_the_other(before_cutoff, pg):
         assert s1["real_booked"] + s2["real_booked"] == 80, (r, s1, s2)  # the total is kept
         assert s1["booked"] == s1["real_booked"] <= 44 and s2["booked"] == s2["real_booked"] <= 44, (r, s1, s2)
         assert s1["real_booked"] == (41 if b.status_code == 200 else 36), (r, s1)
+        assert_invariants(pg, 1)  # FR-32 cross-Window: an opposite Seat move
+        assert_invariants(pg, 2)
 
 
 def test_a_move_races_a_new_booking_for_the_last_seats(before_cutoff, pg):

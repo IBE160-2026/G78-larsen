@@ -19,6 +19,7 @@ from pathlib import Path
 import httpx
 import psycopg
 import pytest
+from hypothesis import settings as hypothesis_settings
 from psycopg.conninfo import make_conninfo
 
 import client
@@ -43,6 +44,12 @@ WHOLE_PRICES = {1: 185000, 2: 260000, 3: 315000, 4: 395000}
 EARLY = dt.datetime(2026, 12, 1, 3, 0, tzinfo=dt.timezone.utc)  # before the 06:00 Oslo (05:00Z) Release time
 
 
+# Hypothesis profiles (AD-26): `default` fits every `uv run pytest`; `thorough` is chosen with HYPOTHESIS_PROFILE.
+hypothesis_settings.register_profile("default", max_examples=20, stateful_step_count=25, deadline=None)
+hypothesis_settings.register_profile("thorough", max_examples=300, stateful_step_count=60, deadline=None)
+hypothesis_settings.load_profile(os.environ.get("HYPOTHESIS_PROFILE", "default"))
+
+
 def win_start(k: int) -> dt.datetime:
     return WIN0 + k * dt.timedelta(minutes=90)
 
@@ -65,6 +72,8 @@ MUTATIONS = {
     "noverify": "DROP TRIGGER t_verify ON windows",
     "nolock": _NOLOCK + _NOLOCK_RECOMPUTE,
     "nolock+noverify": _NOLOCK + _NOLOCK_RECOMPUTE + "DROP TRIGGER t_verify ON windows",
+    # FR-32 C2: both guards off (the Window lock and the capacity CHECK); either one alone stops the race.
+    "nolock+nocheck": _NOLOCK + _NOLOCK_RECOMPUTE + "ALTER TABLE windows DROP CONSTRAINT booked_within_capacity",
     "nohold": "ALTER TABLE windows DROP CONSTRAINT booked_within_capacity; "
               "ALTER TABLE windows ADD CONSTRAINT booked_within_capacity CHECK (booked >= 0 AND booked <= seat_capacity)",
     "nofresh": "CREATE OR REPLACE FUNCTION window_held_seats(wid int) RETURNS int LANGUAGE sql VOLATILE AS "
@@ -226,18 +235,27 @@ def world(pg, server):
     The three Windows sit on the seed schedule's 10:00, 11:30 and 13:00 Oslo slots of 2026-12-01. No Window has been
     generated yet (`windows_generated_through` is NULL); the first Window listing generates the rest of the horizon
     and skips these three, which overlap."""
+    reset_world(pg)
+    return server
+
+
+def reset_world(pg: psycopg.Connection, clock: dt.datetime = EARLY) -> None:
+    """`world`'s fresh data, without a backend: truncate the mutable tables (`RESTART IDENTITY`, so the Windows are 1 to
+    3 and the Saunas 1 to 4), reseed the Saunas, the three Windows and the Settings, and set the clock to `clock`.
+    Shared by `world` and the FR-31 model test (AD-26)."""
+    pg.rollback()
     pg.execute("TRUNCATE releases, marks, holds, blocks, whole_bookings, idempotency_keys, payments, outbox_emails, "
                "bookings, windows, saunas, sessions, sign_in_throttle RESTART IDENTITY CASCADE")
     pg.execute("UPDATE settings SET release_on = true, release_time = '06:00', booking_deadline_minutes = 5, "
-               "booking_horizon_days = 28, windows_generated_through = NULL")
+               "booking_horizon_days = 28, cutoff_seats = interval '12 hours', cutoff_whole = interval '72 hours', "
+               "windows_generated_through = NULL")
     for i, n, cap in SAUNAS:
         pg.execute("INSERT INTO saunas (id, name, capacity, fill_order, whole_price_ore) VALUES (%s, %s, %s, %s, %s)",
                    (i, n, cap, i, WHOLE_PRICES[i]))
     for k in range(3):
         pg.execute("INSERT INTO windows (during) VALUES (tstzrange(%s, %s, '[)'))", (win_start(k), win_start(k + 1)))
     pg.commit()
-    set_clock(pg, EARLY)
-    return server
+    set_clock(pg, clock)
 
 
 @pytest.fixture
