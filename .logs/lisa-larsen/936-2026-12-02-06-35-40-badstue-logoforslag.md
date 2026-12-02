@@ -44,4 +44,23 @@ Lisa valgte logo nr. 22 og ba om at den legges inn på nettsiden som lenke til l
 - Etterpå, på lerretet: nr. 23 = nr. 10 (Saunalöyly-emblem i Finlandica) med blått fyll som stopper ved ytterste ring. Bare forslag; nettsiden bruker fortsatt nr. 22.
 
 ### Åpne punkter
-- E2e-testene er ikke kjørt etter logoendringen (Docker kjørte ikke); kjør `uv run pytest tests/e2e` før levering.
+- E2e-testene er ikke kjørt etter logoendringen (Docker kjørte ikke); kjør `uv run pytest tests/e2e` før levering. (Løst samme dag, se under.)
+
+## 2026-12-02 kl. 07:45 — Lisa Larsen
+
+### Oppgave
+Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emblemet i Finlandica, blått til ytterste ring), og tilpasse størrelsen.
+
+### Plan
+- bmad-build, oneshot: [spec-wordmark-emblem.md](../../.docs/implementation-artifacts/spec-wordmark-emblem.md).
+- Emblemet alene i Wordmark (h1 på Landing, lenke til `/` ellers), med «Saunalöyly» som visuelt skjult tekst. Størrelse målt mot førstevisningskravene på 1366 × 768.
+
+### Resultat
+- Commit `8fd6568`: `Wordmark.js` (emblem-SVG, bokstavene i ringen som konturer av Finlandica 500, generert med fontTools), `styles.css` (`--wordmark-logo-size: 240px`, railens innholdsbredde, som knappene), DESIGN.md, EXPERIENCE.md, ASSETS.md.
+- Bokstavene måtte bli konturer: som SVG-tekst ga `innerText` «SAUNALÖYLY\nSaunalöyly», og test_fr01 feilet.
+- Målt med 176 px: Landing-railen slutter på 505 px, Book seats-railen er 652 px høy; 240 px får plass.
+- Hele e2e-suiten: 223 bestått, 1 tidsavbrudd i test_fr17_outbox (admin, bruker ikke Wordmark), som bestod alene. Dermed er åpent punkt om e2e lukket.
+- Hele stakken er startet (`docker compose up`), og https://localhost:8443/ og /book-seats er åpnet i nettleseren.
+
+### Åpne punkter
+Ingen.
