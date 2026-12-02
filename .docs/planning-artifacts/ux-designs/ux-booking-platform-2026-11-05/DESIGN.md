@@ -147,7 +147,8 @@ components:
     foreground: '{colors.link}'
     decoration: underline
   wordmark:
-    foreground: '{colors.text}'
+    foreground: '{colors.link}'
+    steam: '{colors.primary}'
     type: '{typography.wordmark}'
     marginBottom: '{spacing.5}'
   rail:
@@ -394,7 +395,7 @@ Flat. There are no shadows, no blur and no layering of cards. Depth comes from t
 
 Square corners everywhere: `{rounded.none}`. Buttons, inputs, calendar days, seat buttons, notices and images all meet the page at a right angle, like a printed leaflet. The only round shapes are the native radio controls in Session rows. The 4 px and 6 px radii in the mock files belong to the mock's browser frames and swatches, not to the product.
 
-One logo exists (Lisa, 2026-12-02): a line drawing of two thin rings around three steam wisps over a bench, with no fill, drawn in `{colors.text}` so that it reads as part of the name. It sits centred over the name in the Wordmark, is decorative, and is never a separate link. No icon set exists, and the interface uses no icons. State is always said in words.
+One logo exists (Lisa, 2026-12-02): a line drawing of two thin rings around three steam wisps over a bench, with no fill. The rings and the bench are in `{colors.link}`, like the name, and the steam is in `{colors.primary}`, the button colour (option 40). The steam is decorative, so its low contrast on the page carries no meaning. It sits centred over the name in the Wordmark, is decorative, and is never a separate link. No icon set exists, and the interface uses no icons. State is always said in words.
 
 ## Components
 
@@ -404,7 +405,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 
 - **Primary button.** `{colors.primary}` fill, `{colors.on-primary}` text, 1.5 px `{colors.button-edge}` edge, `{typography.button}`, at least `{spacing.button-height}` high, `{spacing.5}` side padding, no wrapping. Full width of its column in the rail. One per page. While processing, the fill stays and only the label changes, so it does not read as unavailable.
 - **Text link.** `{colors.link}`, underlined always. Never distinguished by colour alone.
-- **Wordmark.** The 117 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" as typeset text in `{typography.wordmark}` (Finlandica 400, 52 px, the size the name had before the logo), the logo centred in the rail and the name set left, in line with the rail text under it, both in `{colors.text}`, no underline, at the top of the rail (Lisa, 2026-12-02, option 25; 40 px centred and option 30 in capitals were tried the same day).
+- **Wordmark.** The 117 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" as typeset text in `{typography.wordmark}` (Finlandica 400, 52 px, the size the name had before the logo), the logo centred in the rail and the name set left, in line with the rail text under it, the name in `{colors.link}`, no underline, at the top of the rail (Lisa, 2026-12-02, option 25, coloured as option 40; 40 px centred and option 30 in capitals were tried the same day).
 - **Rail.** `{colors.page}`, no fill or border of its own, stacked in one column: Wordmark, then the page's facts or total, the action, then notes.
 - **Rail note.** `{typography.body-sm}` in `{colors.muted}`, `{spacing.4}` apart.
 - **Text field.** Label in `{typography.label}` above, `{spacing.1}` gap. Input `{spacing.control-height}` high, `{colors.surface}`, 1 px `{colors.border}`, square. Hint in `{typography.hint}` and `{colors.muted}` below.

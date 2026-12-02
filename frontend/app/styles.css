@@ -284,15 +284,16 @@ a {
 /* ------------------------------------------------------------------ shared components */
 
 /* Wordmark (UX-DR7): the 117 px line logo centred in the rail over "Saunalöyly" as typeset text in Finlandica 400,
-   52 px as before 2026-12-02, set left so it lines up with the rail text under it (Lisa, 2026-12-02, option 25).
-   Never underlined; the logo is drawn in the text colour. On Landing it is the h1; elsewhere a link to Landing. */
+   52 px as before 2026-12-02, set left so it lines up with the rail text under it (Lisa, 2026-12-02, option 40).
+   Rings, bench and name in the link blue, the steam in the button blue; never underlined. On Landing it is the h1;
+   elsewhere a link to Landing. */
 .wordmark {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: var(--space-4);
   margin: 0 0 var(--space-5);
-  color: var(--color-text);
+  color: var(--color-link);
   text-decoration: none;
 }
 
@@ -303,6 +304,10 @@ a {
   height: var(--wordmark-logo-size);
   fill: none;
   stroke: currentColor;
+}
+
+.wordmark-steam {
+  stroke: var(--color-primary);
 }
 
 .wordmark-name {
