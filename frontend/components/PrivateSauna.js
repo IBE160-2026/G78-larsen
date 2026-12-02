@@ -476,10 +476,6 @@ export default function PrivateSauna() {
           </div>
         )}
         <div>
-          <dt>{PRIVATE.railGroup}</dt>
-          <dd>{PRIVATE.railGroupText}</dd>
-        </div>
-        <div>
           <dt>{PRIVATE.railChanges}</dt>
           <dd>{PRIVATE.railChangesText}</dd>
         </div>

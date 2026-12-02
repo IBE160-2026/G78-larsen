@@ -33,7 +33,7 @@ from .admin import db_url
 from .guest import open_session
 
 PAGE = "/private-sauna"
-LEAD = "Book a whole sauna for your group for one session. Nobody else can book it, or a seat in it."
+LEAD = "Book a whole private sauna for your group for one session."
 # Proposal K's Sauna cards (by session): name, size and price; the description is the radio's description
 OPTIONS = ["Rauha, Holds 7, NOK 1850", "Löyly, Holds 10, NOK 2600", "Kajo, Holds 12, NOK 3150",
            "Lumo, Holds 15, NOK 3950"]
@@ -186,9 +186,9 @@ def test_by_sauna_shows_a_card_per_sauna_and_one_click_chooses_the_sauna_and_the
     assert rail.get_by_role("link", name="Terms", exact=True).get_attribute("href") == "/terms"
     assert rail.get_by_role("link", name="Privacy notice", exact=True).get_attribute("href") == "/privacy"
     assert [_norm(t) for t in rail.locator("button, .button-primary").all_inner_texts()] == ["Continue booking"]
-    # the rail facts (Lisa 2026-12-02): price, the seed's Saunas with size and price, the group, the 72-hour limit
+    # the rail facts (Lisa 2026-12-02): price, the seed's Saunas with size and price, the 72-hour limit
     facts = rail.locator(".rail-facts")
-    assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Saunas", "Your group", "Changes"]
+    assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Saunas", "Changes"]
     assert [_norm(t) for t in facts.locator("li").all_inner_texts()] == [
         "Rauha, up to 7 · NOK 1850", "Löyly, up to 10 · NOK 2600", "Kajo, up to 12 · NOK 3150", "Lumo, up to 15 · NOK 3950"]
     assert "72 hours" in facts.inner_text()

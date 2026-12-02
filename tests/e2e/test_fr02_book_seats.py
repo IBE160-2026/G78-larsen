@@ -96,10 +96,10 @@ def test_the_rail_draws_the_wordmark_first_and_holds_the_notes_and_links(page: P
     assert _norm(rail.locator(".total").inner_text()) == ""  # no total before a number is chosen
     # option A2 (Lisa 2026-12-02): a label over each value; the group question links to Private sauna (FR-4)
     facts = rail.locator(".rail-facts")
-    assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Shared saunas", "Changing time"]
+    assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Shared saunas", "Changes"]
     assert [_norm(t) for t in facts.locator("dd").all_inner_texts()] == [
-        "NOK 250 per seat", f"{SEAT_STATEMENT} Want to stay together as a group? Book a private sauna",
-        "Part of your session"]
+        "NOK 250 per seat, changing time included", f"{SEAT_STATEMENT} Want to stay together as a group? Book a private sauna",
+        "Move seats or give them up for a voucher up to 12 hours before"]
     group = facts.get_by_role("link", name="Book a private sauna", exact=True)
     assert group.get_attribute("href") == "/private-sauna"
     assert rail.get_by_role("link", name="Terms", exact=True).get_attribute("href") == "/terms"

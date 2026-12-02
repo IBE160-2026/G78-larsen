@@ -259,7 +259,7 @@ export default function BookSeats({ pricePerSeatOre }) {
         {pricePerSeatOre != null && (
           <div>
             <dt>{BOOK_RAIL.price}</dt>
-            <dd>{BOOK.perSeat(nok(pricePerSeatOre))}</dd>
+            <dd>{BOOK.perSeatChanging(nok(pricePerSeatOre))}</dd>
           </div>
         )}
         <div>
@@ -272,8 +272,8 @@ export default function BookSeats({ pricePerSeatOre }) {
           </dd>
         </div>
         <div>
-          <dt>{BOOK_RAIL.changingTime}</dt>
-          <dd>{BOOK_RAIL.changingTimeValue}</dd>
+          <dt>{BOOK_RAIL.changes}</dt>
+          <dd>{BOOK_RAIL.changesText}</dd>
         </div>
       </dl>
       <Wordmark />

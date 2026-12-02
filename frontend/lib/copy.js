@@ -18,8 +18,8 @@ export const BOOK_RAIL = Object.freeze({
   sharedSaunas: 'Shared saunas',
   groupQuestion: 'Want to stay together as a group?',
   groupLink: 'Book a private sauna',
-  changingTime: 'Changing time',
-  changingTimeValue: 'Part of your session',
+  changes: 'Changes',
+  changesText: 'Move seats or give them up for a voucher up to 12 hours before',
 });
 
 // The rail's Notice when the Venue facts cannot be read (Landing, and the price on Book seats).
@@ -45,6 +45,8 @@ export const BOOK = Object.freeze({
   seatsLeft: (n) => `${seatsWord(n)} left`,
   notEnough: (left, seats) => `${seatsWord(left)} left, not enough for ${seats}`,
   perSeat: (price) => `${price} per seat`,
+  // The Book seats rail's price line (Lisa 2026-12-02): changing time folded in, so the rail fits 768 px.
+  perSeatChanging: (price) => `${price} per seat, changing time included`,
   total: (amount) => `Total ${amount}`,
   inclVat: 'incl. VAT',
   noRoomOnDate: (seats, weekday) => `No room for ${seatsWord(seats)} on ${weekday}. The nearest sessions with room:`,
@@ -358,7 +360,7 @@ export const LANDING_CHOICES = Object.freeze({
 export const PRIVATE = Object.freeze({
   heading: 'Private sauna',
   link: 'Private sauna',
-  lead: 'Book a whole sauna for your group for one session. Nobody else can book it, or a seat in it.',
+  lead: 'Book a whole private sauna for your group for one session.',
   dateQuestion: '1. Choose a date',
   view: 'View',
   bySauna: 'Show by sauna',
@@ -384,9 +386,6 @@ export const PRIVATE = Object.freeze({
   railPriceLines: ['Per sauna, for one session', 'The same however many you are'],
   railSaunas: 'Saunas',
   railSauna: (name, capacity, price) => `${name}, up to ${capacity} · ${price}`,
-  railGroup: 'Your group',
-  // Shortened from "The sauna is yours alone for the session. Changing time is part of it." so the rail fits 768 px.
-  railGroupText: 'Yours alone for the session',
   railChanges: 'Changes',
   railChangesText: 'Move or cancel up to 72 hours before the session starts',
   railSeatsQuestion: 'Want a seat instead?',

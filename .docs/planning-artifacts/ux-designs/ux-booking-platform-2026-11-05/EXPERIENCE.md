@@ -102,7 +102,8 @@ Details and Review are two separate pages. PRD §7 lists them as one, and FR-5 a
 | Continue | Rail, once |
 | Name, link to Landing | Rail, Wordmark |
 | Seat statement | Rail, under Continue, labelled "Shared saunas" after "Price" / "NOK 250 per seat"; the group sentence is the question "Want to stay together as a group?" with the link "Book a private sauna" to Private sauna (Lisa, 2026-12-02, option A2) |
-| Changing time note | Rail, labelled "Changing time" / "Part of your session" |
+| Changing time note | Rail, folded into the price: "Price" / "NOK 250 per seat, changing time included" (Lisa, 2026-12-02) |
+| Changes | Rail, labelled "Changes" / "Move seats or give them up for a voucher up to 12 hours before" (Lisa, 2026-12-02; shortened from "… before the session starts" so the page fits 768 px with the total shown) |
 | Terms and Privacy notice links | Rail |
 
 Session length stays once on Landing so first-time Guests know how long a visit lasts. On Book seats the times say it.
@@ -289,7 +290,7 @@ Prices and Saunas (Open Item 27, PRD §12 Q3; changed by Lisa 2026-11-25): every
 | "Private sauna" | The Private sauna page title is "Private sauna – Saunalöyly" and its `h1` is "Private sauna" |
 | "Private sauna: NOK 1850" | Sauna card on Landing, under the size line, only for a Sauna offered whole |
 | "A group that wants to stay together should book a private sauna." | After the Seat statement in "The saunas" on Landing. The Book seats rail asks "Want to stay together as a group?" and links "Book a private sauna" instead (Lisa, 2026-12-02) |
-| "Book a whole sauna for your group for one session. Nobody else can book it, or a seat in it." | Private sauna page, under the `h1` |
+| "Book a whole private sauna for your group for one session." (Lisa, 2026-12-02) | Private sauna page, under the `h1` |
 | "1. Choose a date" | Private sauna page, above the Date calendar |
 | "Show by sauna", "Show by session" | Private sauna page, a radio group named "View" that regroups the one listing; "Show by sauna" is chosen first |
 | "2. Choose a sauna and a session" (by sauna) / "2. Choose a session and a sauna", with "Session" and "Sauna" (by session) | Lisa 2026-11-25. By sauna (proposal H): one Sauna card per Sauna with its free sessions as buttons, one radio group for the whole listing, so one click chooses both and there is no third question. By session (proposal K): the sessions as buttons ("Session"), then the Saunas free in the chosen one as Sauna cards to choose ("Sauna") |
@@ -298,7 +299,7 @@ Prices and Saunas (Open Item 27, PRD §12 Q3; changed by Lisa 2026-11-25): every
 | "No sauna can be booked whole on {long date}." | Private sauna page, empty result (no urgency cue, NFR-9) |
 | "A booking for a fixed date cannot be withdrawn." "Up to 72 hours before the session starts, you can cancel for a refund or a voucher, or move the booking to another session." "If Saunalöyly cancels your session, you choose a refund or a voucher." | Booking terms of a Private sauna on Review, Confirmation and the confirmation email, one shared text (`content/terms-whole`, AD-12; final FR-33 wording, Lisa 2026-11-25). On Review it is followed by "The sauna is not held while you pay." |
 | "Continue booking" | Private sauna page, the rail's Primary button (as on Book seats, Story 5.2); with nothing chosen it gives an Error summary with "Choose a date" or "Choose a sauna and a session" |
-| "Price" / "Per sauna, for one session", "The same however many you are"; "Saunas" / "Rauha, up to 7 · NOK 1850" per Sauna offered whole; "Your group" / "Yours alone for the session"; "Changes" / "Move or cancel up to 72 hours before the session starts"; then "Want a seat instead? Book seats" (link) | Private sauna page, the rail under Continue, a label over each value as on Landing and Book seats (Lisa, 2026-12-02). The Sauna list comes from `GET /api/venue` and is left out if the read fails. The group line was shortened so the rail fits the first view at 1366 x 768 |
+| "Price" / "Per sauna, for one session", "The same however many you are"; "Saunas" / "Rauha, up to 7 · NOK 1850" per Sauna offered whole; "Changes" / "Move or cancel up to 72 hours before the session starts"; then "Want a seat instead? Book seats" (link) | Private sauna page, the rail under Continue, a label over each value as on Landing and Book seats (Lisa, 2026-12-02). The Sauna list comes from `GET /api/venue` and is left out if the read fails |
 | "Sauna" | Booking summary label of a Private sauna on Review, Confirmation and Manage booking, first in the summary, in place of "Seats"; the Sauna's name only, never its Capacity. The confirmation email says "Sauna: Kajo" where a Seat booking's says "Seats: 2" |
 | "This sauna can no longer be booked for this session. You have not been charged." with the Text link "Choose another sauna or session" (to the Private sauna page for the same date) | Notice on Review after `sauna_unavailable` (Story 5.2); Pay, the payment note and the Terms checkbox are removed and the Notice takes focus. After `outside_horizon` or `deadline_passed` in the Private sauna flow the Notice says "This session can no longer be booked. You have not been charged." with the same Text link, and no Nearest sessions |
 | Table "Saunas" in each Session group, columns "Sauna" and "Seats counted"; cells "7 of 7", "Booked whole · {ref}", "Blocked", "Private sauna only" | Booking list, Placement (Story 5.4), Saunas in Fill order, tabular figures, never colour alone |
