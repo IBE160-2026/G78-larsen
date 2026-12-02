@@ -128,6 +128,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Kombinasjon etter ønske (teksten i 3, designet i 6), øverst i samme artifact: dampblått kort over bildekanten med «Swim all year round» og «Warm up in the sauna, cool off in the sea, and do it again.»; variant B med etiketten «SEA · SAUNA» over. Bare forslag.
 - 5 eksempler etter ønske med teksten «Heat, steam and the open sea» i kortet fra nr. 6, øverst i samme artifact: A1 med setning under; A2 bare overskriften i et bredt, lavt kort; A3 med etiketten «SEA · SAUNA»; A4 i tre linjer, 36 px; A5 kortet til høyre over havet. «open sea» i dampblå `--color-steam-deep` unntatt i A1. Bare forslag.
 - A2 B etter ønske, først i samme artifact: A2 med hele linjen i lenkeblått #2F5A71, uten dampblått på «open sea». Bare forslag.
+- Nr. 2 B etter ønske, først i samme artifact: overskriften «Heat, steam and the open sea.» over bildet (Finlandica 44 px) med hele linjen i lenkeblått. Bare forslag.
 
 ### Åpne punkter
 Ingen.
