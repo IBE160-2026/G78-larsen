@@ -651,8 +651,9 @@ a {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-6);
   align-items: start;
-  margin: 0 var(--space-9);
-  padding: var(--space-6) 0 var(--space-7);
+  /* The line sits {spacing.4} under the band and {spacing.3} over the text, as over the Sauna names (Lisa, 2026-12-02). */
+  margin: var(--space-4) var(--space-9) 0;
+  padding: var(--space-3) 0 var(--space-7);
   border-top: 1px solid var(--color-border);
   font-size: var(--type-small-size);
   line-height: var(--type-small-line);
