@@ -127,6 +127,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etterpå, som eget artifact: 7 forslag til selgende tekst/pynt i eller over hero-bildet, som skjermbilder av første visning (1366 × 768) med CSS/HTML lagt inn via Playwright: 1 «Finnish saunas by the sea» nederst i bildet med mørk overgang; 2 «Heat, steam and the open sea.» over bildet; 3 rundt stempel «Swim all year round» med logoens doble ring; 4 «Sit in the heat. Swim in the sea. Repeat.» i himmelen; 5 faktastripe (4 badstuer, 365 dager sjøbad, 10–22); 6 dampblått kort over bildekanten «An evening by the sea»; 7 logoens dampslør over badstua med «Löyly». https://claude.ai/artifact/5BWJij4CdByHca8YbCtCa3 (kilde `heropynt/` og `hero.py` i scratchpad). Bare forslag; nettsiden er uendret.
 - Kombinasjon etter ønske (teksten i 3, designet i 6), øverst i samme artifact: dampblått kort over bildekanten med «Swim all year round» og «Warm up in the sauna, cool off in the sea, and do it again.»; variant B med etiketten «SEA · SAUNA» over. Bare forslag.
 - 5 eksempler etter ønske med teksten «Heat, steam and the open sea» i kortet fra nr. 6, øverst i samme artifact: A1 med setning under; A2 bare overskriften i et bredt, lavt kort; A3 med etiketten «SEA · SAUNA»; A4 i tre linjer, 36 px; A5 kortet til høyre over havet. «open sea» i dampblå `--color-steam-deep` unntatt i A1. Bare forslag.
+- A2 B etter ønske, først i samme artifact: A2 med hele linjen i lenkeblått #2F5A71, uten dampblått på «open sea». Bare forslag.
 
 ### Åpne punkter
 Ingen.
