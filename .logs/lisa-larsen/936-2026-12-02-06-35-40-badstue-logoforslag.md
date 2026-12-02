@@ -135,6 +135,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Nr. 2 B i samme artifact etter ønske, først: nr. 2 (dobbel lenkeblå linje) med «See you by the sea» i grått under overskriften. Bare forslag.
 - Nr. 1 B i samme artifact etter ønske, først: nr. 1 (etiketter ADDRESS / CONTACT / MORE) med «See you by the sea» i grått under overskriften. Bare forslag.
 - «See you by the sea» på landingssiden etter ønske, ellers dagens Find us (commit `ca25dd0`): `<p class="find-us-greeting">` under overskriften i `--color-muted`, 4 px under; overskrift og hilsen i en `<div>`, så de tre kolonnene er uendret. test_fr01 (linjene i Find us, også når venue-lesingen feiler), DESIGN.md og EXPERIENCE.md oppdatert. E2e fr01 + fr23: 19 bestått. Kontrollert med skjermbilde i 1366 px. Ikke pushet.
+- Pushet `main` til origin etter ønske (`6e617d9..ef6f553`, 5 commits): «See you by the sea» under Find us og loggene med Find us-forslagene.
 
 ### Åpne punkter
 Ingen.
