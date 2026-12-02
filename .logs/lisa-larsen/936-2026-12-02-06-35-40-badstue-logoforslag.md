@@ -74,6 +74,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etterpå, på lerretet: nr. 32–38, nettsidens ordmerke (logo 117 px midtstilt, navnet 52 px venstrestilt) i andre farger på strek og tekst, med en Book seats-knapp i knappeblå #B5D2E1 under for å se samspillet: lenkeblå #2F5A71 i alt; lenkeblå strek og mørk tekst; knappeblå strek og mørk tekst; kobber #8A5236 i alt; kobberstrek og mørk tekst; mosegrønn #2E6047 i alt; ringer i knappeblå med damp og tekst i lenkeblå. Bare forslag; nettsiden er uendret.
 - Nr. 39 etter ønske: ringer og tekst i lenkeblå #2F5A71, damp i knappeblå #B5D2E1. Bare forslag; nettsiden er uendret.
 - Nr. 40 etter ønske: som 39, men de to benkestrekene under dampen er lenkeblå. Bare forslag.
+- Nr. 40 på nettsiden etter ønske (commit `cbf8bea`): ringer, benk og navn i `--color-link` #2F5A71, dampen i `--color-primary` #B5D2E1 (ny regel `.wordmark-steam`). DESIGN.md og ASSETS.md oppdatert. Samme e2e-utvalg: 89 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
