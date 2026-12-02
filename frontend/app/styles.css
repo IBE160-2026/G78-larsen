@@ -41,6 +41,7 @@
   --color-bar: #B5D2E1;
   --color-on-bar: #1E2D35;
   --color-link: #2F5A71;
+  --color-steam-deep: #4F7F99; /* the end of the Wordmark name's fade, 3.9:1 on the page (Lisa, 2026-12-02) */
   --color-focus: #2F5A71;
   --color-border: #6F8693;
   --color-unavailable: #E4EBEC;
@@ -324,6 +325,17 @@ a {
   font-weight: var(--type-wordmark-weight);
   letter-spacing: var(--type-wordmark-tracking);
   overflow-wrap: anywhere;
+}
+
+/* Option H (Lisa, 2026-12-02): "Sauna" in the link blue, then "löyly" fades to a deeper steam blue. Only the fill is
+   made transparent, so forced colours and browsers without text clipping keep the plain link blue. */
+@supports ((background-clip: text) or (-webkit-background-clip: text)) {
+  .wordmark-name {
+    background: linear-gradient(90deg, var(--color-link) 45%, var(--color-steam-deep) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
 }
 
 /* Text link (UX-DR6): always underlined, never colour alone. */
