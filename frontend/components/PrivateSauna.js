@@ -243,7 +243,17 @@ export default function PrivateSauna() {
   const [pending, setPending] = useState(null); // {saunaId, windowId}: a pair from the draft, chosen once listed
   const [showErrors, setShowErrors] = useState(false);
   const [focusKey, setFocusKey] = useState(0);
+  const [venueSaunas, setVenueSaunas] = useState([]); // the rail's list: every Sauna offered whole, with its price
   const continuing = useRef(false);
+
+  // The rail's Sauna list (Lisa, 2026-12-02), from the Venue facts; left out if the read fails.
+  useEffect(() => {
+    const controller = new AbortController();
+    api('/api/venue', { signal: controller.signal })
+      .then((body) => setVenueSaunas((body.saunas || []).filter((s) => Number.isInteger(s.whole_price_ore))))
+      .catch(() => {});
+    return () => controller.abort();
+  }, []);
 
   // The date from `?date=` or the draft, and the draft's pair (UX-DR26). Read in an effect: no `window` on the server.
   useEffect(() => {
@@ -444,6 +454,39 @@ export default function PrivateSauna() {
   const rail = (
     <div className="rail-book">
       <PrimaryButton onClick={onContinue}>{PRIVATE.continue}</PrimaryButton>
+      <dl className="rail-facts">
+        <div>
+          <dt>{PRIVATE.railPrice}</dt>
+          <dd>
+            {PRIVATE.railPriceLines[0]}
+            <br />
+            {PRIVATE.railPriceLines[1]}
+          </dd>
+        </div>
+        {venueSaunas.length > 0 && (
+          <div>
+            <dt>{PRIVATE.railSaunas}</dt>
+            <dd>
+              <ul className="rail-fact-list">
+                {venueSaunas.map((s) => (
+                  <li key={s.id}>{PRIVATE.railSauna(s.name, s.capacity, nok(s.whole_price_ore))}</li>
+                ))}
+              </ul>
+            </dd>
+          </div>
+        )}
+        <div>
+          <dt>{PRIVATE.railGroup}</dt>
+          <dd>{PRIVATE.railGroupText}</dd>
+        </div>
+        <div>
+          <dt>{PRIVATE.railChanges}</dt>
+          <dd>{PRIVATE.railChangesText}</dd>
+        </div>
+      </dl>
+      <p className="rail-note">
+        {PRIVATE.railSeatsQuestion} <TextLink href="/book-seats">{PRIVATE.railSeatsLink}</TextLink>
+      </p>
       <Wordmark />
       <p className="rail-note rail-links">
         <TextLink href="/terms">Terms</TextLink>

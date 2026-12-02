@@ -379,6 +379,18 @@ export const PRIVATE = Object.freeze({
   notHeld: 'The sauna is not held while you pay.',
   unavailable: 'This sauna can no longer be booked for this session. You have not been charged.',
   chooseAnother: 'Choose another sauna or session',
+  // The rail facts (Lisa, 2026-12-02): a label over each value, as on Landing and Book seats.
+  railPrice: 'Price',
+  railPriceLines: ['Per sauna, for one session', 'The same however many you are'],
+  railSaunas: 'Saunas',
+  railSauna: (name, capacity, price) => `${name}, up to ${capacity} · ${price}`,
+  railGroup: 'Your group',
+  // Shortened from "The sauna is yours alone for the session. Changing time is part of it." so the rail fits 768 px.
+  railGroupText: 'Yours alone for the session',
+  railChanges: 'Changes',
+  railChangesText: 'Move or cancel up to 72 hours before the session starts',
+  railSeatsQuestion: 'Want a seat instead?',
+  railSeatsLink: 'Book seats',
 });
 
 // The Administrator pages (UX-DR3, UX-DR30, EXPERIENCE.md). The copy never uses the word "session" for a sign-in.

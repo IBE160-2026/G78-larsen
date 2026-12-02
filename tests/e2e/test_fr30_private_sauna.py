@@ -106,6 +106,17 @@ def labels(page: Page, group: str) -> list[str]:
     return [_norm(r.get_attribute("aria-label")) for r in page.locator(f"{group} input[type=radio]").all()]
 
 
+def test_the_rail_with_its_facts_is_in_the_first_view_at_1366x768(page: Page, base_url):
+    """Lisa 2026-12-02: the rail facts under Continue still leave the whole rail in the first view."""
+    page.set_viewport_size({"width": 1366, "height": 768})
+    open_page(page, base_url)
+    page.wait_for_selector(".rail-fact-list li")
+    for locator in (page.locator(".rail .wordmark"), page.locator(".rail .button-primary"),
+                    page.locator(".rail-facts"), page.get_by_role("link", name="Privacy notice", exact=True)):
+        box = locator.bounding_box()
+        assert box and box["y"] >= 0 and box["y"] + box["height"] <= 768, box
+
+
 def test_landing_link_with_the_keyboard_reaches_the_page_with_focus_on_its_heading(page: Page, base_url):
     page.goto(base_url + "/")
     a11y.tab_to(page, page.get_by_role("link", name="Book private sauna", exact=True))
@@ -162,6 +173,8 @@ def test_by_sauna_shows_a_card_per_sauna_and_one_click_chooses_the_sauna_and_the
     assert page.locator("#saunas input:checked").get_attribute("aria-label") == "Rauha, 11:30 to 13:00"
     a11y.press(page, "Tab")  # out of the listing: the rail's Continue (Story 5.2) is the next stop
     assert page.evaluate("document.activeElement.textContent") == "Continue booking"
+    a11y.press(page, "Tab")  # the rail facts' link back to Book seats (Lisa 2026-12-02)
+    assert page.evaluate("document.activeElement.textContent") == "Book seats"
     a11y.press(page, "Tab")
     assert page.evaluate("document.activeElement.className") == "wordmark"
 
@@ -173,6 +186,13 @@ def test_by_sauna_shows_a_card_per_sauna_and_one_click_chooses_the_sauna_and_the
     assert rail.get_by_role("link", name="Terms", exact=True).get_attribute("href") == "/terms"
     assert rail.get_by_role("link", name="Privacy notice", exact=True).get_attribute("href") == "/privacy"
     assert [_norm(t) for t in rail.locator("button, .button-primary").all_inner_texts()] == ["Continue booking"]
+    # the rail facts (Lisa 2026-12-02): price, the seed's Saunas with size and price, the group, the 72-hour limit
+    facts = rail.locator(".rail-facts")
+    assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Saunas", "Your group", "Changes"]
+    assert [_norm(t) for t in facts.locator("li").all_inner_texts()] == [
+        "Rauha, up to 7 · NOK 1850", "Löyly, up to 10 · NOK 2600", "Kajo, up to 12 · NOK 3150", "Lumo, up to 15 · NOK 3950"]
+    assert "72 hours" in facts.inner_text()
+    assert rail.get_by_role("link", name="Book seats", exact=True).get_attribute("href") == "/book-seats"
 
 
 def test_by_session_shows_the_sessions_then_the_free_saunas_as_cards(page: Page, base_url, day):

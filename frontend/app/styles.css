@@ -401,6 +401,12 @@ a {
   margin-top: var(--space-2);
 }
 
+.rail-fact-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
 .rail-fact {
   margin-top: var(--space-4);
   font-size: var(--type-body-sm-size);
