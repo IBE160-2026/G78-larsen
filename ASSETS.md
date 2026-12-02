@@ -29,7 +29,7 @@ Both fonts are self-hosted in `frontend/public/fonts/` and loaded through `@font
 
 ## Logo
 
-The logo is original work made for this project (Lisa, 2026-12-02, option 30 of the logo sketches), so no licence applies. It is drawn as an inline SVG in `frontend/components/Wordmark.js`, with no file and no request of its own, in the text colour from the tokens in `frontend/app/styles.css`. The name under it, "SAUNALÖYLY" in capitals, is outlines of the self-hosted Finlandica (weight 400, generated once with fontTools), which the SIL OFL 1.1 allows.
+The logo is original work made for this project (Lisa, 2026-12-02, option 25 of the logo sketches), so no licence applies. It is drawn as an inline SVG in `frontend/components/Wordmark.js`, with no file and no request of its own, in the text colour from the tokens in `frontend/app/styles.css`. The name under it is typeset text in the self-hosted Finlandica.
 
 | Drawing | Used on | Source | Alt text |
 |---|---|---|---|
