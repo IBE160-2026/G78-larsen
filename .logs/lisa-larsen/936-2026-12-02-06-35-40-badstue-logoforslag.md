@@ -110,6 +110,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Ingress 8 (21 px Light) og 9 (22 px Light) på lerretet etter ønske, linjehøyde 1,45, bredde 620 px. Sammen med 24 px Light og 20 px Regular i `ingress-21-22.html`. Bare forslag.
 - Ingress 10 (23 px Light) på lerretet etter ønske. 21–24 px Light side om side i `ingress-21-24.html`. Bare forslag.
 - Ingressen om löyly på landingssiden etter ønske (commit `80a1f64`): 22 px Light, linjehøyde 1,45 (token `--type-lead-*`, før 30 / 1,3), linjebredde 620 px (`--measure-lead` 732 px med sidemargene, før 800). DESIGN.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
+- Etter ønske (commit `5955379`): ingressen 24 px Light, uten maksbredde, så linjene følger bildet og vinduet, med samme marg som resten av siden (56 px på hver side, `--space-9`); høyre kant flukter med kolonnene i «Before you come». `--measure-lead` fjernet. Kontrollert på 1366 og 1920 px. DESIGN.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
