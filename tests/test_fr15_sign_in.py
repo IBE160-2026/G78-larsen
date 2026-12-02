@@ -130,12 +130,16 @@ def test_a_wrong_password_and_an_unknown_email_get_the_same_answer(world, pg):
 def test_five_failures_lock_the_email_for_15_minutes_even_with_the_right_password(world, pg):
     with api_client(world) as c:
         for i in range(1, 6):
+            if i == 5:
+                (before,) = one(pg, "SELECT app_now()")
             wrong = sign_in(c, password=f"wrong password number {i}")
             assert wrong.json() == REFUSED
+        (after,) = one(pg, "SELECT app_now()")
         failures, locked_until = throttle(pg)
         assert failures == 5 and locked_until is not None
-        (now,) = one(pg, "SELECT app_now()")
-        assert dt.timedelta(minutes=14, seconds=59) < locked_until - now <= dt.timedelta(minutes=15)
+        # the lock is app_now() + 15 minutes at the fifth attempt, which ran between `before` and `after`
+        # (app_now() moves with the real clock, so no fixed tolerance holds on a loaded machine)
+        assert before + dt.timedelta(minutes=15) <= locked_until <= after + dt.timedelta(minutes=15)
 
         set_clock(pg, EARLY + dt.timedelta(minutes=10))
         r = sign_in(c)

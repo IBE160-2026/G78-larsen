@@ -26,8 +26,10 @@ def test_a_hold_ends_at_the_booking_deadline_when_that_comes_first(api, pg):
     """FR-35: the Hold ends at the earlier of 10 minutes and the Booking deadline (start + 5 min by default)."""
     set_clock(pg, win_start(0) + dt.timedelta(minutes=2))  # the deadline is 3 minutes away
     assert api.post("/api/holds", json=dict(window_id=1, seats=2)).status_code == 200
-    got = hold_len(pg, api.session_id)
-    assert dt.timedelta(minutes=2, seconds=59) <= got <= dt.timedelta(minutes=3), got
+    # the Hold ends exactly at the deadline; its length is 3 minutes less the time the request took
+    (expires_at,) = pg.execute("SELECT expires_at FROM holds WHERE session_id = %s", (api.session_id,)).fetchone()
+    assert expires_at == win_start(0) + dt.timedelta(minutes=5)
+    assert hold_len(pg, api.session_id) <= dt.timedelta(minutes=3)
 
 
 def private_pairs(api, date="2026-12-01") -> set[tuple[int, int]]:
