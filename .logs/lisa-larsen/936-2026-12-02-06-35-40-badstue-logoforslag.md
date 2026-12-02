@@ -105,6 +105,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etterpå, på lerretet: Navn A–F, «löyly» i egen farge i ordmerket, vist i landingskolonnen: dampens blå #B5D2E1 (1,4:1); lys dampblå #6B93A8 (3,0:1); dyp dampblå #4F7F99 (3,9:1); «Sauna» mørk #26353D med «löyly» lenkeblå; kobber #8A5236 (5,7:1); grå #4C5D66 (6,2:1). Side om side i `navn-preview.html`. Bare forslag; nettsiden er uendret.
 - Navn G og H på lerretet etter ønske: C med gradvis overgang fra lenkeblå #2F5A71 til dyp dampblå #4F7F99 (CSS `background-clip: text`), G over hele ordet, H med overgangen fra «löyly». Side om side med C i `navn-c.html`. Bare forslag.
 - Navn H på nettsiden etter ønske (commit `661cfa0`): `.wordmark-name` får `linear-gradient(90deg, --color-link 45%, --color-steam-deep 100%)` med `background-clip: text` og `-webkit-text-fill-color: transparent` inne i `@supports`, så tvungne farger og eldre nettlesere beholder lenkeblått. Nytt token `--color-steam-deep: #4F7F99` (3,9:1). DESIGN.md oppdatert. E2e fr01, fr02, fr05, fr22, fr23, fr30: 90 bestått (axe inkludert). Ikke pushet.
+- Pushet `main` til origin etter ønske (fra `7dbcf8d`, med denne loggen): Changes-teksten på Book seats, Private sauna-tekstene og navnet med fargeovergang.
 
 ### Åpne punkter
 Ingen.
