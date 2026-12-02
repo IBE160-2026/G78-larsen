@@ -109,6 +109,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etterpå, på lerretet: 7 design for ingressen om löyly under hero-bildet, vist med bildet og «Before you come» (Ingress 1–7, og dagens som referanse): 24 px Light; 20 px Regular; 18 px grå som bildetekst; etikett «LÖYLY» over 20 px Light; Finlandica 26 px; 22 px Light med knappeblå kant; delt med forklaringen i Finlandica 28 px og resten i 18 px grå. Side om side i `ingress-preview.html`. Bare forslag; nettsiden er uendret.
 - Ingress 8 (21 px Light) og 9 (22 px Light) på lerretet etter ønske, linjehøyde 1,45, bredde 620 px. Sammen med 24 px Light og 20 px Regular i `ingress-21-22.html`. Bare forslag.
 - Ingress 10 (23 px Light) på lerretet etter ønske. 21–24 px Light side om side i `ingress-21-24.html`. Bare forslag.
+- Ingressen om löyly på landingssiden etter ønske (commit `80a1f64`): 22 px Light, linjehøyde 1,45 (token `--type-lead-*`, før 30 / 1,3), linjebredde 620 px (`--measure-lead` 732 px med sidemargene, før 800). DESIGN.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
