@@ -24,4 +24,5 @@ def all_emails(c: psycopg.Connection) -> list[tuple]:
         "CROSS JOIN LATERAL (SELECT o.booking_id IS NOT NULL AND retention_due(o.booking_id) AS due) m "
         "CROSS JOIN settings s "
         "ORDER BY o.created_at DESC, o.id DESC",
-        {"cleared": CLEARED}).fetchall()
+        {"cleared": CLEARED},
+    ).fetchall()

@@ -64,7 +64,9 @@ def test_a_file_without_a_row_is_named(tmp_path):
     (tmp_path / "fonts").mkdir()
     (tmp_path / "fonts" / "listed.woff2").write_bytes(b"x")
     (tmp_path / "unlisted.jpg").write_bytes(b"x")
-    text = "| File | Source |\n|---|---|\n| `fonts/listed.woff2` | somewhere |\n\nProse naming `unlisted.jpg` is no row.\n"
+    text = (
+        "| File | Source |\n|---|---|\n| `fonts/listed.woff2` | somewhere |\n\nProse naming `unlisted.jpg` is no row.\n"
+    )
     assert missing_rows(tmp_path, text) == ["unlisted.jpg"]
 
 
@@ -79,6 +81,8 @@ def test_a_row_without_a_file_or_a_source_is_named(tmp_path):
     (tmp_path / "images").mkdir()
     (tmp_path / "images" / "here.jpg").write_bytes(b"x")
     (tmp_path / "images" / "unsourced.jpg").write_bytes(b"x")
-    text = ("| File | Source |\n|---|---|\n| `images/here.jpg` | [photo](https://example.org/p) |\n"
-            "| `images/gone.jpg` | [photo](https://example.org/q) |\n| `images/unsourced.jpg` | taken by us |\n")
+    text = (
+        "| File | Source |\n|---|---|\n| `images/here.jpg` | [photo](https://example.org/p) |\n"
+        "| `images/gone.jpg` | [photo](https://example.org/q) |\n| `images/unsourced.jpg` | taken by us |\n"
+    )
     assert missing_files(tmp_path, text) == ["images/gone.jpg (no such file)", "images/unsourced.jpg (no source link)"]

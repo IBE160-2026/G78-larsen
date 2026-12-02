@@ -5,10 +5,10 @@
   created one. It passes the same-origin check like every POST (the app's RequestGuard).
 - `router`: every route reached through a grant lives under `/api/manage/{reference}`, behind the one dependency
   `require_grant`. No grant, no session, another Booking and an unknown reference are all `404 not_found`; a Manage
-  route never answers `401`. `POST …/seats/move` is the Seat move (FR-26, AD-29) and `POST …/seats/voucher` the
-  Voucher instead of Seats (FR-27, AD-29, AD-30); `POST …/whole/cancel` cancels a Whole-sauna booking for a refund
-  or a Voucher (FR-33, AD-31) and `POST …/whole/move` moves it (FR-33, AD-23), with `GET …/whole/move-list?date=` as
-  its listing (AD-24; no lock, no key). Each POST needs an `Idempotency-Key` (AD-9); a route of the other kind of Booking is `404
+  route never answers `401`. `POST …/seats/move` is the Seat move (FR-26, AD-29) and `POST …/seats/voucher` the Voucher
+  instead of Seats (FR-27, AD-29, AD-30); `POST …/whole/cancel` cancels a Whole-sauna booking for a refund or a Voucher
+  (FR-33, AD-31) and `POST …/whole/move` moves it (FR-33, AD-23), with `GET …/whole/move-list?date=` as its listing
+  (AD-24; no lock, no key). Each POST needs an `Idempotency-Key` (AD-9); a route of the other kind of Booking is `404
   not_found` (AD-28).
 """
 
@@ -50,8 +50,13 @@ def read(booking_id: int = Depends(require_grant)):
 
 
 @router.post("/seats/move")
-def move_seats(reference: str, body: MoveIn, idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
-               booking_id: int = Depends(require_grant), s: sessions.Session | None = Depends(current_session)):
+def move_seats(
+    reference: str,
+    body: MoveIn,
+    idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
+    booking_id: int = Depends(require_grant),
+    s: sessions.Session | None = Depends(current_session),
+):
     """Move all or some Seats to another Window (FR-26). The grant was checked by the router's dependency (so the
     session exists) and is checked again inside the transaction. A repeat with the same key from the same session
     returns the first outcome."""
@@ -59,18 +64,26 @@ def move_seats(reference: str, body: MoveIn, idempotency_key: Annotated[uuid.UUI
 
 
 @router.post("/seats/voucher")
-def give_up_seats(reference: str, body: VoucherIn,
-                  idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
-                  booking_id: int = Depends(require_grant), s: sessions.Session | None = Depends(current_session)):
+def give_up_seats(
+    reference: str,
+    body: VoucherIn,
+    idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
+    booking_id: int = Depends(require_grant),
+    s: sessions.Session | None = Depends(current_session),
+):
     """Give up some or all Seats for a Voucher (FR-27); all Seats cancel the Booking. The grant is checked again inside
     the transaction. A repeat with the same key from the same session returns the first outcome (no second Voucher)."""
     return change.voucher(s.id, booking_id, reference, body.seats, body.version, idempotency_key)
 
 
 @router.post("/whole/cancel")
-def cancel_whole(reference: str, body: WholeCancelIn,
-                 idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
-                 booking_id: int = Depends(require_grant), s: sessions.Session | None = Depends(current_session)):
+def cancel_whole(
+    reference: str,
+    body: WholeCancelIn,
+    idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
+    booking_id: int = Depends(require_grant),
+    s: sessions.Session | None = Depends(current_session),
+):
     """Cancel a Whole-sauna booking for a refund or a Voucher (FR-33). The grant is checked again inside the
     transaction. A repeat with the same key from the same session returns the first outcome (no second refund or
     Voucher)."""
@@ -78,13 +91,17 @@ def cancel_whole(reference: str, body: WholeCancelIn,
 
 
 @router.post("/whole/move")
-def move_whole(reference: str, body: WholeMoveIn, idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
-               booking_id: int = Depends(require_grant), s: sessions.Session | None = Depends(current_session)):
+def move_whole(
+    reference: str,
+    body: WholeMoveIn,
+    idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
+    booking_id: int = Depends(require_grant),
+    s: sessions.Session | None = Depends(current_session),
+):
     """Move a Whole-sauna booking to another session, keeping its Sauna or picking another at the same price (FR-33).
     The grant is checked again inside the transaction. A repeat with the same key from the same session returns the
     first outcome."""
-    return change.whole_move(s.id, booking_id, reference, body.window_id, body.sauna_id, body.version,
-                             idempotency_key)
+    return change.whole_move(s.id, booking_id, reference, body.window_id, body.sauna_id, body.version, idempotency_key)
 
 
 @router.get("/whole/move-list")

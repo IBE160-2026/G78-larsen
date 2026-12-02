@@ -6,8 +6,9 @@ plain Python Placement worked out from the raw store rows (the Saunas, the activ
 capacity rows, the Blocks and, through `mark_closed`, the marks, releases and clock), used only as the reference the
 tests compare `placement(wid)` with.
 
-- `raw(pg, wid)` reads those rows in one REPEATABLE READ snapshot; `brute_force(r)` places the booked Seats (never Holds) greedily in
-  Fill order over the open Saunas; `violations(rows, r)` lists every broken invariant of a Placement.
+- `raw(pg, wid)` reads those rows in one REPEATABLE READ snapshot; `brute_force(r)` places the booked Seats (never
+  Holds) greedily in Fill order over the open Saunas; `violations(rows, r)` lists every broken invariant of a
+  Placement.
 - `open_capacity(saunas, closed)` and `whole_bookable(saunas, closed, booked, sid)` (FR-29) give the same Fill-order
   arithmetic on plain values, for the Story 5.5 model test's predictions.
 - `assert_invariants(pg, wid)` reads `placement(wid)` and the raw rows in one snapshot and asserts that INV-1 to INV-5
@@ -27,6 +28,7 @@ OPEN, WHOLE, BLOCKED, MARKED = "open", "whole", "blocked", "marked"
 @dataclass
 class Raw:
     """The raw rows of one Window that Placement is derived from."""
+
     saunas: list[tuple[int, int]]  # (sauna_id, capacity) in Fill order
     booked: int  # Seats of the active Seat bookings
     held: int  # Seats of the unexpired Holds
@@ -46,19 +48,35 @@ class Raw:
 
 def _read_raw(pg: psycopg.Connection, wid: int) -> Raw:
     saunas = pg.execute("SELECT id, capacity FROM saunas ORDER BY fill_order").fetchall()
-    booked = pg.execute("SELECT COALESCE(SUM(seats), 0) FROM bookings WHERE window_id = %s AND kind = 'seats' "
-                        "AND status = 'active'", (wid,)).fetchone()[0]
-    held = pg.execute("SELECT COALESCE(SUM(seats), 0) FROM holds WHERE window_id = %s AND expires_at > app_now()",
-                      (wid,)).fetchone()[0]
+    booked = pg.execute(
+        "SELECT COALESCE(SUM(seats), 0) FROM bookings WHERE window_id = %s AND kind = 'seats' AND status = 'active'",
+        (wid,),
+    ).fetchone()[0]
+    held = pg.execute(
+        "SELECT COALESCE(SUM(seats), 0) FROM holds WHERE window_id = %s AND expires_at > app_now()", (wid,)
+    ).fetchone()[0]
     whole = {r[0] for r in pg.execute("SELECT sauna_id FROM whole_bookings WHERE window_id = %s", (wid,))}
     w_lo, w_hi = pg.execute("SELECT lower(during), upper(during) FROM windows WHERE id = %s", (wid,)).fetchone()
     # Both are '[)' ranges: they overlap when each starts before the other ends.
-    blocked = {sid for sid, lo, hi in pg.execute("SELECT sauna_id, lower(during), upper(during) FROM blocks")
-               if (lo is None or lo < w_hi) and (hi is None or w_lo < hi)}
-    marked = {sid for (sid,) in pg.execute("SELECT sauna_id FROM marks WHERE window_id = %s AND mark_closed(%s, sauna_id)",
-                                           (wid, wid))}
-    return Raw(saunas=[(s, c) for s, c in saunas], booked=int(booked), held=int(held), whole=whole, blocked=blocked,
-               marked=marked)
+    blocked = {
+        sid
+        for sid, lo, hi in pg.execute("SELECT sauna_id, lower(during), upper(during) FROM blocks")
+        if (lo is None or lo < w_hi) and (hi is None or w_lo < hi)
+    }
+    marked = {
+        sid
+        for (sid,) in pg.execute(
+            "SELECT sauna_id FROM marks WHERE window_id = %s AND mark_closed(%s, sauna_id)", (wid, wid)
+        )
+    }
+    return Raw(
+        saunas=[(s, c) for s, c in saunas],
+        booked=int(booked),
+        held=int(held),
+        whole=whole,
+        blocked=blocked,
+        marked=marked,
+    )
 
 
 def raw(pg: psycopg.Connection, wid: int) -> Raw:
@@ -128,7 +146,7 @@ def violations(rows: list[tuple[int, str, int]], r: Raw) -> list[str]:
     open_rows = [(sid, seats) for sid, state, seats in rows if state == OPEN]
     for i, (sid, seats) in enumerate(open_rows):
         if seats < caps[sid]:
-            later = [(s, n) for s, n in open_rows[i + 1:] if n]
+            later = [(s, n) for s, n in open_rows[i + 1 :] if n]
             if later:
                 out.append(f"INV-5: Sauna {sid} has room ({seats} of {caps[sid]}) while later Saunas hold {later}")
     return out

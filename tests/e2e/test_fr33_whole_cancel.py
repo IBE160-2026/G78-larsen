@@ -28,7 +28,8 @@ from . import a11y, trust
 from .admin import db_url, no_throttle  # noqa: F401 (fixture)
 from .guest import free_windows, open_session
 from .test_fr26_move import db  # noqa: F401 (fixture)
-from .test_fr27_voucher import CODE, _booking_list, _group, _long, _norm, _open_manage as _open_seat_manage, _summary
+from .test_fr27_voucher import CODE, _booking_list, _group, _long, _norm, _summary
+from .test_fr27_voucher import _open_manage as _open_seat_manage
 from .test_fr30_private_sauna import listing_of
 
 LINK = re.compile(r"(?m)^(https://\S+/manage#t=[A-Za-z0-9_-]{43})$")
@@ -36,8 +37,10 @@ NOTHING_YET = "Nothing changes until you confirm."
 NO_MONEY = "No money is paid back. The voucher can pay for a new booking until it expires."
 SIMULATED = "Simulated payment: no money moves"
 STILL_WORKS = "The Manage link in your booking confirmation email still works."
-VOUCHER_ROWS = ("() => [...document.querySelectorAll('section.confirming-step dt')]"
-                ".some(d => d.textContent.trim() === 'Voucher value')")
+VOUCHER_ROWS = (
+    "() => [...document.querySelectorAll('section.confirming-step dt')]"
+    ".some(d => d.textContent.trim() === 'Voucher value')"
+)
 
 
 def _pair(base_url: str, window: dict, name: str) -> dict:
@@ -55,8 +58,18 @@ def _book_whole(page: Page, window: dict, sauna: dict, **fields) -> dict:
                headers: {'Content-Type': 'application/json', 'Idempotency-Key': key}, body: JSON.stringify(body)});
              return [r.status, await r.json()];
            }""",
-        {"body": {"kind": "whole", "window_id": window["id"], "sauna_id": sauna["id"], "name": "Olav Berg",
-                  "email": "olav@example.com", **fields}, "key": str(uuid.uuid4())})
+        {
+            "body": {
+                "kind": "whole",
+                "window_id": window["id"],
+                "sauna_id": sauna["id"],
+                "name": "Olav Berg",
+                "email": "olav@example.com",
+                **fields,
+            },
+            "key": str(uuid.uuid4()),
+        },
+    )
     assert status == 201, body
     return body
 
@@ -72,7 +85,8 @@ def _voucher(page: Page, base_url: str, window: dict) -> str:
                body: JSON.stringify({seats: 1, version: 0})});
              return [r.status, await r.json()];
            }""",
-        {"ref": reference, "key": str(uuid.uuid4())})
+        {"ref": reference, "key": str(uuid.uuid4())},
+    )
     assert status == 200, body
     return CODE.search(body["emails"][0]["body"]).group(1)
 
@@ -106,10 +120,13 @@ def _notes(page: Page) -> list[str]:
 
 
 def _state(db, reference: str) -> tuple:
-    row = db.execute("SELECT b.status, b.version, (SELECT count(*) FROM whole_bookings wb WHERE wb.booking_id = b.id), "
-                     "(SELECT count(*) FROM payments p WHERE p.booking_id = b.id AND p.direction = 'refund'), "
-                     "(SELECT count(*) FROM vouchers v WHERE v.booking_id = b.id) "
-                     "FROM bookings b WHERE b.reference = %s", (reference,)).fetchone()
+    row = db.execute(
+        "SELECT b.status, b.version, (SELECT count(*) FROM whole_bookings wb WHERE wb.booking_id = b.id), "
+        "(SELECT count(*) FROM payments p WHERE p.booking_id = b.id AND p.direction = 'refund'), "
+        "(SELECT count(*) FROM vouchers v WHERE v.booking_id = b.id) "
+        "FROM bookings b WHERE b.reference = %s",
+        (reference,),
+    ).fetchone()
     db.rollback()
     return row
 
@@ -118,8 +135,7 @@ def _session(window: dict) -> str:
     return f"{_long(dt.date.fromisoformat(window['date']))}, {window['start'][11:16]}–{window['end'][11:16]}"
 
 
-def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(page: Page, browser, base_url, db,
-                                                                              stack):
+def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(page: Page, browser, base_url, db, stack):
     window = free_windows(base_url)[2]
     kajo = _pair(base_url, window, "Kajo")
     page.set_viewport_size({"width": 1366, "height": 768})
@@ -131,8 +147,9 @@ def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(pa
     # the Manage page: until when, and the one Change of this spec
     until = page.locator(".manage-until")
     until.wait_for()
-    assert re.fullmatch(r"You can change this booking until \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\.",
-                        _norm(until.inner_text()))
+    assert re.fullmatch(
+        r"You can change this booking until \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\.", _norm(until.inner_text())
+    )
     assert page.get_by_role("link", name="Move seats").count() == 0
     assert page.get_by_role("link", name="Give up seats for a voucher").count() == 0
     a11y.check_axe(page)
@@ -143,8 +160,10 @@ def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(pa
     assert key and re.fullmatch(r"[0-9a-f-]{36}", key)
     assert _norm(page.locator("#remedy legend").inner_text()) == "What do you want back?"
     options = [_norm(t) for t in page.locator("#remedy label").all_inner_texts()]
-    assert options == ["A refund Paid back the way you paid.",
-                       "A voucher A voucher for the full NOK 3150, valid for one year."]
+    assert options == [
+        "A refund Paid back the way you paid.",
+        "A voucher A voucher for the full NOK 3150, valid for one year.",
+    ]
     assert page.locator("input[name=remedy]:checked").count() == 0
     assert page.locator("section.confirming-step").count() == 0
     a11y.tab_to(page, page.locator("#remedy-refund"))
@@ -163,8 +182,12 @@ def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(pa
     assert page.locator("#remedy-voucher").is_checked()
     page.wait_for_function(VOUCHER_ROWS)
     rows = _summary(page)
-    assert rows == {"Sauna": "Kajo", "Session": _session(window), "Voucher value": "NOK 3150",
-                    "Valid until": _long(last)}
+    assert rows == {
+        "Sauna": "Kajo",
+        "Session": _session(window),
+        "Voucher value": "NOK 3150",
+        "Valid until": _long(last),
+    }
     assert _notes(page) == [NO_MONEY, NOTHING_YET]
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
@@ -203,8 +226,11 @@ def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(pa
     page.wait_for_url(f"{base_url}/manage/{reference}")
     page.locator(".manage-cancelled").wait_for()
     line = _norm(page.locator(".manage-cancelled").inner_text())
-    assert re.fullmatch(r"This booking was cancelled on \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\. You chose a refund, "
-                        r"which was sent by email\.", line), line
+    assert re.fullmatch(
+        r"This booking was cancelled on \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\. You chose a refund, "
+        r"which was sent by email\.",
+        line,
+    ), line
     assert page.get_by_role("link", name="Cancel booking").count() == 0
     assert page.locator(".manage-until").count() == 0
     a11y.check_axe(page)
@@ -223,8 +249,10 @@ def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(pa
         assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Refund", cells[6]), cells[6]
         history = _norm(_group(admin, window).locator("tr.booking-history").inner_text())
         assert re.fullmatch(r"Cancelled on \d\d\.\d\d\.\d{4} \d\d:\d\d for a refund", history), history
-        assert _norm(_group(admin, window).locator(".session-group-figures").inner_text()) == \
-            "Seat capacity 44 · Seats booked 0 · Seats left 44"
+        assert (
+            _norm(_group(admin, window).locator(".session-group-figures").inner_text())
+            == "Seat capacity 44 · Seats booked 0 · Seats left 44"
+        )
         a11y.check_axe(admin)
     finally:
         admin.context.close()
@@ -255,7 +283,11 @@ def test_a_partly_voucher_paid_private_sauna_is_cancelled_for_a_voucher(page: Pa
     rows = _summary(page)
     assert list(rows) == ["Sauna", "Session", "Refund to card", "New voucher", "Valid until"]
     assert (rows["Sauna"], rows["Refund to card"], rows["New voucher"], rows["Valid until"]) == (
-        "Rauha", "NOK 1600", "NOK 250", _long(last))
+        "Rauha",
+        "NOK 1600",
+        "NOK 250",
+        _long(last),
+    )
     a11y.check_axe(page)
 
     # the voucher: the full total, one year
@@ -263,8 +295,12 @@ def test_a_partly_voucher_paid_private_sauna_is_cancelled_for_a_voucher(page: Pa
     assert page.locator("#remedy-voucher").is_checked()
     page.wait_for_function(VOUCHER_ROWS)
     rows = _summary(page)
-    assert rows == {"Sauna": "Rauha", "Session": _session(windows[5]), "Voucher value": "NOK 1850",
-                    "Valid until": _long(last)}
+    assert rows == {
+        "Sauna": "Rauha",
+        "Session": _session(windows[5]),
+        "Voucher value": "NOK 1850",
+        "Valid until": _long(last),
+    }
     assert _state(db, reference) == ("active", 0, 1, 0, 0)
     a11y.tab_to(page, page.get_by_role("button", name="Cancel booking"))
     page.keyboard.press("Enter")
@@ -281,7 +317,8 @@ def test_a_partly_voucher_paid_private_sauna_is_cancelled_for_a_voucher(page: Pa
     page.goto(f"{base_url}/manage/{reference}")
     page.locator(".manage-cancelled").wait_for()
     assert _norm(page.locator(".manage-cancelled").inner_text()).endswith(
-        "You chose a voucher, which was sent by email.")
+        "You chose a voucher, which was sent by email."
+    )
 
     admin = _booking_list(browser, base_url, windows[5]["date"])
     try:
@@ -321,7 +358,8 @@ def test_a_stale_version_renews_the_step_with_a_new_key(page: Page, base_url, db
     assert _norm(changed.inner_text()) == "This booking was changed in the meantime. Check it and choose again."
     page.wait_for_function(
         f"(old) => {{ const k = sessionStorage.getItem('draft:change:{reference}:cancel'); return !!k && k !== old; }}",
-        arg=first_key)
+        arg=first_key,
+    )
     assert page.locator("input[name=remedy]:checked").count() == 0
     assert page.locator("section.confirming-step").count() == 0
     assert _state(db, reference) == ("active", 1, 1, 0, 0)  # nothing has changed
@@ -335,8 +373,10 @@ def test_a_stale_version_renews_the_step_with_a_new_key(page: Page, base_url, db
     assert _state(db, reference) == ("cancelled", 2, 0, 1, 0)
 
 
-CUTOFF_72 = re.compile(r"This booking can no longer be changed\. Changes are only possible until 72 hours before the "
-                       r"session starts\.")
+CUTOFF_72 = re.compile(
+    r"This booking can no longer be changed\. Changes are only possible until 72 hours before the "
+    r"session starts\."
+)
 
 
 def test_after_the_72_hour_cutoff_the_pages_give_the_reason(page: Page, base_url, stack):
@@ -351,10 +391,13 @@ def test_after_the_72_hour_cutoff_the_pages_give_the_reason(page: Page, base_url
     reference = paid["booking"]["reference"]
     link = LINK.search(paid["emails"][0]["body"]).group(1)
     with psycopg.connect(db_url(stack)) as c:
-        start = c.execute("SELECT lower(w.during) FROM bookings b JOIN windows w ON w.id = b.window_id "
-                          "WHERE b.reference = %s", (reference,)).fetchone()[0]
-        shift = c.execute("SELECT %s::timestamptz - interval '72 hours' + interval '1 minute' - app_now()",
-                          (start,)).fetchone()[0]
+        start = c.execute(
+            "SELECT lower(w.during) FROM bookings b JOIN windows w ON w.id = b.window_id WHERE b.reference = %s",
+            (reference,),
+        ).fetchone()[0]
+        shift = c.execute(
+            "SELECT %s::timestamptz - interval '72 hours' + interval '1 minute' - app_now()", (start,)
+        ).fetchone()[0]
         c.execute("UPDATE clock SET off = off + %s", (shift,))
         c.execute("UPDATE sessions SET expires_at = expires_at + %s WHERE expires_at <> 'infinity'", (shift,))
         c.commit()
@@ -389,5 +432,6 @@ def test_after_the_72_hour_cutoff_the_pages_give_the_reason(page: Page, base_url
                        body: JSON.stringify({remedy: 'refund', version: 0})});
                      return [r.status, await r.json()];
                    }""",
-                {"ref": reference, "key": str(uuid.uuid4())})
+                {"ref": reference, "key": str(uuid.uuid4())},
+            )
             assert status == 200, body

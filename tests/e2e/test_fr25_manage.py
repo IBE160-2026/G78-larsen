@@ -31,7 +31,8 @@ def sample_link(stack) -> tuple[str, str, str]:
         body, reference = c.execute(
             "SELECT o.body, b.reference FROM outbox_emails o JOIN bookings b ON b.id = o.booking_id "
             "WHERE o.recipient = %s AND o.subject LIKE 'Booking confirmed:%%' ORDER BY o.id LIMIT 1",
-            (SAMPLE,)).fetchone()
+            (SAMPLE,),
+        ).fetchone()
     m = LINK.search(body)
     assert m, body
     return m.group(1), m.group(2), reference
@@ -61,8 +62,10 @@ def test_the_sample_link_from_the_outbox_opens_the_booking(page: Page, base_url,
     labels = page.locator(".summary-row dt").all_inner_texts()
     assert labels == ["Date", "Session", "Seats", "Total"]
     assert page.locator(".summary").inner_text().count("@") == 0  # no name or email on the page
-    assert re.fullmatch(r"You can change this booking until \w+day \d{1,2} \w+ \d{4} at \d\d:\d\d\.",
-                        page.locator(".manage-until").inner_text())
+    assert re.fullmatch(
+        r"You can change this booking until \w+day \d{1,2} \w+ \d{4} at \d\d:\d\d\.",
+        page.locator(".manage-until").inner_text(),
+    )
     assert page.locator("button").count() == 0  # the page itself changes nothing: Changes are links to their steps
     assert page.get_by_role("link", name="Move seats").get_attribute("href") == f"/manage/{reference}/move"
     others = [u for u in requests if not (u == base_url or u.startswith(base_url + "/"))]
@@ -75,11 +78,14 @@ def test_the_sample_link_from_the_outbox_opens_the_booking(page: Page, base_url,
 
 
 def test_after_the_cutoff_the_page_gives_the_approved_reason(page: Page, base_url, stack):
-    """The clock moves (`clock.off`) to one hour before the sample's session: past its 12-hour Cutoff, before its end."""
+    """The clock moves (`clock.off`) to one hour before the sample's session: past its 12-hour Cutoff, before its
+    end."""
     link, _token, reference = sample_link(stack)
     with psycopg.connect(db_url(stack)) as c:
-        start = c.execute("SELECT lower(w.during) FROM bookings b JOIN windows w ON w.id = b.window_id "
-                          "WHERE b.reference = %s", (reference,)).fetchone()[0]
+        start = c.execute(
+            "SELECT lower(w.during) FROM bookings b JOIN windows w ON w.id = b.window_id WHERE b.reference = %s",
+            (reference,),
+        ).fetchone()[0]
         shift = c.execute("SELECT %s::timestamptz - interval '1 hour' - app_now()", (start,)).fetchone()[0]
         c.execute("UPDATE clock SET off = off + %s", (shift,))
         c.execute("UPDATE sessions SET expires_at = expires_at + %s WHERE expires_at <> 'infinity'", (shift,))
@@ -89,7 +95,8 @@ def test_after_the_cutoff_the_page_gives_the_approved_reason(page: Page, base_ur
             notice = page.locator(".notice")
             assert notice.inner_text().strip() == (
                 "This booking can no longer be changed. Changes are only possible until 12 hours before the session "
-                "starts."), notice.inner_text()
+                "starts."
+            ), notice.inner_text()
             assert page.locator(".manage-until").count() == 0
             assert page.get_by_role("link", name="Move seats").count() == 0  # no Change offered (Story 4.2)
             a11y.check_axe(page)
@@ -165,8 +172,12 @@ def test_a_failed_open_shows_the_heading_and_a_notice_not_not_available(page: Pa
 def test_caddy_marks_the_manage_pages_and_api_noindex_and_no_referrer(base_url, stack):
     _link, _token, reference = sample_link(stack)
     with httpx.Client(base_url=base_url, verify=trust.context(), timeout=30, headers={"Origin": base_url}) as c:
-        answers = [c.get("/manage"), c.get(f"/manage/{reference}"), c.get(f"/api/manage/{reference}"),
-                   c.post("/api/manage/open", json={"token": "not-a-real-token"})]
+        answers = [
+            c.get("/manage"),
+            c.get(f"/manage/{reference}"),
+            c.get(f"/api/manage/{reference}"),
+            c.post("/api/manage/open", json={"token": "not-a-real-token"}),
+        ]
     assert [r.status_code for r in answers] == [200, 200, 404, 404]
     for r in answers:
         assert r.headers.get("x-robots-tag") == "noindex", r.url

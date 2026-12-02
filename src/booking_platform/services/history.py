@@ -40,8 +40,26 @@ def of_bookings(c: psycopg.Connection, booking_ids: list[int], tz: ZoneInfo) -> 
     out: dict[int, list[dict]] = {bid: [] for bid in booking_ids}
     if not booking_ids:
         return out
-    for (_cid, bid, action, at, seats, fw, fw_start, fw_end, tw, tw_start, tw_end,
-         new_reference, voucher_value, kind, fs, fs_name, ts, ts_name) in q.history_of(c, booking_ids):
+    for (
+        _cid,
+        bid,
+        action,
+        at,
+        seats,
+        fw,
+        fw_start,
+        fw_end,
+        tw,
+        tw_start,
+        tw_end,
+        new_reference,
+        voucher_value,
+        kind,
+        fs,
+        fs_name,
+        ts,
+        ts_name,
+    ) in q.history_of(c, booking_ids):
         entry = {
             "action": action,
             "at": at.astimezone(tz).isoformat(),

@@ -18,15 +18,15 @@ are the two opposite-move races in `test_fr26_move.py`, which assert the invaria
   worker right after its response, and at the end. The round number is the seed.
 - Cross-Window: a Seat move from Window 1 to Window 2 against Kajo whole in Window 2.
 
-Mutation outcome (2026-12-01): under `BP_TEST_MUTATE=nolock+noverify` C4 and C5 fail (the stored `booked` counter
-drifts from the rows); under `nolock` C4 and C5 fail with `500 internal_error` (with the verify trigger still on, the
-drift is refused inside the request); under `nocheck` all pass, as expected: every service locks the Windows and re-checks before
+Mutation outcome (2026-12-01): under `BP_TEST_MUTATE=nolock+noverify` C4 and C5 fail (the stored `booked` counter drifts
+from the rows); under `nolock` C4 and C5 fail with `500 internal_error` (with the verify trigger still on, the drift is
+refused inside the request); under `nocheck` all pass, as expected: every service locks the Windows and re-checks before
 writing, so `booked_within_capacity` is not reachable by a race. C2, C3 and the cross-Window race pass under all three.
 C2 has two guards that each stop it alone: the Window lock, and, without it, the row lock on `windows` taken by the
-trigger's `UPDATE` (the second request waits, then `whole_bookable` refuses Lumo or `booked_within_capacity` refuses
-the Seat). Under `nolock+nocheck` (both off) C2 fails in round 0: both requests get 201. C3 and the cross-Window race
-still pass there: they check only allowed end states, and no single guard removal can break those (a give-up only
-frees Seats; a move that loses to Kajo still fits), so they prove the end state, not the guard.
+trigger's `UPDATE` (the second request waits, then `whole_bookable` refuses Lumo or `booked_within_capacity` refuses the
+Seat). Under `nolock+nocheck` (both off) C2 fails in round 0: both requests get 201. C3 and the cross-Window race still
+pass there: they check only allowed end states, and no single guard removal can break those (a give-up only frees Seats;
+a move that loses to Kajo still fits), so they prove the end state, not the guard.
 """
 
 from __future__ import annotations
@@ -38,10 +38,10 @@ import psycopg
 from conftest import clear, state
 from placement import assert_invariants, seats_of
 from test_fr10_through_the_api import guests, parallel
+from test_fr25_manage_link import rows
 from test_fr26_move import before_cutoff, fill, move, opened  # noqa: F401
 from test_fr27_voucher_for_seats import give_up
 from test_fr29_whole_booking import KAJO, LUMO, book_whole
-from test_fr25_manage_link import rows
 
 ROUNDS = 100  # FR-11 repetitions
 
@@ -159,15 +159,17 @@ def test_c5_a_mix_of_seat_bookings_give_ups_and_whole_sauna_bookings(before_cuto
                 except AssertionError as e:
                     raise AssertionError((r, label)) from e
                 return res
+
             return go
 
-        fns = ([lambda c=c, n=n: c.book(1, n) for c, n in zip(bookers, sizes)]
-               + [lambda c=c, ref=ref, n=n: give_up(c, ref, n) for c, ref, n in zip(holders, refs, gives)]
-               + [lambda: book_whole(groups[0], 1, KAJO), lambda: book_whole(groups[1], 1, LUMO)])
+        fns = (
+            [lambda c=c, n=n: c.book(1, n) for c, n in zip(bookers, sizes, strict=True)]
+            + [lambda c=c, ref=ref, n=n: give_up(c, ref, n) for c, ref, n in zip(holders, refs, gives, strict=True)]
+            + [lambda: book_whole(groups[0], 1, KAJO), lambda: book_whole(groups[1], 1, LUMO)]
+        )
         try:
-            labels = ([f"book {n}" for n in sizes] + [f"give up {n}" for n in gives]
-                      + ["Kajo whole", "Lumo whole"])
-            res = parallel([checked(conn, fn, label) for conn, fn, label in zip(conns, fns, labels)])
+            labels = [f"book {n}" for n in sizes] + [f"give up {n}" for n in gives] + ["Kajo whole", "Lumo whole"]
+            res = parallel([checked(conn, fn, label) for conn, fn, label in zip(conns, fns, labels, strict=True)])
         finally:
             close(*holders, *bookers, *groups, *conns)
         seat_res, give_res, whole_res = res[:2], res[2:4], res[4:]
@@ -178,7 +180,7 @@ def test_c5_a_mix_of_seat_bookings_give_ups_and_whole_sauna_bookings(before_cuto
         for x in whole_res:
             assert x.status_code == 201 or (x.status_code == 409 and error(x) == "sauna_unavailable"), (r, x.text)
         got = check_window(pg, 1, r)
-        booked = start + 4 + sum(n for n, x in zip(sizes, seat_res) if x.status_code == 201) - sum(gives)
+        booked = start + 4 + sum(n for n, x in zip(sizes, seat_res, strict=True) if x.status_code == 201) - sum(gives)
         assert state(pg, 1)["real_booked"] == booked, (r, got, booked)
         assert (got[2] is None) == (whole_res[0].status_code == 201), (r, got)
         assert (got[3] is None) == (whole_res[1].status_code == 201), (r, got)

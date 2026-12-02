@@ -43,8 +43,10 @@ def test_core_raising_a_booking_after_the_fact_is_refused(api, pg):
     for _ in range(8):  # Bookings of 5, so one raised by 5 still holds at most 10 Seats (`bookings_kind_shape`)
         assert api.book(1, 5).status_code == 201
     with pytest.raises(errors.CheckViolation) as e:
-        pg.execute("UPDATE bookings SET seats = seats + 5, total_ore = (seats + 5) * price_per_seat_ore "
-                   "WHERE id = (SELECT min(id) FROM bookings)")  # the value follows, so only capacity can refuse it
+        pg.execute(
+            "UPDATE bookings SET seats = seats + 5, total_ore = (seats + 5) * price_per_seat_ore "
+            "WHERE id = (SELECT min(id) FROM bookings)"
+        )  # the value follows, so only capacity can refuse it
         pg.commit()
     pg.rollback()
     assert e.value.diag.constraint_name == "booked_within_capacity"
@@ -80,17 +82,32 @@ def test_whole_sauna_bookings_and_blocks_change_the_capacity_the_store_enforces(
 def test_a_block_that_would_leave_too_little_capacity_is_refused_by_the_api_as_well(api, admin, pg):
     fill(api, 40)  # Sauna 4 (the last in the Fill order) is the one that gives up Seats
     st = win_start(0)
-    r = admin.post("/api/admin/blocks", json=dict(sauna_id=4, start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()))
+    r = admin.post(
+        "/api/admin/blocks",
+        json=dict(sauna_id=4, start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()),
+    )
     assert r.status_code == 409 and r.json()["detail"]["error"] in ("no_seat_free", "rule_refused")
     assert left(api) == 4
 
 
 def test_holds_count_in_the_store(api, pg):
-    accepted(pg, "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 40, NULL, app_now() + interval '5 minutes')")
+    accepted(
+        pg,
+        "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 40, NULL, app_now() + interval "
+        "'5 minutes')",
+    )
     assert left(api) == 4
     refused(pg, raw_booking(1, 5))
-    refused(pg, "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 5, NULL, app_now() + interval '5 minutes')")
-    refused(pg, "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 1, NULL, app_now() + interval '11 minutes')")
+    refused(
+        pg,
+        "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 5, NULL, app_now() + interval "
+        "'5 minutes')",
+    )
+    refused(
+        pg,
+        "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 1, NULL, app_now() + interval "
+        "'11 minutes')",
+    )
     accepted(pg, raw_booking(1, 4))
     set_clock(pg, EARLY + dt.timedelta(minutes=6))  # the Hold has expired, no cleanup has run
     assert left(api) == 40
@@ -100,7 +117,9 @@ def test_holds_count_in_the_store(api, pg):
 def test_marks_and_the_release_time_in_the_store(api, pg):
     accepted(pg, "INSERT INTO marks (window_id, sauna_id) VALUES (1, 4)")  # Sauna 4 closed for Seats: 29 left
     assert left(api) == 29
-    refused(pg, "INSERT INTO releases (window_id, sauna_id, released_at) VALUES (1, 4, app_now())")  # cannot be forged early
+    refused(
+        pg, "INSERT INTO releases (window_id, sauna_id, released_at) VALUES (1, 4, app_now())"
+    )  # cannot be forged early
     fill(api, 29)
     set_clock(pg, EARLY + dt.timedelta(hours=2, minutes=5))  # 05:05Z = 06:05 Oslo: the Release time has passed
     assert left(api) == 15  # the marked Sauna is open for Seats again

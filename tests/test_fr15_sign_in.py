@@ -25,7 +25,7 @@ from argon2 import PasswordHasher
 
 from booking_platform import db
 from booking_platform.services import auth, sessions
-from client import ADMIN_LOGIN, COOKIE, _TLS, api_client, sign_in, token_hash
+from client import _TLS, ADMIN_LOGIN, COOKIE, api_client, sign_in, token_hash
 from conftest import EARLY, set_clock
 
 EMAIL, PASSWORD = ADMIN_LOGIN["email"], ADMIN_LOGIN["password"]
@@ -46,8 +46,11 @@ def throttle(pg, email=EMAIL) -> tuple | None:
 
 
 def session_row(pg, token: str) -> tuple | None:
-    return one(pg, "SELECT id, role, account_id, expires_at - app_now() FROM sessions WHERE token_hash = %s",
-               (token_hash(token),))
+    return one(
+        pg,
+        "SELECT id, role, account_id, expires_at - app_now() FROM sessions WHERE token_hash = %s",
+        (token_hash(token),),
+    )
 
 
 # ------------------------------------------------------------------ the correct password
@@ -116,8 +119,9 @@ def test_a_wrong_password_and_an_unknown_email_get_the_same_answer(world, pg):
         assert r.status_code == 401 and r.json() == REFUSED, r.text
         assert "set-cookie" not in r.headers
     assert wrong.content == unknown.content
-    assert {k: v for k, v in wrong.headers.items() if k != "date"} == \
-           {k: v for k, v in unknown.headers.items() if k != "date"}
+    assert {k: v for k, v in wrong.headers.items() if k != "date"} == {
+        k: v for k, v in unknown.headers.items() if k != "date"
+    }
     assert throttle(pg) == (1, None)
     assert throttle(pg, "nobody@saunaloyly.example") == (1, None)  # known or not, every email is counted
     assert session_row(pg, token)[1:3] == ("guest", None)  # nothing changed on the session
@@ -137,8 +141,9 @@ def test_five_failures_lock_the_email_for_15_minutes_even_with_the_right_passwor
         r = sign_in(c)
         assert r.status_code == 401 and r.json() == REFUSED  # the right password, but locked
         assert r.content == wrong.content  # byte-identical to a wrong password
-        assert {k: v for k, v in r.headers.items() if k != "date"} == \
-               {k: v for k, v in wrong.headers.items() if k != "date"}
+        assert {k: v for k, v in r.headers.items() if k != "date"} == {
+            k: v for k, v in wrong.headers.items() if k != "date"
+        }
         assert throttle(pg) == (6, locked_until)  # counted, and the lock is not extended
 
         set_clock(pg, EARLY + dt.timedelta(minutes=15, seconds=1))
@@ -191,14 +196,18 @@ def test_without_a_session_sign_in_is_no_session_and_touches_no_throttle_row(wor
     assert one(pg, "SELECT count(*) FROM sessions") == (0,)
 
 
-@pytest.mark.parametrize("body", [
-    {"email": EMAIL},
-    {"email": EMAIL, "password": PASSWORD, "role": "admin"},
-    {"email": "x" * 255, "password": PASSWORD},
-    {"email": EMAIL, "password": "p" * 1025},
-    {"email": EMAIL + "\u0000", "password": PASSWORD},
-    {"email": EMAIL, "password": PASSWORD + "\u0000"},
-], ids=["no-password", "extra-field", "long-email", "long-password", "nul-email", "nul-password"])
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"email": EMAIL},
+        {"email": EMAIL, "password": PASSWORD, "role": "admin"},
+        {"email": "x" * 255, "password": PASSWORD},
+        {"email": EMAIL, "password": "p" * 1025},
+        {"email": EMAIL + "\u0000", "password": PASSWORD},
+        {"email": EMAIL, "password": PASSWORD + "\u0000"},
+    ],
+    ids=["no-password", "extra-field", "long-email", "long-password", "nul-email", "nul-password"],
+)
 def test_a_malformed_body_is_invalid_input_and_writes_nothing(api, pg, body):
     r = api.post("/api/admin/sign-in", json=body)
     assert r.status_code == 422 and r.json()["detail"]["error"] == "invalid_input", r.text
@@ -212,17 +221,28 @@ def test_a_password_of_1024_characters_is_an_ordinary_refusal(api):
 
 @pytest.mark.parametrize("headers", [{"Origin": "http://evil.example"}, {}], ids=["evil", "none"])
 def test_cross_origin_sign_in_and_sign_out_are_refused_and_write_nothing(admin, api, world, pg, headers):
-    before = one(pg, "SELECT (SELECT count(*) FROM sessions), (SELECT array_agg((failures, locked_until)::text) "
-                     "FROM sign_in_throttle)")
-    for token, path, body in [(api.token, "/api/admin/sign-in", {"email": EMAIL, "password": PASSWORD}),
-                              (api.token, "/api/admin/sign-in", {"email": EMAIL, "password": "wrong password!!"}),
-                              (admin.token, "/api/admin/sign-out", None)]:
+    before = one(
+        pg,
+        "SELECT (SELECT count(*) FROM sessions), (SELECT array_agg((failures, locked_until)::text) "
+        "FROM sign_in_throttle)",
+    )
+    for token, path, body in [
+        (api.token, "/api/admin/sign-in", {"email": EMAIL, "password": PASSWORD}),
+        (api.token, "/api/admin/sign-in", {"email": EMAIL, "password": "wrong password!!"}),
+        (admin.token, "/api/admin/sign-out", None),
+    ]:
         with httpx.Client(base_url=world, headers=headers, verify=_TLS) as c:
             c.cookies.set(COOKIE, token, domain=httpx.URL(world).host)
             r = c.post(path, json=body)
         assert r.status_code == 403 and r.json() == {"detail": {"error": "cross_origin"}}, r.text
-    assert one(pg, "SELECT (SELECT count(*) FROM sessions), (SELECT array_agg((failures, locked_until)::text) "
-                   "FROM sign_in_throttle)") == before
+    assert (
+        one(
+            pg,
+            "SELECT (SELECT count(*) FROM sessions), (SELECT array_agg((failures, locked_until)::text) "
+            "FROM sign_in_throttle)",
+        )
+        == before
+    )
     assert session_row(pg, api.token)[1] == "guest"
     assert admin.get("/api/admin/me").status_code == 200
 
@@ -240,8 +260,7 @@ def test_sign_out_deletes_the_row_and_clears_the_cookie(admin, world, pg):
     assert one(pg, "SELECT count(*) FROM sessions WHERE id = %s", (sid,)) == (0,)
     with httpx.Client(base_url=world, headers={"Origin": world}, verify=_TLS) as stale:
         stale.cookies.set(COOKIE, token, domain=httpx.URL(world).host)
-        for method, path in [("GET", "/api/admin/me"), ("POST", "/api/admin/sign-out"),
-                             ("POST", "/api/admin/marks")]:
+        for method, path in [("GET", "/api/admin/me"), ("POST", "/api/admin/sign-out"), ("POST", "/api/admin/marks")]:
             r = stale.request(method, path, json={"window_id": 1, "sauna_id": 1} if path.endswith("marks") else None)
             assert r.status_code == 401 and r.json() == NOT_SIGNED_IN, (path, r.text)
     assert one(pg, "SELECT count(*) FROM marks") == (0,)

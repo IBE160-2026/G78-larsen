@@ -78,8 +78,10 @@ def api_client(base: str, *, session: bool = True, origin: str | None = None, ti
 
 def sign_in(c: ApiClient, email: str | None = None, password: str | None = None) -> httpx.Response:
     """`POST /api/admin/sign-in`, by default with the seeded Administrator's login."""
-    body = {"email": ADMIN_LOGIN["email"] if email is None else email,
-            "password": ADMIN_LOGIN["password"] if password is None else password}
+    body = {
+        "email": ADMIN_LOGIN["email"] if email is None else email,
+        "password": ADMIN_LOGIN["password"] if password is None else password,
+    }
     return c.post("/api/admin/sign-in", json=body)
 
 

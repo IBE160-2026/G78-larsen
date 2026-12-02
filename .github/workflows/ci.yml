@@ -1,0 +1,39 @@
+# CI: ruff (lint and format) and the API tests on every pull request and on main.
+# The e2e layer (tests/e2e/, the whole compose stack with Playwright) is not run here; see README "Tester".
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1  # setup-uv publishes no major-version tag
+      - run: uv sync --locked
+      - run: uv run ruff check --output-format=github .
+      - run: uv run ruff format --check .
+
+  api-tests:
+    name: API tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # test_dr4_migrations compares 0001_core.sql with the schema in git history
+      - uses: astral-sh/setup-uv@v10.4.1  # setup-uv publishes no major-version tag
+      - run: uv sync --locked
+      # the session fixture starts the `db` service itself (docker compose up -d --wait db)
+      - run: uv run pytest --ignore=tests/e2e -q

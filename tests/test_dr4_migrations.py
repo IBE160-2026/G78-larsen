@@ -48,10 +48,16 @@ def scratch_db():
 
 def test_0001_is_the_slices_schema_unchanged():
     try:
-        old = subprocess.run(["git", "rev-parse", f"{BASELINE}:src/booking_platform/schema.sql"], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.strip()
-        new = subprocess.run(["git", "hash-object", "migrations/0001_core.sql"], cwd=ROOT,
-                             capture_output=True, text=True, check=True).stdout.strip()
+        old = subprocess.run(
+            ["git", "rev-parse", f"{BASELINE}:src/booking_platform/schema.sql"],
+            cwd=ROOT,
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        new = subprocess.run(
+            ["git", "hash-object", "migrations/0001_core.sql"], cwd=ROOT, capture_output=True, text=True, check=True
+        ).stdout.strip()
     except (OSError, subprocess.CalledProcessError) as e:
         pytest.skip(f"git history is not available: {e}")
     assert new == old
@@ -143,23 +149,38 @@ def test_0006_backfills_legacy_bookings_and_counts_only_active_ones(tmp_path, sc
     with psycopg.connect(scratch_db) as c:
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 20, 1), (2, 'B', 24, 2)")
         c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z'))")
-        c.execute("INSERT INTO bookings (window_id, seats, guest, created_at) VALUES "
-                  "(1, 3, '  Ada  ', '2026-11-01 12:00Z'), (1, 40, '', '2026-11-02 12:00Z')")
+        c.execute(
+            "INSERT INTO bookings (window_id, seats, guest, created_at) VALUES "
+            "(1, 3, '  Ada  ', '2026-11-01 12:00Z'), (1, 40, '', '2026-11-02 12:00Z')"
+        )
     # up to 0012: 0013 limits a Seat booking to 10 Seats and adds triggers of its own (tested in test_0013_...)
     assert "0006_bookings_pay.sql" in migrations.migrate(scratch_db, upto(tmp_path, "0012"))
     with psycopg.connect(scratch_db) as c:
-        rows = c.execute("SELECT id, reference, name, email, price_per_seat_ore, total_ore, status, "
-                         "entry_time = created_at, session_id FROM bookings ORDER BY id").fetchall()
-        assert rows == [(1, "00000001", "Ada", "unknown@example.invalid", 25000, 75000, "active", True, None),
-                        (2, "00000002", "Guest", "unknown@example.invalid", 25000, 1000000, "active", True, None)]
-        assert c.execute("SELECT count(*) FROM information_schema.columns "
-                         "WHERE table_name = 'bookings' AND column_name = 'guest'").fetchone()[0] == 0
+        rows = c.execute(
+            "SELECT id, reference, name, email, price_per_seat_ore, total_ore, status, "
+            "entry_time = created_at, session_id FROM bookings ORDER BY id"
+        ).fetchall()
+        assert rows == [
+            (1, "00000001", "Ada", "unknown@example.invalid", 25000, 75000, "active", True, None),
+            (2, "00000002", "Guest", "unknown@example.invalid", 25000, 1000000, "active", True, None),
+        ]
+        assert (
+            c.execute(
+                "SELECT count(*) FROM information_schema.columns "
+                "WHERE table_name = 'bookings' AND column_name = 'guest'"
+            ).fetchone()[0]
+            == 0
+        )
         assert c.execute("SELECT seats_left(1)").fetchone()[0] == 1
-        c.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', cancel_remedy = 'voucher' "
-                  "WHERE id = 2")  # the trigger fires on status (0012: a cancellation records when, why and the remedy)
+        c.execute(
+            "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', cancel_remedy "
+            "= 'voucher' "
+            "WHERE id = 2"
+        )  # the trigger fires on status (0012: a cancellation records when, why and the remedy)
         assert c.execute("SELECT booked, seats_left(1) FROM windows WHERE id = 1").fetchone() == (3, 41)
-        triggers = c.execute("SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass "
-                             "AND NOT tgisinternal ORDER BY tgname").fetchall()
+        triggers = c.execute(
+            "SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass AND NOT tgisinternal ORDER BY tgname"
+        ).fetchall()
         assert triggers == [("a_lock_bookings",), ("b_cancelled_frozen",), ("t_bookings",)]  # 0012 adds the second
         with pytest.raises(psycopg.errors.CheckViolation):
             c.execute("UPDATE bookings SET status = 'gone' WHERE id = 1")
@@ -177,10 +198,15 @@ def test_0011_keeps_existing_keys_and_emails_and_adds_the_change_columns(tmp_pat
     with psycopg.connect(scratch_db) as c:
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 20, 1)")
         c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z'))")
-        c.execute("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-                  "VALUES (1, 2, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 50000)")
-        c.execute("INSERT INTO idempotency_keys (key, endpoint, request_hash, booking_id) "
-                  "VALUES (gen_random_uuid(), 'POST /api/bookings', %s, 1)", (b"h" * 32,))
+        c.execute(
+            "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+            "VALUES (1, 2, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 50000)"
+        )
+        c.execute(
+            "INSERT INTO idempotency_keys (key, endpoint, request_hash, booking_id) "
+            "VALUES (gen_random_uuid(), 'POST /api/bookings', %s, 1)",
+            (b"h" * 32,),
+        )
         c.execute("INSERT INTO outbox_emails (recipient, subject, body, booking_id) VALUES ('a', 's', 'b', 1)")
     upto = tmp_path / "upto-0011"  # 0012 adds a trigger of its own (tested in test_0012_...)
     shutil.copytree(before, upto)
@@ -190,8 +216,9 @@ def test_0011_keeps_existing_keys_and_emails_and_adds_the_change_columns(tmp_pat
         assert c.execute("SELECT booking_id, change_id FROM idempotency_keys").fetchall() == [(1, None)]
         assert c.execute("SELECT booking_id, change_id FROM outbox_emails").fetchall() == [(1, None)]
         assert c.execute("SELECT count(*) FROM booking_changes").fetchone()[0] == 0
-        triggers = c.execute("SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass "
-                             "AND NOT tgisinternal ORDER BY tgname").fetchall()
+        triggers = c.execute(
+            "SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass AND NOT tgisinternal ORDER BY tgname"
+        ).fetchall()
         assert triggers == [("a_lock_bookings",), ("t_bookings",)]
 
 
@@ -208,16 +235,21 @@ def test_0012_records_legacy_cancellations_and_adds_the_voucher_columns(tmp_path
     with psycopg.connect(scratch_db) as c:
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 20, 1)")
         c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z'))")
-        c.execute("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-                  "VALUES (1, 2, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 50000), "
-                  "(1, 1, 'BBBBBBBB', 'Bo', 'bo@example.com', 25000, 25000)")
+        c.execute(
+            "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+            "VALUES (1, 2, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 50000), "
+            "(1, 1, 'BBBBBBBB', 'Bo', 'bo@example.com', 25000, 25000)"
+        )
         c.execute("UPDATE bookings SET status = 'cancelled' WHERE id = 2")
-        c.execute("INSERT INTO payments (booking_id, direction, method, amount_ore) VALUES (1, 'charge', 'card', 50000)")
+        c.execute(
+            "INSERT INTO payments (booking_id, direction, method, amount_ore) VALUES (1, 'charge', 'card', 50000)"
+        )
         due_before = c.execute("SELECT retention_due(1), retention_due(2)").fetchone()
     assert migrations.migrate(scratch_db, upto(tmp_path, "0012")) == ["0012_vouchers_cancellation.sql"]
     with psycopg.connect(scratch_db) as c:
-        got = c.execute("SELECT id, status, cancelled_at = entry_time, cancel_cause, cancel_remedy FROM bookings "
-                        "ORDER BY id").fetchall()
+        got = c.execute(
+            "SELECT id, status, cancelled_at = entry_time, cancel_cause, cancel_remedy FROM bookings ORDER BY id"
+        ).fetchall()
         assert got == [(1, "active", None, None, None), (2, "cancelled", True, "block", None)]
         assert c.execute("SELECT voucher_id FROM payments").fetchall() == [(None,)]
         assert c.execute("SELECT count(*) FROM vouchers").fetchone()[0] == 0
@@ -233,30 +265,49 @@ def test_0013_keeps_seat_bookings_and_drops_slice_whole_bookings(tmp_path, scrat
     Saunas open for Seats again, and the new columns, setting and triggers are in place."""
     migrations.migrate(scratch_db, upto(tmp_path, "0012", "before"))
     with psycopg.connect(scratch_db) as c:
-        set_clock(c, EARLY)  # before the Windows start: a started Window with Seat bookings refuses a whole_bookings row
+        set_clock(
+            c, EARLY
+        )  # before the Windows start: a started Window with Seat bookings refuses a whole_bookings row
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 20, 1), (2, 'B', 24, 2)")
-        c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z')), "
-                  "(tstzrange('2026-12-01 10:30Z', '2026-12-01 12:00Z'))")
-        c.execute("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-                  "VALUES (1, 10, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 250000), "
-                  "(1, 2, 'BBBBBBBB', 'Bo', 'bo@example.com', 25000, 50000)")
+        c.execute(
+            "INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z')), "
+            "(tstzrange('2026-12-01 10:30Z', '2026-12-01 12:00Z'))"
+        )
+        c.execute(
+            "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+            "VALUES (1, 10, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 250000), "
+            "(1, 2, 'BBBBBBBB', 'Bo', 'bo@example.com', 25000, 50000)"
+        )
         c.execute("INSERT INTO whole_bookings (window_id, sauna_id) VALUES (1, 2), (2, 2)")  # the slice's rows
         assert c.execute("SELECT seats_left(1), seats_left(2)").fetchone() == (8, 20)
     assert migrations.migrate(scratch_db, upto(tmp_path, "0013")) == ["0013_whole_sauna_bookings.sql"]
     with psycopg.connect(scratch_db) as c:
         assert c.execute("SELECT id, kind, seats, sauna_id FROM bookings ORDER BY id").fetchall() == [
-            (1, "seats", 10, None), (2, "seats", 2, None)]
+            (1, "seats", 10, None),
+            (2, "seats", 2, None),
+        ]
         assert c.execute("SELECT count(*) FROM whole_bookings").fetchone()[0] == 0
         assert c.execute("SELECT seats_left(1), seats_left(2)").fetchone() == (32, 44)
         assert c.execute("SELECT seat_capacity, booked FROM windows ORDER BY id").fetchall() == [(44, 12), (44, 0)]
         assert c.execute("SELECT cutoff_whole FROM settings").fetchone()[0] == dt.timedelta(hours=72)
         assert c.execute("SELECT whole_price_ore FROM saunas ORDER BY id").fetchall() == [(None,), (None,)]
-        assert c.execute("SELECT is_nullable FROM information_schema.columns "
-                         "WHERE table_name = 'whole_bookings' AND column_name = 'booking_id'").fetchone()[0] == "NO"
-        triggers = c.execute("SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass "
-                             "AND NOT tgisinternal ORDER BY tgname").fetchall()
-        assert triggers == [("a_lock_bookings",), ("b_cancelled_frozen",), ("b_kind_fixed",), ("t_bookings",),
-                            ("t_pair_bookings",)]
+        assert (
+            c.execute(
+                "SELECT is_nullable FROM information_schema.columns "
+                "WHERE table_name = 'whole_bookings' AND column_name = 'booking_id'"
+            ).fetchone()[0]
+            == "NO"
+        )
+        triggers = c.execute(
+            "SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass AND NOT tgisinternal ORDER BY tgname"
+        ).fetchall()
+        assert triggers == [
+            ("a_lock_bookings",),
+            ("b_cancelled_frozen",),
+            ("b_kind_fixed",),
+            ("t_bookings",),
+            ("t_pair_bookings",),
+        ]
         with pytest.raises(psycopg.errors.CheckViolation) as e:
             c.execute("UPDATE settings SET cutoff_whole = interval '1 hour'")
         assert e.value.diag.constraint_name == "cutoff_whole_at_least_2_hours"
@@ -272,8 +323,10 @@ def test_0013_refuses_a_seat_booking_above_10_seats_and_says_why(tmp_path, scrat
     with psycopg.connect(scratch_db) as c:
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 44, 1)")
         c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z'))")
-        c.execute("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-                  "VALUES (1, 12, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 300000)")
+        c.execute(
+            "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+            "VALUES (1, 12, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 300000)"
+        )
     with pytest.raises(psycopg.errors.RaiseException, match=r"1 Booking row\(s\) hold more than 10 Seats"):
         migrations.migrate(scratch_db)
     with psycopg.connect(scratch_db) as c:  # nothing of 0013 was applied
@@ -286,24 +339,37 @@ def test_0015_keeps_seat_move_rows_and_adds_the_whole_move_shape(tmp_path, scrat
     migrations.migrate(scratch_db, upto(tmp_path, "0014", "before"))
     with psycopg.connect(scratch_db) as c:
         c.execute("INSERT INTO saunas (id, name, capacity, fill_order) VALUES (1, 'A', 20, 1), (2, 'B', 24, 2)")
-        c.execute("INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z')), "
-                  "(tstzrange('2026-12-01 10:30Z', '2026-12-01 12:00Z'))")
-        c.execute("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-                  "VALUES (2, 2, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 50000)")
-        c.execute("INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) "
-                  "VALUES (1, 'move', 2, 1, 2)")
+        c.execute(
+            "INSERT INTO windows (during) VALUES (tstzrange('2026-12-01 09:00Z', '2026-12-01 10:30Z')), "
+            "(tstzrange('2026-12-01 10:30Z', '2026-12-01 12:00Z'))"
+        )
+        c.execute(
+            "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+            "VALUES (2, 2, 'AAAAAAAA', 'Ada', 'ada@example.com', 25000, 50000)"
+        )
+        c.execute(
+            "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) "
+            "VALUES (1, 'move', 2, 1, 2)"
+        )
         c.commit()
         with pytest.raises(psycopg.errors.CheckViolation):  # 0012's shape: no Sauna in a move
-            c.execute("INSERT INTO booking_changes (booking_id, action, from_window_id, to_window_id, from_sauna_id, "
-                      "to_sauna_id) VALUES (1, 'move', 1, 1, 1, 2)")
+            c.execute(
+                "INSERT INTO booking_changes (booking_id, action, from_window_id, to_window_id, from_sauna_id, "
+                "to_sauna_id) VALUES (1, 'move', 1, 1, 1, 2)"
+            )
         c.rollback()
     assert migrations.migrate(scratch_db, upto(tmp_path, "0015")) == ["0015_whole_move.sql"]
     with psycopg.connect(scratch_db) as c:
         assert c.execute("SELECT action, seats, from_window_id, to_window_id FROM booking_changes").fetchall() == [
-            ("move", 2, 1, 2)]
-        c.execute("INSERT INTO booking_changes (booking_id, action, from_window_id, to_window_id, from_sauna_id, "
-                  "to_sauna_id) VALUES (1, 'move', 1, 1, 1, 2)")
+            ("move", 2, 1, 2)
+        ]
+        c.execute(
+            "INSERT INTO booking_changes (booking_id, action, from_window_id, to_window_id, from_sauna_id, "
+            "to_sauna_id) VALUES (1, 'move', 1, 1, 1, 2)"
+        )
         with pytest.raises(psycopg.errors.CheckViolation) as e:
-            c.execute("INSERT INTO booking_changes (booking_id, action, from_window_id, to_window_id, from_sauna_id, "
-                      "to_sauna_id) VALUES (1, 'move', 1, 1, 2, 2)")
+            c.execute(
+                "INSERT INTO booking_changes (booking_id, action, from_window_id, to_window_id, from_sauna_id, "
+                "to_sauna_id) VALUES (1, 'move', 1, 1, 2, 2)"
+            )
         assert e.value.diag.constraint_name == "booking_changes_move_shape"

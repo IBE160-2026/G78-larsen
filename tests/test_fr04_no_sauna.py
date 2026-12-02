@@ -76,8 +76,11 @@ def test_with_a_whole_sauna_booking_present_the_seat_flow_still_names_no_sauna(a
     from test_fr25_manage_link import TOKEN, open_link
 
     with api_client(world) as group:
-        r = group.post("/api/bookings", json={"kind": "whole", "window_id": 1, "sauna_id": 3, "name": "Olav Group",
-                                              "email": "olav@example.com"}, headers={"Idempotency-Key": str(uuid.uuid4())})
+        r = group.post(
+            "/api/bookings",
+            json={"kind": "whole", "window_id": 1, "sauna_id": 3, "name": "Olav Group", "email": "olav@example.com"},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
         assert r.status_code == 201, r.text
         assert r.json()["booking"]["sauna"] == {"id": 3, "name": "Kajo"}
         listing_whole = group.get("/api/private-saunas", params=dict(date="2026-12-01"))
@@ -95,16 +98,24 @@ def test_with_a_whole_sauna_booking_present_the_seat_flow_still_names_no_sauna(a
     for r in (listing, one, paid, again, confirmation, manage):
         assert r.status_code in (200, 201), r.text
         assert_no_sauna(r.json())
-    body = pg.execute("SELECT subject || ' ' || body FROM outbox_emails o JOIN bookings b ON b.id = o.booking_id "
-                      "WHERE b.reference = %s", (ref,)).fetchone()[0]
+    body = pg.execute(
+        "SELECT subject || ' ' || body FROM outbox_emails o JOIN bookings b ON b.id = o.booking_id "
+        "WHERE b.reference = %s",
+        (ref,),
+    ).fetchone()[0]
     pg.rollback()
     assert not NAMES.search(body), body
 
 
 def test_the_walk_would_see_a_sauna_name():
     """The check bites: a Sauna name or key anywhere in a response fails it."""
-    for bad in ({"windows": [{"note": "in Rauha"}]}, {"booking": {"sauna_id": 1}}, ["Kajo"],
-                {"booking": {"sauna": {"id": 1, "name": "x"}}}, {"windows": [{"placement": []}]}):
+    for bad in (
+        {"windows": [{"note": "in Rauha"}]},
+        {"booking": {"sauna_id": 1}},
+        ["Kajo"],
+        {"booking": {"sauna": {"id": 1, "name": "x"}}},
+        {"windows": [{"placement": []}]},
+    ):
         try:
             assert_no_sauna(bad)
         except AssertionError:

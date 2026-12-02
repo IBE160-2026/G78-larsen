@@ -1,4 +1,5 @@
-"""FR-29 / FR-30 / FR-8 / FR-28 / AD-9 / AD-23 / AD-24 (Story 5.2): book and pay for a Private sauna, against the real API.
+"""FR-29 / FR-30 / FR-8 / FR-28 / AD-9 / AD-23 / AD-24 (Story 5.2): book and pay for a Private sauna, against the real
+API.
 
 `POST /api/bookings` with `kind: 'whole'`, `window_id`, `sauna_id`, name, email and an `Idempotency-Key` runs
 `services.whole.create` in one `db.run`: the charge is decided before `lock_windows`, then the key read,
@@ -35,10 +36,12 @@ ROUNDS = 100  # FR-11 repetitions
 KAJO, LUMO, RAUHA = 3, 4, 1
 UNAVAILABLE = {"detail": {"error": "sauna_unavailable"}}
 SIMULATED = "Simulated payment: no money moves"
-TERMS_WHOLE = ["A booking for a fixed date cannot be withdrawn.",
-               "Up to 72 hours before the session starts, you can cancel for a refund or a voucher, or move the booking "
-               "to another session.",
-               "If Saunalöyly cancels your session, you choose a refund or a voucher."]
+TERMS_WHOLE = [
+    "A booking for a fixed date cannot be withdrawn.",
+    "Up to 72 hours before the session starts, you can cancel for a refund or a voucher, or move the booking "
+    "to another session.",
+    "If Saunalöyly cancels your session, you choose a refund or a voucher.",
+]
 
 
 def whole_body(window_id, sauna_id, **fields) -> dict:
@@ -47,20 +50,27 @@ def whole_body(window_id, sauna_id, **fields) -> dict:
 
 def book_whole(client, window_id: int, sauna_id: int, *, key: str | None = None, **fields):
     """`POST /api/bookings` for a Whole-sauna booking, with a new `Idempotency-Key` unless `key` is given."""
-    return client.post("/api/bookings", json=whole_body(window_id, sauna_id, **fields),
-                       headers={"Idempotency-Key": key or str(uuid.uuid4())})
+    return client.post(
+        "/api/bookings",
+        json=whole_body(window_id, sauna_id, **fields),
+        headers={"Idempotency-Key": key or str(uuid.uuid4())},
+    )
 
 
 def quote_whole(client, code, window_id: int = 1, sauna_id: int = KAJO, **extra):
-    return client.post("/api/vouchers/quote", json={"code": code, "kind": "whole", "window_id": window_id,
-                                                     "sauna_id": sauna_id, **extra})
+    return client.post(
+        "/api/vouchers/quote",
+        json={"code": code, "kind": "whole", "window_id": window_id, "sauna_id": sauna_id, **extra},
+    )
 
 
 def counts(pg) -> dict:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM whole_bookings), "
-                     "(SELECT count(*) FROM payments), (SELECT count(*) FROM outbox_emails), "
-                     "(SELECT count(*) FROM idempotency_keys), (SELECT count(*) FROM access_tokens)").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM whole_bookings), "
+        "(SELECT count(*) FROM payments), (SELECT count(*) FROM outbox_emails), "
+        "(SELECT count(*) FROM idempotency_keys), (SELECT count(*) FROM access_tokens)"
+    ).fetchone()
     pg.rollback()
     return dict(bookings=row[0], whole=row[1], payments=row[2], emails=row[3], keys=row[4], tokens=row[5])
 
@@ -83,25 +93,63 @@ def test_paying_creates_the_whole_sauna_booking_its_capacity_row_one_charge_one_
     body = r.json()
     assert set(body) == {"booking", "emails"}
     b = body["booking"]
-    assert set(b) == {"reference", "kind", "date", "start", "end", "seats", "price_per_seat_ore", "sauna", "total_ore",
-                      "name", "email", "status", "paid"}
-    assert (b["kind"], b["sauna"], b["seats"], b["price_per_seat_ore"]) == ("whole", {"id": 3, "name": "Kajo"}, None,
-                                                                            None)
+    assert set(b) == {
+        "reference",
+        "kind",
+        "date",
+        "start",
+        "end",
+        "seats",
+        "price_per_seat_ore",
+        "sauna",
+        "total_ore",
+        "name",
+        "email",
+        "status",
+        "paid",
+    }
+    assert (b["kind"], b["sauna"], b["seats"], b["price_per_seat_ore"]) == (
+        "whole",
+        {"id": 3, "name": "Kajo"},
+        None,
+        None,
+    )
     assert (b["total_ore"], b["paid"]) == (315000, {"voucher_ore": 0, "card_ore": 315000})
-    assert (b["date"], b["start"], b["end"]) == ("2026-12-01", "2026-12-01T10:00:00+01:00",
-                                                 "2026-12-01T11:30:00+01:00")
+    assert (b["date"], b["start"], b["end"]) == ("2026-12-01", "2026-12-01T10:00:00+01:00", "2026-12-01T11:30:00+01:00")
     assert (b["name"], b["email"], b["status"]) == ("Test Guest", "guest@example.com", "active")
     assert "capacity" not in json.dumps(body).lower()  # never the Sauna's Capacity (AD-23)
     assert counts(pg) == ONE
 
-    row = rows(pg, "SELECT b.kind, b.sauna_id, b.seats, b.price_per_seat_ore, b.total_ore, b.cutoff, b.session_id, "
-                   "b.entry_time = b.created_at, wb.window_id, wb.sauna_id, p.direction, p.method, p.amount_ore, "
-                   "k.key::text, k.endpoint, k.booking_id = b.id, o.booking_id = b.id "
-                   "FROM bookings b JOIN whole_bookings wb ON wb.booking_id = b.id "
-                   "JOIN payments p ON p.booking_id = b.id JOIN idempotency_keys k ON k.booking_id = b.id "
-                   "JOIN outbox_emails o ON o.booking_id = b.id")
-    assert row == [("whole", 3, None, None, 315000, dt.timedelta(hours=72), api.session_id, True, 1, 3,
-                    "charge", "card", 315000, key, "POST /api/bookings", True, True)]
+    row = rows(
+        pg,
+        "SELECT b.kind, b.sauna_id, b.seats, b.price_per_seat_ore, b.total_ore, b.cutoff, b.session_id, "
+        "b.entry_time = b.created_at, wb.window_id, wb.sauna_id, p.direction, p.method, p.amount_ore, "
+        "k.key::text, k.endpoint, k.booking_id = b.id, o.booking_id = b.id "
+        "FROM bookings b JOIN whole_bookings wb ON wb.booking_id = b.id "
+        "JOIN payments p ON p.booking_id = b.id JOIN idempotency_keys k ON k.booking_id = b.id "
+        "JOIN outbox_emails o ON o.booking_id = b.id",
+    )
+    assert row == [
+        (
+            "whole",
+            3,
+            None,
+            None,
+            315000,
+            dt.timedelta(hours=72),
+            api.session_id,
+            True,
+            1,
+            3,
+            "charge",
+            "card",
+            315000,
+            key,
+            "POST /api/bookings",
+            True,
+            True,
+        )
+    ]
     assert left(api) == 32  # Kajo's 12 Seats are gone from the Window at once (AD-5)
     assert api.get(f"/api/bookings/{b['reference']}/confirmation").json() == body
 
@@ -113,13 +161,19 @@ def test_the_email_names_the_sauna_and_the_whole_sauna_terms(api, world):
     assert email["subject"] == f"Booking confirmed: {ref}"
     lines = email["body"].split("\n")
     at = lines.index(f"Booking reference: {ref}")
-    assert lines[at:at + 6] == [f"Booking reference: {ref}", "Date: Tuesday 1 December 2026", "Session: 10:00–11:30",
-                                "Sauna: Kajo", "Total: NOK 3150 incl. VAT", "Email: guest@example.com"]
+    assert lines[at : at + 6] == [
+        f"Booking reference: {ref}",
+        "Date: Tuesday 1 December 2026",
+        "Session: 10:00–11:30",
+        "Sauna: Kajo",
+        "Total: NOK 3150 incl. VAT",
+        "Email: guest@example.com",
+    ]
     assert not any(line.startswith("Seats") for line in lines)
     assert not any("Holds" in line or "capacity" in line.lower() for line in lines)  # never the Sauna's Capacity
-    assert not any("12" in line for line in lines[:lines.index("Manage your booking")])
+    assert not any("12" in line for line in lines[: lines.index("Manage your booking")])
     terms = lines.index("Booking terms")
-    assert lines[terms + 1:terms + 4] == TERMS_WHOLE
+    assert lines[terms + 1 : terms + 4] == TERMS_WHOLE
     assert "Keep your booking reference and give it at reception when you arrive." in lines
     manage = lines.index("Manage your booking")
     assert TOKEN.search(lines[manage + 1]) and lines[manage + 1].startswith(f"{world}/manage#t=")
@@ -144,8 +198,11 @@ def test_b7_lumo_booked_whole_in_an_empty_window_leaves_29_seats(api, admin, pg)
     listing = api.get("/api/windows", params={"date": DAY}).json()
     assert {w["id"]: w["seats_left"] for w in listing["windows"] if w["id"] in (1, 2, 3)} == {1: 29, 2: 44, 3: 44}
     day = admin.get("/api/admin/bookings", params={"date": DAY}).json()
-    figures = {w["id"]: (w["seat_capacity"], w["seats_booked"], w["seats_left"]) for w in day["windows"]
-               if w["id"] in (1, 2, 3)}
+    figures = {
+        w["id"]: (w["seat_capacity"], w["seats_booked"], w["seats_left"])
+        for w in day["windows"]
+        if w["id"] in (1, 2, 3)
+    }
     assert figures == {1: (29, 0, 29), 2: (44, 0, 44), 3: (44, 0, 44)}
     s = state(pg)
     assert s["cap"] == s["real_cap"] == 29 and s["left"] == 29
@@ -188,15 +245,19 @@ def test_seats_that_no_longer_fit_the_room_ahead_are_sauna_unavailable(api, pg):
 
 def test_held_seats_that_no_longer_fit_are_sauna_unavailable(api, pg):
     """FR-29: Seats booked plus held. 20 held Seats (a raw Hold, AD-21) sit as [7, 10, 3, 0]."""
-    pg.execute("INSERT INTO holds (window_id, seats, session_id, expires_at) "
-               "VALUES (1, 20, NULL, app_now() + interval '5 minutes')")
+    pg.execute(
+        "INSERT INTO holds (window_id, seats, session_id, expires_at) "
+        "VALUES (1, 20, NULL, app_now() + interval '5 minutes')"
+    )
     pg.commit()
     _refused_and_nothing_written(api, pg, 1, KAJO)
 
 
-@pytest.mark.parametrize("change", ["UPDATE saunas SET whole_price_ore = NULL WHERE id = 3",
-                                    "UPDATE saunas SET bookable_whole = false WHERE id = 3"],
-                         ids=["no-price", "not-bookable-whole"])
+@pytest.mark.parametrize(
+    "change",
+    ["UPDATE saunas SET whole_price_ore = NULL WHERE id = 3", "UPDATE saunas SET bookable_whole = false WHERE id = 3"],
+    ids=["no-price", "not-bookable-whole"],
+)
 def test_a_sauna_no_longer_offered_whole_is_sauna_unavailable(api, pg, change):
     pg.execute(change)
     pg.commit()
@@ -218,10 +279,13 @@ def test_the_store_judges_fr29_after_the_lock_and_the_seat_flow_keeps_no_seat_fr
 
 
 def test_the_refusal_order_is_horizon_then_deadline_then_sauna_unavailable(guest, pg):
-    late = pg.execute("INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) "
-                      "RETURNING id").fetchone()[0]
-    started = pg.execute("INSERT INTO windows (during) VALUES (tstzrange(%s, %s)) RETURNING id",
-                         (BEFORE - dt.timedelta(minutes=30), BEFORE + dt.timedelta(minutes=60))).fetchone()[0]
+    late = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) RETURNING id"
+    ).fetchone()[0]
+    started = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange(%s, %s)) RETURNING id",
+        (BEFORE - dt.timedelta(minutes=30), BEFORE + dt.timedelta(minutes=60)),
+    ).fetchone()[0]
     pg.commit()
     for wid in (late, started, 1):
         raw_whole(pg, wid, KAJO)  # taken in each Window
@@ -253,8 +317,11 @@ def test_c1_two_parallel_payments_for_one_pair_have_exactly_one_winner(api, worl
         assert sorted([a.status_code, b.status_code]) == [201, 409], (r, a.text, b.text)
         assert lost.json() == UNAVAILABLE, (r, lost.text)
         assert counts(pg) == ONE, r
-        assert rows(pg, "SELECT count(*) FROM whole_bookings wb JOIN bookings b ON b.id = wb.booking_id "
-                        "WHERE wb.window_id = 1 AND wb.sauna_id = 3 AND b.status = 'active'") == [(1,)], r
+        assert rows(
+            pg,
+            "SELECT count(*) FROM whole_bookings wb JOIN bookings b ON b.id = wb.booking_id "
+            "WHERE wb.window_id = 1 AND wb.sauna_id = 3 AND b.status = 'active'",
+        ) == [(1,)], r
         assert rows(pg, "SELECT count(*) FROM bookings WHERE session_id = %s", (loser_session,)) == [(0,)], r
         s = state(pg)
         assert (s["cap"], s["booked"], s["held"]) == (s["real_cap"], s["real_booked"], s["real_held"]), (r, s)
@@ -279,9 +346,11 @@ def test_any_other_use_of_a_known_key_is_invalid_key(api, world, pg):
     key = str(uuid.uuid4())
     assert book_whole(api, 1, KAJO, key=key).status_code == 201
     before = everything(pg)
-    for r in (book_whole(api, 1, LUMO, key=key),  # another Sauna
-              book_whole(api, 2, KAJO, key=key),  # another Window
-              api.book(1, 2, key=key)):  # Seats
+    for r in (
+        book_whole(api, 1, LUMO, key=key),  # another Sauna
+        book_whole(api, 2, KAJO, key=key),  # another Window
+        api.book(1, 2, key=key),
+    ):  # Seats
         assert r.status_code == 409 and r.json() == {"detail": {"error": "invalid_key"}}, r.text
     with api_client(world) as other:  # another session
         r = book_whole(other, 1, KAJO, key=key)
@@ -296,8 +365,11 @@ def test_any_other_use_of_a_known_key_is_invalid_key(api, world, pg):
 
 def test_the_request_hash_holds_kind_and_sauna_and_never_name_email_or_code():
     h = whole_service.request_hash(1, KAJO)
-    expected = json.dumps({"endpoint": "POST /api/bookings", "kind": "whole", "sauna_id": 3, "window_id": 1},
-                          sort_keys=True, separators=(",", ":"))
+    expected = json.dumps(
+        {"endpoint": "POST /api/bookings", "kind": "whole", "sauna_id": 3, "window_id": 1},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     assert h == hashlib.sha256(expected.encode()).digest()
     assert h != whole_service.request_hash(1, LUMO) != whole_service.request_hash(2, KAJO)
     assert whole_service.request_hash(1, KAJO, 1000) != h
@@ -375,8 +447,10 @@ def test_the_quote_is_against_the_whole_price_and_writes_nothing(guest, pg):
     pg.commit()
     r = quote_whole(guest, code, sauna_id=2)
     assert r.status_code == 409 and r.json() == UNAVAILABLE
-    for bad, fields in (({"code": code, "kind": "whole", "window_id": 1}, ["sauna_id"]),
-                        ({"code": code, "kind": "whole", "window_id": 1, "sauna_id": 3, "seats": 2}, ["seats"])):
+    for bad, fields in (
+        ({"code": code, "kind": "whole", "window_id": 1}, ["sauna_id"]),
+        ({"code": code, "kind": "whole", "window_id": 1, "sauna_id": 3, "seats": 2}, ["seats"]),
+    ):
         r = guest.post("/api/vouchers/quote", json=bad)
         assert r.status_code == 422 and r.json()["detail"]["fields"] == fields, r.text
     pg.execute("UPDATE saunas SET whole_price_ore = 260000 WHERE id = 2")
@@ -396,7 +470,11 @@ def test_a_partial_voucher_pays_with_a_voucher_row_and_a_card_row(guest, pg):
     assert balance(pg, code) == 0
     lines = r.json()["emails"][0]["body"].split("\n")
     at = lines.index("Total: NOK 3150 incl. VAT")
-    assert lines[at + 1:at + 4] == ["Paid with voucher: NOK 250", "Paid by card: NOK 2900", "Email: guest@example.com"]
+    assert lines[at + 1 : at + 4] == [
+        "Paid with voucher: NOK 250",
+        "Paid by card: NOK 2900",
+        "Email: guest@example.com",
+    ]
     assert lines[-1] == SIMULATED
 
 
@@ -433,9 +511,12 @@ def test_the_booking_list_shows_the_sauna_in_place_of_seats(api, admin, pg):
     by_ref = {b["reference"]: b for b in w1["bookings"]}
     whole_row, seat_row = by_ref[ref], by_ref[seat_ref]
     assert (whole_row["kind"], whole_row["seats"], whole_row["sauna"], whole_row["total_ore"]) == (
-        "whole", None, {"id": 3, "name": "Kajo"}, 315000)
-    assert (whole_row["name"], whole_row["email"], whole_row["status"]) == ("Test Guest", "guest@example.com",
-                                                                            "active")
+        "whole",
+        None,
+        {"id": 3, "name": "Kajo"},
+        315000,
+    )
+    assert (whole_row["name"], whole_row["email"], whole_row["status"]) == ("Test Guest", "guest@example.com", "active")
     assert (seat_row["kind"], seat_row["seats"], seat_row["sauna"]) == ("seats", 2, None)
 
 
@@ -452,11 +533,18 @@ def test_the_manage_link_opens_the_booking_and_seat_changes_refuse_it(before_cut
         assert read.status_code == 200, read.text
         m = read.json()
         assert (m["kind"], m["seats"], m["sauna"], m["total_ore"], m["status"]) == (
-            "whole", None, {"id": 3, "name": "Kajo"}, 315000, "active")
+            "whole",
+            None,
+            {"id": 3, "name": "Kajo"},
+            315000,
+            "active",
+        )
         assert m["history"] == [] and "capacity" not in json.dumps(m).lower()
         before = everything(pg)
-        for path, payload in (("seats/move", {"window_id": 3, "seats": 1, "version": 0}),
-                              ("seats/voucher", {"seats": 1, "version": 0})):
+        for path, payload in (
+            ("seats/move", {"window_id": 3, "seats": 1, "version": 0}),
+            ("seats/voucher", {"seats": 1, "version": 0}),
+        ):
             r = c.post(f"/api/manage/{ref}/{path}", json=payload, headers={"Idempotency-Key": str(uuid.uuid4())})
             assert r.status_code == 404 and r.json() == NOT_FOUND, (path, r.text)
         assert everything(pg) == before

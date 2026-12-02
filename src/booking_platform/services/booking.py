@@ -42,8 +42,20 @@ from .windows import ensure_open_for_booking
 ENDPOINT = "POST /api/bookings"
 SIMULATED = "Simulated payment: no money moves"
 
-_MONTHS = ("January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-           "November", "December")
+_MONTHS = (
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+)
 _WEEKDAYS = ("Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday")
 
 
@@ -66,15 +78,26 @@ def facts(c: psycopg.Connection, booking_id: int) -> dict:
     `whole`; a Seat booking has `seats` and `price_per_seat_ore` and `sauna` null, a Whole-sauna booking has `sauna`
     (`{id, name}`) and `seats` and `price_per_seat_ore` null. Never a Sauna's Capacity, and never a Sauna for a Seat
     booking (AD-25)."""
-    (ref, date, start, end, seats, price, total, name, email, status, tz_name, kind, sauna_id,
-     sauna_name) = q.booking(c, booking_id)
+    (ref, date, start, end, seats, price, total, name, email, status, tz_name, kind, sauna_id, sauna_name) = q.booking(
+        c, booking_id
+    )
     voucher_ore, card_ore = q.charges(c, booking_id)
     tz = ZoneInfo(tz_name)
-    return {"reference": ref, "kind": kind, "date": date.isoformat(), "start": start.astimezone(tz).isoformat(),
-            "end": end.astimezone(tz).isoformat(), "seats": seats, "price_per_seat_ore": price,
-            "sauna": None if sauna_id is None else {"id": sauna_id, "name": sauna_name}, "total_ore": total,
-            "name": name, "email": email, "status": status,
-            "paid": {"voucher_ore": voucher_ore, "card_ore": card_ore}}
+    return {
+        "reference": ref,
+        "kind": kind,
+        "date": date.isoformat(),
+        "start": start.astimezone(tz).isoformat(),
+        "end": end.astimezone(tz).isoformat(),
+        "seats": seats,
+        "price_per_seat_ore": price,
+        "sauna": None if sauna_id is None else {"id": sauna_id, "name": sauna_name},
+        "total_ore": total,
+        "name": name,
+        "email": email,
+        "status": status,
+        "paid": {"voucher_ore": voucher_ore, "card_ore": card_ore},
+    }
 
 
 def _outcome(c: psycopg.Connection, booking_id: int) -> dict:
@@ -86,13 +109,13 @@ def _outcome(c: psycopg.Connection, booking_id: int) -> dict:
 
 
 def nok(ore: int) -> str:
-    """"NOK 500" from 50000 øre; "NOK 250,50" when øre are left over (the frontend writes amounts the same way)."""
+    """ "NOK 500" from 50000 øre; "NOK 250,50" when øre are left over (the frontend writes amounts the same way)."""
     kroner, rest = divmod(ore, 100)
     return f"NOK {kroner}" + (f",{rest:02d}" if rest else "")
 
 
 def long_date(date: dt.date) -> str:
-    """"Saturday 14 November 2026"."""
+    """ "Saturday 14 November 2026"."""
     return f"{_WEEKDAYS[date.weekday()]} {date.day} {_MONTHS[date.month - 1]} {date.year}"
 
 
@@ -152,8 +175,16 @@ def _price(c: psycopg.Connection) -> int:
     return vq.venue_facts(c)[7]
 
 
-def create(session_id: int, window_id: int, seats: int, name: str, email: str, key: uuid.UUID,
-           voucher_code: str | None = None, voucher_part: int | None = None) -> dict:
+def create(
+    session_id: int,
+    window_id: int,
+    seats: int,
+    name: str,
+    email: str,
+    key: uuid.UUID,
+    voucher_code: str | None = None,
+    voucher_part: int | None = None,
+) -> dict:
     """Pay for `seats` Seats in one Window and create the Booking. Returns `{booking, emails}`; a repeat of a known
     key from the same session with the same request returns the first outcome and writes nothing. Any other known
     key is `409 invalid_key`. With a Voucher (`voucher_code` and the quoted `voucher_part`, FR-28) that part is spent
@@ -181,7 +212,8 @@ def create(session_id: int, window_id: int, seats: int, name: str, email: str, k
         venue = vq.venue_facts(c)
         price = venue[7]
         booking_id, _ = reference.claim(
-            lambda ref: sq.insert_booking(c, ref, window_id, seats, name, email, price, session_id))
+            lambda ref: sq.insert_booking(c, ref, window_id, seats, name, email, price, session_id)
+        )
         total = facts(c, booking_id)["total_ore"]
         if with_voucher:
             if voucher_part > total or total - voucher_part != card_part:

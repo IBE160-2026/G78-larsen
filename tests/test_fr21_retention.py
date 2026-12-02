@@ -31,9 +31,12 @@ PAST = LIMIT + dt.timedelta(seconds=1)
 
 def rows(pg) -> tuple:
     pg.rollback()
-    out = (pg.execute("SELECT id, window_id, name, email, xmin::text FROM bookings ORDER BY id").fetchall(),
-           pg.execute("SELECT id, booking_id, recipient, subject, body, xmin::text FROM outbox_emails "
-                      "ORDER BY id").fetchall())
+    out = (
+        pg.execute("SELECT id, window_id, name, email, xmin::text FROM bookings ORDER BY id").fetchall(),
+        pg.execute(
+            "SELECT id, booking_id, recipient, subject, body, xmin::text FROM outbox_emails ORDER BY id"
+        ).fetchall(),
+    )
     pg.rollback()
     return out
 
@@ -86,8 +89,7 @@ def unlinked(booked, pg):
 
 def test_the_predicate(booked, pg):
     pg.rollback()
-    for ts, due in ((LIMIT - dt.timedelta(days=1), False), (LIMIT - dt.timedelta(minutes=1), False),
-                    (PAST, True)):
+    for ts, due in ((LIMIT - dt.timedelta(days=1), False), (LIMIT - dt.timedelta(minutes=1), False), (PAST, True)):
         set_clock(pg, ts)
         assert pg.execute("SELECT retention_due(id) FROM bookings WHERE window_id = 1").fetchone()[0] is due, ts
         assert pg.execute("SELECT retention_due(id) FROM bookings WHERE window_id = 3").fetchone()[0] is False
@@ -138,7 +140,9 @@ def test_a_backend_started_past_the_limit_anonymises_at_startup(booked, pg, data
     b.stop()
     bookings, emails = rows(pg)
     assert {wid: (name, email) for _, wid, name, email, _ in bookings} == {
-        1: (NAME, EMAIL), 3: ("Ingrid Berg", "ingrid@example.com")}
+        1: (NAME, EMAIL),
+        3: ("Ingrid Berg", "ingrid@example.com"),
+    }
     assert sum(1 for e in emails if e[2] == "" and e[4] == "") == 1
     log = b.output()
     assert "retention catch-up: 1 bookings anonymised, 1 emails cleared" in log
@@ -155,8 +159,11 @@ def test_the_outbox_masks_due_emails_on_read_without_writing(booked, unlinked, w
     assert got[UNLINKED[0]] == UNLINKED[1:]
     assert len(got) == 3  # every subject is unchanged
     assert rows(pg) == before
-    assert all(recipient == "ingrid@example.com" and body
-               for _, booking_id, recipient, _, body, _ in before[1] if booking_id is not None)  # stored unmasked
+    assert all(
+        recipient == "ingrid@example.com" and body
+        for _, booking_id, recipient, _, body, _ in before[1]
+        if booking_id is not None
+    )  # stored unmasked
 
 
 def test_one_day_before_the_limit_the_outbox_masks_nothing(booked, unlinked, world, pg):

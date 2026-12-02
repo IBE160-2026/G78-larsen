@@ -78,8 +78,9 @@ async def _http(_: Request, exc: StarletteHTTPException) -> JSONResponse:
 
 
 async def _store(request: Request, exc: StoreError) -> JSONResponse:
-    log.error("store error sqlstate=%s constraint=%s on %s %s", exc.sqlstate, exc.constraint,
-              request.method, request.url.path)
+    log.error(
+        "store error sqlstate=%s constraint=%s on %s %s", exc.sqlstate, exc.constraint, request.method, request.url.path
+    )
     return envelope("internal_error")
 
 

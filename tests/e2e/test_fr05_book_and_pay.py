@@ -20,10 +20,15 @@ from . import a11y, trust
 from .guest import book_in_browser, free_windows, open_session  # noqa: F401 (also used by other modules)
 
 REFERENCE = re.compile(r"[0-9A-HJKMNP-TV-Z]{8}")
-CHANGE_STATEMENT = ("Up to 12 hours before the session starts, you can move some or all seats to another session, or "
-                    "give them up for a voucher. Money is not refunded.")
-TERMS = ["A booking for a fixed date cannot be withdrawn.", CHANGE_STATEMENT,
-         "If Saunalöyly cancels your session, you choose a refund or a voucher."]
+CHANGE_STATEMENT = (
+    "Up to 12 hours before the session starts, you can move some or all seats to another session, or "
+    "give them up for a voucher. Money is not refunded."
+)
+TERMS = [
+    "A booking for a fixed date cannot be withdrawn.",
+    CHANGE_STATEMENT,
+    "If Saunalöyly cancels your session, you choose a refund or a voucher.",
+]
 RECEPTION = "Keep your booking reference and give it at reception when you arrive."
 
 
@@ -32,8 +37,9 @@ def _norm(text: str) -> str:
 
 
 def seats_left(base_url: str, window: dict) -> int:
-    ws = httpx.get(base_url + "/api/windows", params=dict(date=window["date"]), timeout=30,
-                   verify=trust.context()).json()["windows"]
+    ws = httpx.get(
+        base_url + "/api/windows", params=dict(date=window["date"]), timeout=30, verify=trust.context()
+    ).json()["windows"]
     return next(w["seats_left"] for w in ws if w["id"] == window["id"])
 
 
@@ -48,8 +54,13 @@ def draft(page: Page) -> dict:
 
 
 def review_draft(window: dict, seats: int = 2, name: str = "Ingrid Hansen") -> dict:
-    return {"date": window["date"], "seats": seats, "window_id": window["id"], "name": name,
-            "email": "ingrid@example.com"}
+    return {
+        "date": window["date"],
+        "seats": seats,
+        "window_id": window["id"],
+        "name": name,
+        "email": "ingrid@example.com",
+    }
 
 
 @pytest.fixture(scope="module")
@@ -179,10 +190,14 @@ def test_details_errors_keep_the_input_and_name_the_fields(page: Page, base_url,
     summary = page.locator("[data-error-summary]")
     summary.wait_for()
     assert summary.evaluate("el => el === document.activeElement")
-    assert [_norm(t) for t in summary.locator("a").all_inner_texts()] == ["Enter your name",
-                                                                         "Enter a valid email address"]
-    assert [_norm(t) for t in page.locator(".field-error").all_inner_texts()] == ["Enter your name",
-                                                                                 "Enter a valid email address"]
+    assert [_norm(t) for t in summary.locator("a").all_inner_texts()] == [
+        "Enter your name",
+        "Enter a valid email address",
+    ]
+    assert [_norm(t) for t in page.locator(".field-error").all_inner_texts()] == [
+        "Enter your name",
+        "Enter a valid email address",
+    ]
     page.wait_for_function("() => document.title.startsWith('Error: ')")
     assert page.title() == "Error: Your details – Saunalöyly"
     assert page.locator("#email").input_value() == "ingrid@example"  # input kept
@@ -231,7 +246,9 @@ def test_back_and_the_privacy_notice_keep_everything_entered(page: Page, base_ur
     page.go_back()
     page.wait_for_selector("#name")
     assert (page.locator("#name").input_value(), page.locator("#email").input_value()) == (
-        "Ingrid Hansen", "ingrid@example.com")
+        "Ingrid Hansen",
+        "ingrid@example.com",
+    )
     page.get_by_role("button", name="Continue booking").click()
     page.get_by_role("button", name="Pay NOK 750").wait_for()
     page.get_by_role("link", name="Back", exact=True).click()

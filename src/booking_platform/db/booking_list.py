@@ -19,7 +19,9 @@ def windows_on(c: psycopg.Connection, date: dt.date) -> list[tuple]:
     time order."""
     return c.execute(
         "SELECT w.id, lower(w.during), upper(w.during), window_open_capacity(w.id), window_booked_seats(w.id), "
-        "seats_left(w.id) FROM windows w WHERE venue_date(w.id) = %s ORDER BY lower(w.during)", (date,)).fetchall()
+        "seats_left(w.id) FROM windows w WHERE venue_date(w.id) = %s ORDER BY lower(w.during)",
+        (date,),
+    ).fetchall()
 
 
 def placement_on(c: psycopg.Connection, date: dt.date) -> list[tuple]:
@@ -33,7 +35,9 @@ def placement_on(c: psycopg.Connection, date: dt.date) -> list[tuple]:
         # a whole_bookings row exists only while its Booking is active (migration 0013): no status filter is needed
         "LEFT JOIN whole_bookings wb ON wb.window_id = w.id AND wb.sauna_id = p.sauna_id "
         "LEFT JOIN bookings b ON b.id = wb.booking_id "
-        "WHERE venue_date(w.id) = %s ORDER BY lower(w.during), s.fill_order", (date,)).fetchall()
+        "WHERE venue_date(w.id) = %s ORDER BY lower(w.during), s.fill_order",
+        (date,),
+    ).fetchall()
 
 
 def bookings_on(c: psycopg.Connection, date: dt.date) -> list[tuple]:
@@ -51,4 +55,5 @@ def bookings_on(c: psycopg.Connection, date: dt.date) -> list[tuple]:
         "FROM bookings b JOIN windows w ON w.id = b.window_id LEFT JOIN saunas s ON s.id = b.sauna_id "
         "WHERE venue_date(w.id) = %(date)s "
         "ORDER BY b.created_at, b.id",
-        {"date": date, "name": ANONYMISED_NAME, "email": ANONYMISED_EMAIL}).fetchall()
+        {"date": date, "name": ANONYMISED_NAME, "email": ANONYMISED_EMAIL},
+    ).fetchall()

@@ -16,7 +16,7 @@ from psycopg import sql
 from psycopg.conninfo import make_conninfo
 
 from booking_platform import config
-from client import COOKIE, ApiClient, _TLS
+from client import _TLS, COOKIE, ApiClient
 from conftest import ADMIN_URL, TEST_URL, start_backend
 
 
@@ -72,11 +72,9 @@ def test_startup_stops_on_a_broken_switch_file_with_one_line_naming_it(database,
     assert "Traceback" not in out
 
 
-def test_force_conflict_makes_every_writing_request_try_again_and_writes_nothing(api, world, pg, database,
-                                                                                 tmp_path):
+def test_force_conflict_makes_every_writing_request_try_again_and_writes_nothing(api, world, pg, database, tmp_path):
     # without the sample Bookings, which would land in the Windows this start generates on the `world`
-    b = start_backend(database, tmp_path, name="conflict", switches="force_conflict = true\n",
-                      sample_bookings=False)
+    b = start_backend(database, tmp_path, name="conflict", switches="force_conflict = true\n", sample_bookings=False)
     try:
         # the switched backend started: migrations and the startup purge are not affected
         with ApiClient(base_url=b.base, timeout=60, headers={"Origin": b.base}, verify=_TLS) as c:
@@ -101,13 +99,15 @@ def test_force_conflict_makes_every_writing_request_try_again_and_writes_nothing
 
 
 @pytest.mark.parametrize("outcome,code", [("fail", "payment_failed"), ("hold", "payment_pending")])
-def test_a_failed_or_held_payment_writes_nothing_and_the_same_key_books_later(api, world, pg, database, tmp_path,
-                                                                             outcome, code):
+def test_a_failed_or_held_payment_writes_nothing_and_the_same_key_books_later(
+    api, world, pg, database, tmp_path, outcome, code
+):
     """FR-7 / AD-9 / AD-14: with `payment = "fail"` or `"hold"`, the booking is refused before anything is written,
     nothing is stored under the key, and the same key books once the switch is off."""
     key = str(uuid.uuid4())
-    b = start_backend(database, tmp_path, name=f"payment-{outcome}", switches=f'payment = "{outcome}"\n',
-                      sample_bookings=False)
+    b = start_backend(
+        database, tmp_path, name=f"payment-{outcome}", switches=f'payment = "{outcome}"\n', sample_bookings=False
+    )
     try:
         with ApiClient(base_url=b.base, timeout=60, headers={"Origin": b.base}, verify=_TLS) as c:
             c.cookies.set(COOKIE, api.token, domain="127.0.0.1")  # a session made through the normal backend
@@ -116,16 +116,18 @@ def test_a_failed_or_held_payment_writes_nothing_and_the_same_key_books_later(ap
     finally:
         b.stop()
     pg.rollback()
-    assert pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
-                      "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys)"
-                      ).fetchone() == (0, 0, 0, 0)
+    assert pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys)"
+    ).fetchone() == (0, 0, 0, 0)
     pg.rollback()
     # the normal backend, with every switch off: the same key books
     assert api.book(1, 2, key=key).status_code == 201
 
 
 def test_the_payment_switch_does_not_apply_to_the_seed(tmp_path):
-    """AD-14: the switch is read only for HTTP requests, so the sample Bookings are paid even with `payment = "fail"`."""
+    """AD-14: the switch is read only for HTTP requests, so the sample Bookings are paid even with `payment =
+    "fail"`."""
     name = "booking_test_seed_fail"
     with psycopg.connect(ADMIN_URL, autocommit=True) as c:
         c.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(sql.Identifier(name)))

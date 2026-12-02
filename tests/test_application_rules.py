@@ -5,13 +5,12 @@ from __future__ import annotations
 
 import datetime as dt
 
-import psycopg
 import pytest
 from psycopg import errors
 
 from client import api_client, booking_body, new_key
 from conftest import EARLY, raw_whole, set_clock, win_start
-from test_fr10_through_the_api import fill, hold, left
+from test_fr10_through_the_api import fill, left
 
 
 def hold_len(pg, sid):
@@ -58,9 +57,11 @@ def test_nothing_can_be_held_booked_or_booked_whole_beyond_the_booking_horizon(a
     # its date is outside the horizon, so the Private sauna listing offers no pair of it (Story 5.1)
     r = api.get("/api/private-saunas", params=dict(date="2026-12-01"))
     assert r.status_code == 409 and r.json()["detail"]["error"] == "outside_horizon", r.text
-    written = pg.execute("SELECT (SELECT count(*) FROM holds), (SELECT count(*) FROM bookings), "
-                         "(SELECT count(*) FROM whole_bookings), (SELECT count(*) FROM payments), "
-                         "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys)").fetchone()
+    written = pg.execute(
+        "SELECT (SELECT count(*) FROM holds), (SELECT count(*) FROM bookings), "
+        "(SELECT count(*) FROM whole_bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys)"
+    ).fetchone()
     pg.rollback()
     assert written == (0, 0, 0, 0, 0, 0)
 
@@ -83,8 +84,11 @@ def test_a_payment_after_the_hold_expired_books_only_if_the_seats_are_free(api, 
 
 def test_paying_with_a_hold_does_not_count_the_seats_twice(api, pg):
     # a Hold of 44 is above the API's 10 Seats: a raw Hold of the session's (AD-21)
-    pg.execute("INSERT INTO holds (window_id, seats, session_id, created_at, expires_at) "
-               "SELECT 1, 44, %s, n, n + interval '10 minutes' FROM (SELECT app_now() AS n) x", (api.session_id,))
+    pg.execute(
+        "INSERT INTO holds (window_id, seats, session_id, created_at, expires_at) "
+        "SELECT 1, 44, %s, n, n + interval '10 minutes' FROM (SELECT app_now() AS n) x",
+        (api.session_id,),
+    )
     pg.commit()
     assert left(api) == 0
     fill(api, 44)  # the session pays for its 44 held Seats in Bookings of at most 10, each a 201
@@ -112,15 +116,20 @@ def test_one_hold_per_session_and_window_and_a_resize_keeps_the_old_hold_when_it
 def test_the_store_refuses_a_second_hold_for_the_same_session_and_window(api, pg):
     api.post("/api/holds", json=dict(window_id=1, seats=1))
     with pytest.raises(errors.UniqueViolation):
-        pg.execute("INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 1, %s, app_now() + interval '1 minute')",
-                   (api.session_id,))
+        pg.execute(
+            "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 1, %s, app_now() + interval "
+            "'1 minute')",
+            (api.session_id,),
+        )
     pg.rollback()
 
 
 def test_marking_is_refused_when_the_release_time_is_later_than_the_booking_deadline(api, admin):
     """FR-41 / FR-39: Release time 06:00 on the day is before the deadline (10:05 Oslo): allowed. Later: refused."""
     ok = dict(release_on=True, release_time="06:00", booking_deadline_minutes=5)
-    assert admin.put("/api/admin/settings", json=dict(ok, release_time="11:00")).status_code == 200  # no marks yet: nothing to violate
+    assert (
+        admin.put("/api/admin/settings", json=dict(ok, release_time="11:00")).status_code == 200
+    )  # no marks yet: nothing to violate
     r = admin.post("/api/admin/marks", json=dict(window_id=1, sauna_id=4))
     assert r.status_code == 409 and r.json()["detail"]["error"] == "release_after_deadline"
     assert admin.put("/api/admin/settings", json=ok).status_code == 200
@@ -138,8 +147,12 @@ def test_a_settings_change_that_would_break_the_release_limit_is_refused_and_nam
     # a deadline before the Release time of a marked Window is refused in the same way
     r = admin.put("/api/admin/settings", json=dict(ok, booking_deadline_minutes=-400))
     assert r.status_code == 409 and r.json()["detail"]["error"] == "release_after_deadline"
-    assert admin.put("/api/admin/settings", json=dict(ok, release_on=False, release_time="11:40")).status_code == 200  # off: no limit
-    assert admin.put("/api/admin/settings", json=dict(ok, booking_deadline_minutes=46)).status_code == 422  # never later than 45 min
+    assert (
+        admin.put("/api/admin/settings", json=dict(ok, release_on=False, release_time="11:40")).status_code == 200
+    )  # off: no limit
+    assert (
+        admin.put("/api/admin/settings", json=dict(ok, booking_deadline_minutes=46)).status_code == 422
+    )  # never later than 45 min
 
 
 def test_a_release_that_was_already_due_stays_when_the_release_time_is_moved_later(api, admin, pg):
@@ -161,8 +174,13 @@ def _not_bookable_whole(api, admin, pg):
 
 def _blocked(api, admin, pg):
     st = win_start(0)
-    assert admin.post("/api/admin/blocks", json=dict(sauna_id=4, start=st.isoformat(),
-                                                     end=(st + dt.timedelta(minutes=90)).isoformat())).status_code == 201
+    assert (
+        admin.post(
+            "/api/admin/blocks",
+            json=dict(sauna_id=4, start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()),
+        ).status_code
+        == 201
+    )
 
 
 def _seats_placed(api, admin, pg):
@@ -174,10 +192,14 @@ def _started_with_seat_bookings(api, admin, pg):
     set_clock(pg, win_start(0) + dt.timedelta(minutes=2))  # started, before the Booking deadline
 
 
-@pytest.mark.parametrize("setup,sauna", [
-    (_not_bookable_whole, 4),
-    (_seats_placed, 4),
-], ids=["mark_not_bookable", "mark_seats_placed"])
+@pytest.mark.parametrize(
+    "setup,sauna",
+    [
+        (_not_bookable_whole, 4),
+        (_seats_placed, 4),
+    ],
+    ids=["mark_not_bookable", "mark_seats_placed"],
+)
 def test_each_named_store_refusal_is_rule_refused(api, admin, pg, setup, sauna):
     """AD-1: the named trigger refusals of 0003 reach the API as 409 rule_refused."""
     setup(api, admin, pg)
@@ -185,12 +207,16 @@ def test_each_named_store_refusal_is_rule_refused(api, admin, pg, setup, sauna):
     assert r.status_code == 409 and r.json()["detail"]["error"] == "rule_refused", r.text
 
 
-@pytest.mark.parametrize("setup,sauna", [
-    (_not_bookable_whole, 4),
-    (_blocked, 4),
-    (_seats_placed, 1),
-    (_started_with_seat_bookings, 4),
-], ids=["not_bookable", "blocked", "seats_placed", "window_started"])
+@pytest.mark.parametrize(
+    "setup,sauna",
+    [
+        (_not_bookable_whole, 4),
+        (_blocked, 4),
+        (_seats_placed, 1),
+        (_started_with_seat_bookings, 4),
+    ],
+    ids=["not_bookable", "blocked", "seats_placed", "window_started"],
+)
 def test_each_whole_sauna_refusal_is_the_one_name_whole_bookable(api, admin, pg, setup, sauna):
     """AD-1, AD-24: the four whole-sauna names of 0003 are one, `whole_bookable` (0013). The slice's endpoint went in
     Story 5.1, so a paired raw Whole-sauna booking (AD-21) meets the store; nothing is written."""
@@ -198,6 +224,7 @@ def test_each_whole_sauna_refusal_is_the_one_name_whole_bookable(api, admin, pg,
     with pytest.raises(errors.CheckViolation) as e:
         raw_whole(pg, 1, sauna)
     assert e.value.diag.constraint_name == "whole_bookable"
-    assert pg.execute("SELECT (SELECT count(*) FROM whole_bookings), "
-                      "(SELECT count(*) FROM bookings WHERE kind = 'whole')").fetchone() == (0, 0)
+    assert pg.execute(
+        "SELECT (SELECT count(*) FROM whole_bookings), (SELECT count(*) FROM bookings WHERE kind = 'whole')"
+    ).fetchone() == (0, 0)
     pg.rollback()

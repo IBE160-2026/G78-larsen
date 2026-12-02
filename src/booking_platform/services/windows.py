@@ -9,6 +9,7 @@ date check is the seed's daylight-saving check, which looks at the tz database, 
 from __future__ import annotations
 
 import datetime as dt
+import itertools
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 import psycopg
@@ -87,7 +88,7 @@ def check_schedule(rows: list[ScheduleRow], tz_name: str = DEFAULT_TZ, today: dt
     except (ZoneInfoNotFoundError, ValueError):
         raise ValueError(f"the Venue time zone {tz_name!r} is unknown") from None
     ordered = sorted(rows, key=lambda r: (r.start, r.end))
-    for a, b in zip(ordered, ordered[1:]):
+    for a, b in itertools.pairwise(ordered):
         if b.start < a.end:
             raise ValueError(f"rows {_label(a)} and {_label(b)} overlap")
     days = _transition_days(tz, today or dt.date.today(), DST_YEARS)
@@ -95,8 +96,10 @@ def check_schedule(rows: list[ScheduleRow], tz_name: str = DEFAULT_TZ, today: dt
         for t in (row.start, row.end):
             bad = next((d for d in days if _skipped_or_repeated(t, d, tz)), None)
             if bad is not None:
-                raise ValueError(f"row {_label(row)}: {_hhmm(t)} is skipped or repeated on {bad.isoformat()} "
-                                 f"in {tz_name} (daylight saving)")
+                raise ValueError(
+                    f"row {_label(row)}: {_hhmm(t)} is skipped or repeated on {bad.isoformat()} "
+                    f"in {tz_name} (daylight saving)"
+                )
 
 
 # ------------------------------------------------------------------ generation (FR-13, AD-4)
@@ -113,8 +116,13 @@ def ensure_generated() -> int:
 
 def _shape(row: tuple, tz: ZoneInfo, with_date: bool = False) -> dict:
     wid, start, end, left, started, date = row
-    out = {"id": wid, "start": start.astimezone(tz).isoformat(), "end": end.astimezone(tz).isoformat(),
-           "seats_left": left, "already_started": started}
+    out = {
+        "id": wid,
+        "start": start.astimezone(tz).isoformat(),
+        "end": end.astimezone(tz).isoformat(),
+        "seats_left": left,
+        "already_started": started,
+    }
     if with_date:
         out = {"id": wid, "date": date.isoformat(), **{k: v for k, v in out.items() if k != "id"}}
     return out
@@ -133,8 +141,12 @@ def listing(date: dt.date | None = None, seats: int | None = None) -> dict:
     def work(c):
         today, horizon_end, days, tz_name = wq.horizon(c)
         tz = ZoneInfo(tz_name)
-        out = {"today": today.isoformat(), "horizon_end": horizon_end.isoformat(), "horizon_days": days,
-               "dates": [d.isoformat() for d in wq.bookable_dates(c)]}
+        out = {
+            "today": today.isoformat(),
+            "horizon_end": horizon_end.isoformat(),
+            "horizon_days": days,
+            "dates": [d.isoformat() for d in wq.bookable_dates(c)],
+        }
         if date is not None:
             rows = wq.windows_on(c, date)
             out["windows"] = [_shape(r, tz) for r in rows]

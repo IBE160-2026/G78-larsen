@@ -13,7 +13,7 @@ import uuid
 import httpx
 import pytest
 
-from client import COOKIE, _TLS, admin_client, api_client, token_hash
+from client import _TLS, COOKIE, admin_client, api_client, token_hash
 from conftest import EARLY, raw_booking, set_clock, start_backend
 
 
@@ -26,9 +26,11 @@ def rows(pg, sql, params=()):
 
 def test_a_guest_write_without_a_session_is_401_and_writes_nothing(world, pg):
     with api_client(world, session=False) as anon:
-        for r in [anon.post("/api/holds", json=dict(window_id=1, seats=1)),
-                  anon.book(1, 1),
-                  anon.delete("/api/holds", params=dict(window_id=1))]:
+        for r in [
+            anon.post("/api/holds", json=dict(window_id=1, seats=1)),
+            anon.book(1, 1),
+            anon.delete("/api/holds", params=dict(window_id=1)),
+        ]:
             assert r.status_code == 401 and r.json() == {"detail": {"error": "no_session"}}, r.text
         anon.cookies.set(COOKIE, "not-a-real-token", domain="127.0.0.1")
         r = anon.post("/api/holds", json=dict(window_id=1, seats=1))
@@ -100,18 +102,27 @@ def test_holds_reference_the_server_session(api, pg):
 
 
 def test_expired_sessions_are_purged_at_startup(api, world, pg, database, tmp_path):
-    pg.execute("INSERT INTO sessions (token_hash, role, created_at, expires_at) "
-               "VALUES (sha256('expired'), 'guest', app_now() - interval '2 days', app_now() - interval '1 day')")
-    pg.execute("INSERT INTO holds (window_id, seats, session_id, created_at, expires_at) "
-               "SELECT 1, 2, id, n, n + interval '10 minutes' FROM sessions, (SELECT app_now() AS n) x "
-               "WHERE token_hash = sha256('expired')")
+    pg.execute(
+        "INSERT INTO sessions (token_hash, role, created_at, expires_at) "
+        "VALUES (sha256('expired'), 'guest', app_now() - interval '2 days', app_now() - interval '1 day')"
+    )
+    pg.execute(
+        "INSERT INTO holds (window_id, seats, session_id, created_at, expires_at) "
+        "SELECT 1, 2, id, n, n + interval '10 minutes' FROM sessions, (SELECT app_now() AS n) x "
+        "WHERE token_hash = sha256('expired')"
+    )
     # the expired session also paid for a Booking under a key (Story 1.5)
     booking_id = pg.execute(raw_booking(2, 3) + " RETURNING id").fetchone()[0]
-    pg.execute("UPDATE bookings SET session_id = (SELECT id FROM sessions WHERE token_hash = sha256('expired')) "
-               "WHERE id = %s", (booking_id,))
-    pg.execute("INSERT INTO idempotency_keys (key, session_id, endpoint, request_hash, booking_id) "
-               "SELECT gen_random_uuid(), id, 'POST /api/bookings', sha256('x'), %s FROM sessions "
-               "WHERE token_hash = sha256('expired')", (booking_id,))
+    pg.execute(
+        "UPDATE bookings SET session_id = (SELECT id FROM sessions WHERE token_hash = sha256('expired')) WHERE id = %s",
+        (booking_id,),
+    )
+    pg.execute(
+        "INSERT INTO idempotency_keys (key, session_id, endpoint, request_hash, booking_id) "
+        "SELECT gen_random_uuid(), id, 'POST /api/bookings', sha256('x'), %s FROM sessions "
+        "WHERE token_hash = sha256('expired')",
+        (booking_id,),
+    )
     pg.commit()
     second = start_backend(database, tmp_path, name="purge")
     try:
@@ -138,8 +149,11 @@ def test_a_key_outlives_its_session_so_a_retry_after_a_purge_never_charges_twice
     with api_client(world) as fresh:
         r = fresh.book(1, 2, key=key)
     assert r.status_code == 409 and r.json() == {"detail": {"error": "invalid_key"}}, r.text
-    assert rows(pg, "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
-                    "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys)") == [(1, 1, 1, 1)]
+    assert rows(
+        pg,
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys)",
+    ) == [(1, 1, 1, 1)]
 
 
 def test_no_token_cookie_or_body_reaches_the_backend_log(api, backend):
@@ -172,8 +186,10 @@ def test_a_sign_out_racing_a_write_is_no_session_not_not_found(api, pg, path):
     deletes it inside the write, exactly in between). The foreign key refuses the insert, and the answer is
     `401 no_session`, never `404 not_found` (db/refusals.py). Nothing is written."""
     table = "bookings" if path == "/api/bookings" else "holds"
-    pg.execute("CREATE OR REPLACE FUNCTION sign_out_now() RETURNS trigger LANGUAGE plpgsql AS $$ "
-               "BEGIN DELETE FROM sessions WHERE id = NEW.session_id; RETURN NEW; END $$")
+    pg.execute(
+        "CREATE OR REPLACE FUNCTION sign_out_now() RETURNS trigger LANGUAGE plpgsql AS $$ "
+        "BEGIN DELETE FROM sessions WHERE id = NEW.session_id; RETURN NEW; END $$"
+    )
     pg.execute(f"CREATE TRIGGER z_sign_out_now BEFORE INSERT ON {table} FOR EACH ROW EXECUTE FUNCTION sign_out_now()")
     pg.commit()
     try:
@@ -184,5 +200,8 @@ def test_a_sign_out_racing_a_write_is_no_session_not_not_found(api, pg, path):
         pg.execute(f"DROP TRIGGER z_sign_out_now ON {table}")
         pg.execute("DROP FUNCTION sign_out_now()")
         pg.commit()
-    assert rows(pg, "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM holds), "
-                    "(SELECT count(*) FROM idempotency_keys), (SELECT count(*) FROM sessions)") == [(0, 0, 0, 1)]
+    assert rows(
+        pg,
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM holds), "
+        "(SELECT count(*) FROM idempotency_keys), (SELECT count(*) FROM sessions)",
+    ) == [(0, 0, 0, 1)]

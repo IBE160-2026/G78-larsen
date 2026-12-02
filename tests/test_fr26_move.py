@@ -30,9 +30,11 @@ MANAGE_LINK_STILL_WORKS = "The Manage link in your booking confirmation email st
 
 
 def move(client, ref: str, window_id: int, seats: int, version: int = 0, key: str | None = None):
-    return client.post(f"/api/manage/{ref}/seats/move", json={"window_id": window_id, "seats": seats,
-                                                              "version": version},
-                       headers={"Idempotency-Key": key or str(uuid.uuid4())})
+    return client.post(
+        f"/api/manage/{ref}/seats/move",
+        json={"window_id": window_id, "seats": seats, "version": version},
+        headers={"Idempotency-Key": key or str(uuid.uuid4())},
+    )
 
 
 def opened(api, window_id: int = 1, seats: int = 2) -> tuple[str, str]:
@@ -44,14 +46,17 @@ def opened(api, window_id: int = 1, seats: int = 2) -> tuple[str, str]:
 
 def everything(pg) -> tuple:
     """Every row a refused or repeated Change must leave alone."""
-    return rows(pg, "SELECT (SELECT array_agg(b::text ORDER BY b.id) FROM bookings b), "
-                    "(SELECT array_agg(t::text ORDER BY t.id) FROM access_tokens t), "
-                    "(SELECT array_agg(o::text ORDER BY o.id) FROM outbox_emails o), "
-                    "(SELECT array_agg(p::text ORDER BY p.id) FROM payments p), "
-                    "(SELECT array_agg(k::text ORDER BY k.id) FROM idempotency_keys k), "
-                    "(SELECT array_agg(h::text ORDER BY h.id) FROM booking_changes h), "
-                    "(SELECT array_agg((w.id, w.booked)::text ORDER BY w.id) FROM windows w), "
-                    "(SELECT array_agg((g.id, g.session_id, g.token_id)::text ORDER BY g.id) FROM manage_grants g)")[0]
+    return rows(
+        pg,
+        "SELECT (SELECT array_agg(b::text ORDER BY b.id) FROM bookings b), "
+        "(SELECT array_agg(t::text ORDER BY t.id) FROM access_tokens t), "
+        "(SELECT array_agg(o::text ORDER BY o.id) FROM outbox_emails o), "
+        "(SELECT array_agg(p::text ORDER BY p.id) FROM payments p), "
+        "(SELECT array_agg(k::text ORDER BY k.id) FROM idempotency_keys k), "
+        "(SELECT array_agg(h::text ORDER BY h.id) FROM booking_changes h), "
+        "(SELECT array_agg((w.id, w.booked)::text ORDER BY w.id) FROM windows w), "
+        "(SELECT array_agg((g.id, g.session_id, g.token_id)::text ORDER BY g.id) FROM manage_grants g)",
+    )[0]
 
 
 def left_in(api, window_id: int) -> int:
@@ -95,32 +100,43 @@ def test_the_history_shape_and_the_key_check_are_in_the_store(before_cutoff, pg)
     fill(pg, 1, 1)
     bid = rows(pg, "SELECT id FROM bookings")[0][0]
     bad = [
-        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'move', 1, 1, NULL)",
-        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'move', NULL, 1, 2)",
-        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'move', 1, 1, 1)",
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'move', 1, "
+        "1, NULL)",
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'move', "
+        "NULL, 1, 2)",
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'move', 1, "
+        "1, 1)",
         "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id, from_sauna_id) "
         "VALUES (%s, 'move', 1, 1, 2, 1)",
-        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'cancel', 1, 1, 2)",
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) VALUES (%s, 'cancel', "
+        "1, 1, 2)",
     ]
     for sql in bad:
         with pytest.raises(psycopg.errors.CheckViolation):
             pg.execute(sql, (bid,))
         pg.rollback()
-    cid = pg.execute("INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) "
-                     "VALUES (%s, 'move', 1, 1, 2) RETURNING id", (bid,)).fetchone()[0]
+    cid = pg.execute(
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id) "
+        "VALUES (%s, 'move', 1, 1, 2) RETURNING id",
+        (bid,),
+    ).fetchone()[0]
     pg.commit()
     for booking_id, change_id in ((None, None), (bid, cid)):
         with pytest.raises(psycopg.errors.CheckViolation) as e:
-            pg.execute("INSERT INTO idempotency_keys (key, endpoint, request_hash, booking_id, change_id) "
-                       "VALUES (gen_random_uuid(), 'x', %s, %s, %s)", (b"x" * 32, booking_id, change_id))
+            pg.execute(
+                "INSERT INTO idempotency_keys (key, endpoint, request_hash, booking_id, change_id) "
+                "VALUES (gen_random_uuid(), 'x', %s, %s, %s)",
+                (b"x" * 32, booking_id, change_id),
+            )
         assert e.value.diag.constraint_name == "idempotency_keys_one_target"
         pg.rollback()
     # no trigger writes the history: a raw move leaves none
     pg.execute("UPDATE bookings SET window_id = 2 WHERE id = %s", (bid,))
     pg.commit()
     assert rows(pg, "SELECT count(*) FROM booking_changes") == [(1,)]
-    triggers = rows(pg, "SELECT count(*) FROM pg_trigger WHERE tgrelid = 'booking_changes'::regclass "
-                        "AND NOT tgisinternal")
+    triggers = rows(
+        pg, "SELECT count(*) FROM pg_trigger WHERE tgrelid = 'booking_changes'::regclass AND NOT tgisinternal"
+    )
     assert triggers == [(0,)]
 
 
@@ -142,8 +158,9 @@ def test_the_store_refuses_a_move_into_a_full_window_written_around_the_api_bypa
 
 def test_a_full_move_changes_the_window_of_the_same_booking(guest, admin, pg):
     ref, token = opened(guest, 1, 2)
-    before = rows(pg, "SELECT id, reference, total_ore, price_per_seat_ore, cutoff, created_at, entry_time "
-                      "FROM bookings")[0]
+    before = rows(
+        pg, "SELECT id, reference, total_ore, price_per_seat_ore, cutoff, created_at, entry_time FROM bookings"
+    )[0]
     assert listing_left(guest)[1] == 42
     r = move(guest, ref, 2, 2)
     assert r.status_code == 200, r.text
@@ -151,23 +168,36 @@ def test_a_full_move_changes_the_window_of_the_same_booking(guest, admin, pg):
     assert set(body) == {"booking", "emails"}
     b = body["booking"]
     assert (b["reference"], b["seats"], b["total_ore"], b["version"], b["status"]) == (ref, 2, 50000, 1, "active")
-    assert b["window"] == {"id": 2, "date": DAY, "start": "2026-12-01T11:30:00+01:00",
-                           "end": "2026-12-01T13:00:00+01:00"}
+    assert b["window"] == {
+        "id": 2,
+        "date": DAY,
+        "start": "2026-12-01T11:30:00+01:00",
+        "end": "2026-12-01T13:00:00+01:00",
+    }
     assert b == guest.get(f"/api/manage/{ref}").json()  # the Manage read's shape
     # the same row: window, entry time and version change; reference, value, Cutoff and time of booking stay
-    after = rows(pg, "SELECT id, reference, total_ore, price_per_seat_ore, cutoff, created_at, entry_time, window_id, "
-                     "version FROM bookings")
+    after = rows(
+        pg,
+        "SELECT id, reference, total_ore, price_per_seat_ore, cutoff, created_at, entry_time, window_id, "
+        "version FROM bookings",
+    )
     assert len(after) == 1
     assert after[0][:6] == before[:6] and after[0][6] > before[6] and after[0][7:] == (2, 1)
     # one history row, one email with the Change's id, one key that points at the Change
     [(cid, bid, action, seats, fw, tw, fs, ts, nb)] = rows(
-        pg, "SELECT id, booking_id, action, seats, from_window_id, to_window_id, from_sauna_id, to_sauna_id, "
-            "new_booking_id FROM booking_changes")
+        pg,
+        "SELECT id, booking_id, action, seats, from_window_id, to_window_id, from_sauna_id, to_sauna_id, "
+        "new_booking_id FROM booking_changes",
+    )
     assert (bid, action, seats, fw, tw, fs, ts, nb) == (before[0], "move", 2, 1, 2, None, None, None)
-    assert rows(pg, "SELECT booking_id, change_id FROM outbox_emails ORDER BY id") == [(before[0], None),
-                                                                                       (before[0], cid)]
+    assert rows(pg, "SELECT booking_id, change_id FROM outbox_emails ORDER BY id") == [
+        (before[0], None),
+        (before[0], cid),
+    ]
     assert rows(pg, "SELECT booking_id, change_id, endpoint FROM idempotency_keys ORDER BY id") == [
-        (before[0], None, "POST /api/bookings"), (None, cid, "POST /api/manage/seats/move")]
+        (before[0], None, "POST /api/bookings"),
+        (None, cid, "POST /api/manage/seats/move"),
+    ]
     # the Manage link stays: one token, unrevoked, and it still opens the Booking
     assert rows(pg, "SELECT count(*), bool_and(revoked_at IS NULL) FROM access_tokens") == [(1, True)]
     assert open_link(guest, token).json() == {"reference": ref}
@@ -186,10 +216,15 @@ def test_a_full_move_changes_the_window_of_the_same_booking(guest, admin, pg):
     assert "http" not in text and "#t=" not in text and token not in text and "Seats moved" not in text
     assert not any(name in text for name in SAUNA_NAMES)
     # the history in the Manage read and in the Booking list
-    entry = {"action": "move", "at": guest.get(f"/api/manage/{ref}").json()["history"][0]["at"], "seats": 2,
-             "from_window": {"id": 1, "start": "2026-12-01T10:00:00+01:00", "end": "2026-12-01T11:30:00+01:00"},
-             "to_window": {"id": 2, "start": "2026-12-01T11:30:00+01:00", "end": "2026-12-01T13:00:00+01:00"},
-             "new_reference": None, "voucher_value_ore": None}
+    entry = {
+        "action": "move",
+        "at": guest.get(f"/api/manage/{ref}").json()["history"][0]["at"],
+        "seats": 2,
+        "from_window": {"id": 1, "start": "2026-12-01T10:00:00+01:00", "end": "2026-12-01T11:30:00+01:00"},
+        "to_window": {"id": 2, "start": "2026-12-01T11:30:00+01:00", "end": "2026-12-01T13:00:00+01:00"},
+        "new_reference": None,
+        "voucher_value_ore": None,
+    }
     assert guest.get(f"/api/manage/{ref}").json()["history"] == [entry]
     assert entry["at"].startswith("2026-11-30T21:0") and entry["at"].endswith("+01:00")
     ws = {w["id"]: w for w in admin.get("/api/admin/bookings", params={"date": DAY}).json()["windows"]}
@@ -217,20 +252,37 @@ def test_a_partial_move_splits_the_booking(before_cutoff, guest, admin, pg):
     assert (b["reference"], b["seats"], b["total_ore"], b["version"], b["window"]["id"]) == (ref, 2, 50000, 1, 1)
     assert (n["seats"], n["total_ore"], n["version"], n["window"]["id"], n["status"]) == (1, 25000, 0, 2, "active")
     assert n["history"] == [] and len(b["history"]) == 1 and b["history"][0]["new_reference"] == new_ref
-    got = rows(pg, "SELECT reference, seats, total_ore, price_per_seat_ore, cutoff, version, window_id, name, email, "
-                   "session_id, status, created_at = entry_time FROM bookings ORDER BY id")
+    got = rows(
+        pg,
+        "SELECT reference, seats, total_ore, price_per_seat_ore, cutoff, version, window_id, name, email, "
+        "session_id, status, created_at = entry_time FROM bookings ORDER BY id",
+    )
     assert got == [
-        (ref, 2, 50000, 25000, dt.timedelta(hours=3), 1, 1, original[1], original[2], guest.session_id, "active",
-         True),
-        (new_ref, 1, 25000, 25000, dt.timedelta(hours=3), 0, 2, original[1], original[2], guest.session_id,
-         "active", True)]
+        (ref, 2, 50000, 25000, dt.timedelta(hours=3), 1, 1, original[1], original[2], guest.session_id, "active", True),
+        (
+            new_ref,
+            1,
+            25000,
+            25000,
+            dt.timedelta(hours=3),
+            0,
+            2,
+            original[1],
+            original[2],
+            guest.session_id,
+            "active",
+            True,
+        ),
+    ]
     new_id = rows(pg, "SELECT id FROM bookings WHERE reference = %s", (new_ref,))[0][0]
     # no payments row for the split; the original's charge stays
     assert rows(pg, "SELECT booking_id, direction, method, amount_ore FROM payments") == [
-        (original[0], "charge", "card", 75000)]
+        (original[0], "charge", "card", 75000)
+    ]
     # history
-    [(cid, bid, seats, fw, tw, nb)] = rows(pg, "SELECT id, booking_id, seats, from_window_id, to_window_id, "
-                                               "new_booking_id FROM booking_changes")
+    [(cid, bid, seats, fw, tw, nb)] = rows(
+        pg, "SELECT id, booking_id, seats, from_window_id, to_window_id, new_booking_id FROM booking_changes"
+    )
     assert (bid, seats, fw, tw, nb) == (original[0], 1, 1, 2, new_id)
     # two tokens, both unrevoked: the original's is the same, the new one is its own; the acting session has a grant
     tokens = rows(pg, "SELECT booking_id, token_hash, revoked_at FROM access_tokens ORDER BY id")
@@ -239,13 +291,21 @@ def test_a_partial_move_splits_the_booking(before_cutoff, guest, admin, pg):
     assert guest.get(f"/api/manage/{new_ref}").json() == n
     # the emails: the Change confirmation on the original, then the new Booking's own confirmation
     e1, e2 = body["emails"]
-    assert rows(pg, "SELECT id, booking_id, change_id, subject FROM outbox_emails WHERE change_id IS NOT NULL "
-                    "ORDER BY id") == [(e1["id"], original[0], cid, f"Booking changed: {ref}"),
-                                       (e2["id"], new_id, cid, f"Booking confirmed: {new_ref}")]
+    assert rows(
+        pg, "SELECT id, booking_id, change_id, subject FROM outbox_emails WHERE change_id IS NOT NULL ORDER BY id"
+    ) == [
+        (e1["id"], original[0], cid, f"Booking changed: {ref}"),
+        (e2["id"], new_id, cid, f"Booking confirmed: {new_ref}"),
+    ]
     lines = e1["body"].split("\n")
     assert "Seats: 2" in lines and "Total: NOK 500 incl. VAT" in lines and "Session: 10:00–11:30" in lines
-    assert lines[-5:] == ["Seats moved: 1", f"New booking reference: {new_ref}",
-                          "The moved seats have their own confirmation email.", "", MANAGE_LINK_STILL_WORKS]
+    assert lines[-5:] == [
+        "Seats moved: 1",
+        f"New booking reference: {new_ref}",
+        "The moved seats have their own confirmation email.",
+        "",
+        MANAGE_LINK_STILL_WORKS,
+    ]
     assert "http" not in e1["body"]
     m = TOKEN.search(e2["body"])
     assert m and hashlib.sha256(m.group(1).encode()).digest() == bytes(tokens[1][1])
@@ -265,7 +325,8 @@ def test_a_partial_move_splits_the_booking(before_cutoff, guest, admin, pg):
     conf = guest.get(f"/api/bookings/{ref}/confirmation").json()
     assert [e["subject"] for e in conf["emails"]] == [f"Booking confirmed: {ref}"]
     assert [e["subject"] for e in guest.get(f"/api/bookings/{new_ref}/confirmation").json()["emails"]] == [
-        f"Booking confirmed: {new_ref}"]
+        f"Booking confirmed: {new_ref}"
+    ]
 
 
 def test_moved_seats_can_move_on_and_both_bookings_change_separately(guest, pg):
@@ -323,13 +384,18 @@ def test_the_current_window_is_change_invalid_same_target(guest, pg):
 
 def test_targets_outside_the_horizon_or_past_their_deadline_are_refused(guest, pg):
     ref, _ = opened(guest, 1, 2)
-    late = pg.execute("INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) "
-                      "RETURNING id").fetchone()[0]
-    started = pg.execute("INSERT INTO windows (during) VALUES (tstzrange(%s, %s)) RETURNING id",
-                         (BEFORE - dt.timedelta(minutes=30), BEFORE + dt.timedelta(minutes=60))).fetchone()[0]
+    late = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) RETURNING id"
+    ).fetchone()[0]
+    started = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange(%s, %s)) RETURNING id",
+        (BEFORE - dt.timedelta(minutes=30), BEFORE + dt.timedelta(minutes=60)),
+    ).fetchone()[0]
     pg.commit()
     before = everything(pg)
-    refused(move(guest, ref, late, 1), "outside_horizon", message="the Window starts after the end of the Booking horizon")
+    refused(
+        move(guest, ref, late, 1), "outside_horizon", message="the Window starts after the end of the Booking horizon"
+    )
     refused(move(guest, ref, started, 1), "deadline_passed", message="the Booking deadline has passed")
     assert move(guest, ref, 999999, 1).json() == NOT_FOUND  # an unknown Window
     assert everything(pg) == before
@@ -349,8 +415,9 @@ def test_after_the_cutoff_a_move_is_cutoff_passed(guest, pg):
 
 def test_the_refusal_order(guest, pg):
     ref, token = opened(guest, 1, 2)
-    late = pg.execute("INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) "
-                      "RETURNING id").fetchone()[0]
+    late = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) RETURNING id"
+    ).fetchone()[0]
     pg.commit()
     fill(pg, 2, 44)
     set_clock(pg, win_start(0) - dt.timedelta(hours=11))  # past the Cutoff
@@ -362,7 +429,11 @@ def test_the_refusal_order(guest, pg):
     assert move(guest, ref, late, 5, version=7).json()["detail"]["error"] == "booking_changed"
     assert move(guest, ref, 2, 2).json()["detail"]["error"] == "cutoff_passed"
     # a cancelled Booking comes first of all
-    pg.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', cancel_remedy = 'voucher' WHERE reference = %s", (ref,))
+    pg.execute(
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', cancel_remedy = "
+        "'voucher' WHERE reference = %s",
+        (ref,),
+    )
     pg.commit()
     before = everything(pg)
     refused(move(guest, ref, late, 5, version=7), "booking_cancelled")
@@ -421,8 +492,12 @@ def test_without_a_valid_grant_it_is_404_and_writes_nothing(guest, before_cutoff
     other_ref, _ = opened(guest, 2, 1)
     before = everything(pg)
     with api_client(before_cutoff, session=False) as anon, api_client(before_cutoff) as stranger:
-        answers = [move(anon, ref, 2, 1), move(stranger, ref, 2, 1), move(guest, "ZZZZZZZZ", 2, 1),
-                   move(guest, ref.lower(), 2, 1)]
+        answers = [
+            move(anon, ref, 2, 1),
+            move(stranger, ref, 2, 1),
+            move(guest, "ZZZZZZZZ", 2, 1),
+            move(guest, ref.lower(), 2, 1),
+        ]
         with api_client(before_cutoff, session=False) as holder:
             assert open_link(holder, token).status_code == 200
             answers.append(move(holder, other_ref, 3, 1))  # a grant for another Booking
@@ -437,12 +512,16 @@ def test_a_body_or_key_of_the_wrong_shape_is_422(guest, pg):
     ref, _ = opened(guest, 1, 2)
     before = everything(pg)
     url = f"/api/manage/{ref}/seats/move"
-    for kwargs in ({"json": {"window_id": 2, "seats": 1, "version": 0}},  # no key
-                   {"json": {"window_id": 2, "seats": 1, "version": 0}, "headers": {"Idempotency-Key": "x"}},
-                   {"json": {"window_id": 2, "seats": "one", "version": 0}, "headers": {"Idempotency-Key": str(uuid.uuid4())}},
-                   {"json": {"window_id": 2, "seats": 1}, "headers": {"Idempotency-Key": str(uuid.uuid4())}},
-                   {"json": {"window_id": 2, "seats": 1, "version": 0, "sauna_id": 1},
-                    "headers": {"Idempotency-Key": str(uuid.uuid4())}}):
+    for kwargs in (
+        {"json": {"window_id": 2, "seats": 1, "version": 0}},  # no key
+        {"json": {"window_id": 2, "seats": 1, "version": 0}, "headers": {"Idempotency-Key": "x"}},
+        {"json": {"window_id": 2, "seats": "one", "version": 0}, "headers": {"Idempotency-Key": str(uuid.uuid4())}},
+        {"json": {"window_id": 2, "seats": 1}, "headers": {"Idempotency-Key": str(uuid.uuid4())}},
+        {
+            "json": {"window_id": 2, "seats": 1, "version": 0, "sauna_id": 1},
+            "headers": {"Idempotency-Key": str(uuid.uuid4())},
+        },
+    ):
         r = guest.post(url, **kwargs)
         assert r.status_code == 422 and r.json()["detail"]["error"] == "invalid_input", r.text
     assert everything(pg)[:7] == before[:7]
@@ -450,8 +529,11 @@ def test_a_body_or_key_of_the_wrong_shape_is_422(guest, pg):
 
 def test_another_origin_is_403(guest, pg):
     ref, _ = opened(guest, 1, 2)
-    r = guest.post(f"/api/manage/{ref}/seats/move", json={"window_id": 2, "seats": 1, "version": 0},
-                   headers={"Idempotency-Key": str(uuid.uuid4()), "Origin": "https://evil.example"})
+    r = guest.post(
+        f"/api/manage/{ref}/seats/move",
+        json={"window_id": 2, "seats": 1, "version": 0},
+        headers={"Idempotency-Key": str(uuid.uuid4()), "Origin": "https://evil.example"},
+    )
     assert r.status_code == 403
     assert rows(pg, "SELECT count(*) FROM booking_changes") == [(0,)]
 
@@ -463,7 +545,7 @@ def _cross_window_setup(pg, world) -> tuple[list, list]:
     clear(pg)
     clients = guests(world, 2)
     refs = []
-    for c, wid in zip(clients, (1, 2)):
+    for c, wid in zip(clients, (1, 2), strict=True):
         ref, _ = opened(c, wid, 5)
         refs.append(ref)
     fill(pg, 1, 34)  # each Window 39 of 44: room for the other's 5
@@ -479,8 +561,9 @@ def test_opposite_moves_in_parallel_never_deadlock_or_oversell(before_cutoff, pg
         assert (a.status_code, b.status_code) == (200, 200), (r, a.text, b.text)
         s1, s2 = state(pg, 1), state(pg, 2)
         assert s1["booked"] == s1["real_booked"] == 39 and s2["booked"] == s2["real_booked"] == 39, (r, s1, s2)
-        assert rows(pg, "SELECT window_id FROM bookings WHERE reference IN (%s, %s) ORDER BY reference = %s",
-                    (ra, rb, rb)) == [(2,), (1,)]
+        assert rows(
+            pg, "SELECT window_id FROM bookings WHERE reference IN (%s, %s) ORDER BY reference = %s", (ra, rb, rb)
+        ) == [(2,), (1,)]
         assert_invariants(pg, 1)  # FR-32 cross-Window: an opposite Seat move
         assert_invariants(pg, 2)
 
@@ -493,8 +576,9 @@ def test_opposite_moves_where_one_fits_only_after_the_other(before_cutoff, pg):
         a, b = parallel([lambda: move(ca, ra, 2, 5), lambda: move(cb, rb, 1, 5)])
         ca.close(), cb.close()
         assert a.status_code == 200, (r, a.text)
-        assert b.status_code == 200 or (b.status_code == 409 and b.json() == {
-            "detail": {"error": "no_seat_free", "seats_left": 3}}), (r, b.text)
+        assert b.status_code == 200 or (
+            b.status_code == 409 and b.json() == {"detail": {"error": "no_seat_free", "seats_left": 3}}
+        ), (r, b.text)
         s1, s2 = state(pg, 1), state(pg, 2)
         assert s1["real_booked"] + s2["real_booked"] == 80, (r, s1, s2)  # the total is kept
         assert s1["booked"] == s1["real_booked"] <= 44 and s2["booked"] == s2["real_booked"] <= 44, (r, s1, s2)
@@ -519,7 +603,6 @@ def test_a_move_races_a_new_booking_for_the_last_seats(before_cutoff, pg):
         assert s2["booked"] == s2["real_booked"] == 44 and s2["left"] == 0, (r, s2)
         assert s1["real_booked"] == (0 if a.status_code == 200 else 2), (r, s1)
         assert rows(pg, "SELECT count(*) FROM booking_changes") == [(1 if a.status_code == 200 else 0,)], r
-
 
 
 def test_two_moves_of_one_booking_to_different_windows_retry_and_one_wins(before_cutoff, pg):

@@ -62,24 +62,36 @@ def mark(pg):
 
 def test_the_seed_holds_eight_windows_a_day_of_1_h_30_min():
     assert [(r["start"], r["end"]) for r in SEED["schedule"]] == [
-        ("10:00", "11:30"), ("11:30", "13:00"), ("13:00", "14:30"), ("14:30", "16:00"), ("16:00", "17:30"),
-        ("17:30", "19:00"), ("19:00", "20:30"), ("20:30", "22:00")]
+        ("10:00", "11:30"),
+        ("11:30", "13:00"),
+        ("13:00", "14:30"),
+        ("14:30", "16:00"),
+        ("16:00", "17:30"),
+        ("17:30", "19:00"),
+        ("19:00", "20:30"),
+        ("20:30", "22:00"),
+    ]
     assert len(seed.load().schedule) == 8
 
 
 def test_the_store_holds_the_seeded_schedule(pg, server):
-    got = pg.execute("SELECT to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI') FROM window_schedule "
-                     "ORDER BY start_time").fetchall()
+    got = pg.execute(
+        "SELECT to_char(start_time, 'HH24:MI'), to_char(end_time, 'HH24:MI') FROM window_schedule ORDER BY start_time"
+    ).fetchall()
     pg.rollback()
     assert [a for a, _ in got] == SLOTS
 
 
-@pytest.mark.parametrize("pairs", [
-    (("10:00", "11:30"), ("11:00", "12:30")),  # partly overlapping
-    (("10:00", "11:30"), ("10:00", "11:30")),  # identical
-    (("10:00", "13:00"), ("11:00", "12:00")),  # nested
-    (("11:00", "12:00"), ("10:00", "13:00")),  # nested, listed the other way round
-], ids=["partly", "identical", "nested", "nested-reversed"])
+@pytest.mark.parametrize(
+    "pairs",
+    [
+        (("10:00", "11:30"), ("11:00", "12:30")),  # partly overlapping
+        (("10:00", "11:30"), ("10:00", "11:30")),  # identical
+        (("10:00", "13:00"), ("11:00", "12:00")),  # nested
+        (("11:00", "12:00"), ("10:00", "13:00")),  # nested, listed the other way round
+    ],
+    ids=["partly", "identical", "nested", "nested-reversed"],
+)
 def test_e1_overlapping_rows_are_refused(pairs, tmp_path, pg, server):
     with pytest.raises(ValueError, match="overlap"):
         check_schedule(rows(*pairs))
@@ -106,8 +118,11 @@ def test_e2_back_to_back_rows_are_accepted(pg, server):
     pg.rollback()  # the seeded schedule stays
 
 
-@pytest.mark.parametrize("pair", [("02:30", "04:00"), ("01:00", "02:30"), ("02:00", "03:30")],
-                         ids=["starts-02:30", "ends-02:30", "starts-02:00"])
+@pytest.mark.parametrize(
+    "pair",
+    [("02:30", "04:00"), ("01:00", "02:30"), ("02:00", "03:30")],
+    ids=["starts-02:30", "ends-02:30", "starts-02:00"],
+)
 def test_a_time_skipped_or_repeated_on_a_daylight_saving_day_is_refused(pair):
     with pytest.raises(ValueError, match="daylight saving"):
         check_schedule(rows(pair), "Europe/Oslo", TODAY)
@@ -124,9 +139,15 @@ def test_the_check_works_from_29_february():
         check_schedule(rows(("02:30", "04:00")), "Europe/Oslo", dt.date(2028, 2, 29))
 
 
-@pytest.mark.parametrize("row", [{"start": "11:30", "end": "10:00"}, {"start": "10:00", "end": "10:00"},
-                                 {"start": "10:00", "end": "11:30", "sauna": 1}],
-                         ids=["backwards", "empty", "unknown-field"])
+@pytest.mark.parametrize(
+    "row",
+    [
+        {"start": "11:30", "end": "10:00"},
+        {"start": "10:00", "end": "10:00"},
+        {"start": "10:00", "end": "11:30", "sauna": 1},
+    ],
+    ids=["backwards", "empty", "unknown-field"],
+)
 def test_a_malformed_row_is_refused(tmp_path, row):
     with pytest.raises(seed.SeedError, match="schedule"):
         seed.load(_seed_dir(tmp_path, [row]))
@@ -166,8 +187,9 @@ def test_a_fresh_start_seeds_the_schedule_and_generates_the_horizon(fresh_db, tm
     b = start_backend(fresh_db, tmp_path, name="fresh")
     b.stop()
     with psycopg.connect(fresh_db) as c:
-        today, end, gen = c.execute("SELECT venue_today(), horizon_end(), windows_generated_through FROM settings"
-                                    ).fetchone()
+        today, end, gen = c.execute(
+            "SELECT venue_today(), horizon_end(), windows_generated_through FROM settings"
+        ).fetchone()
         n = c.execute("SELECT count(*) FROM windows").fetchone()[0]
         days = c.execute("SELECT count(DISTINCT venue_date(id)) FROM windows").fetchone()[0]
     assert gen == end
@@ -197,11 +219,12 @@ def test_the_first_listing_generates_today_to_the_horizon_end_and_a_second_adds_
 
 def test_generation_moves_with_the_clock_and_never_reinserts_a_removed_window(api, pg):
     api.get("/api/windows")
-    removed = pg.execute("SELECT id FROM windows WHERE venue_date(id) = '2026-12-10' ORDER BY lower(during) LIMIT 1"
-                         ).fetchone()[0]
+    removed = pg.execute(
+        "SELECT id FROM windows WHERE venue_date(id) = '2026-12-10' ORDER BY lower(during) LIMIT 1"
+    ).fetchone()[0]
     pg.execute("DELETE FROM windows WHERE id = %s", (removed,))
     pg.commit()
-    set_clock(pg, dt.datetime(2026, 12, 3, 3, 0, tzinfo=dt.timezone.utc))
+    set_clock(pg, dt.datetime(2026, 12, 3, 3, 0, tzinfo=dt.UTC))
     body = api.get("/api/windows").json()
     assert body["horizon_end"] == "2026-12-31"
     assert count(pg, "id = %s", (removed,)) == 0
@@ -213,7 +236,7 @@ def test_generation_moves_with_the_clock_and_never_reinserts_a_removed_window(ap
 def test_generation_takes_no_lock_on_existing_windows(api, pg, database):
     """A Window locked by another transaction does not block generation (no recompute of existing Windows)."""
     api.get("/api/windows")
-    set_clock(pg, dt.datetime(2026, 12, 2, 3, 0, tzinfo=dt.timezone.utc))
+    set_clock(pg, dt.datetime(2026, 12, 2, 3, 0, tzinfo=dt.UTC))
     with psycopg.connect(database) as other:
         other.execute("SELECT 1 FROM windows WHERE id = 1 FOR UPDATE")
         other.execute("SELECT 1 FROM settings FOR KEY SHARE")
@@ -224,13 +247,15 @@ def test_generation_takes_no_lock_on_existing_windows(api, pg, database):
 
 
 def test_windows_keep_their_local_clock_times_across_daylight_saving(api, pg):
-    set_clock(pg, dt.datetime(2027, 3, 20, 3, 0, tzinfo=dt.timezone.utc))
+    set_clock(pg, dt.datetime(2027, 3, 20, 3, 0, tzinfo=dt.UTC))
     for date, offset in (("2027-03-27", "+01:00"), ("2027-03-28", "+02:00"), ("2027-03-29", "+02:00")):
         body = api.get("/api/windows", params=dict(date=date)).json()
         assert [w["start"][11:16] for w in body["windows"]] == SLOTS, date
         assert [w["end"][11:16] for w in body["windows"]][-1] == "22:00"
         assert {w["start"][-6:] for w in body["windows"]} == {offset}, date
-    utc = pg.execute("SELECT to_char(lower(during) AT TIME ZONE 'UTC', 'HH24:MI') FROM windows "
-                     "WHERE venue_date(id) = '2027-03-29' ORDER BY lower(during) LIMIT 1").fetchone()[0]
+    utc = pg.execute(
+        "SELECT to_char(lower(during) AT TIME ZONE 'UTC', 'HH24:MI') FROM windows "
+        "WHERE venue_date(id) = '2027-03-29' ORDER BY lower(during) LIMIT 1"
+    ).fetchone()[0]
     pg.rollback()
     assert utc == "08:00"

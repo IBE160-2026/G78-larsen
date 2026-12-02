@@ -86,8 +86,13 @@ def test_a_guest_moves_one_of_two_seats_with_the_keyboard_alone(page: Page, brow
     # what will happen; nothing has changed yet
     step = page.locator("section.confirming-step")
     step.get_by_role("heading", name="What will happen").wait_for()
-    rows = dict(zip([_norm(t) for t in step.locator(".summary-row dt").all_inner_texts()],
-                    [_norm(t) for t in step.locator(".summary-row dd").all_inner_texts()]))
+    rows = dict(
+        zip(
+            [_norm(t) for t in step.locator(".summary-row dt").all_inner_texts()],
+            [_norm(t) for t in step.locator(".summary-row dd").all_inner_texts()],
+            strict=True,
+        )
+    )
     assert list(rows) == ["Seats moved", "From", "To", "Seats left in this booking"]
     assert rows["Seats moved"] == "1 seat" and rows["Seats left in this booking"] == "1 seat"
     assert rows["From"].endswith(f"{current['start'][11:16]}–{current['end'][11:16]}")
@@ -133,21 +138,27 @@ def test_a_guest_moves_one_of_two_seats_with_the_keyboard_alone(page: Page, brow
         admin.get_by_role("heading", level=1, name="Booking list").wait_for()
 
         def group(w):
-            return admin.locator("section.session-group").filter(has=admin.get_by_role(
-                "heading", level=2, name=f"Session {w['start'][11:16]} to {w['end'][11:16]}"))
+            return admin.locator("section.session-group").filter(
+                has=admin.get_by_role("heading", level=2, name=f"Session {w['start'][11:16]} to {w['end'][11:16]}")
+            )
 
         original = group(current).locator("tr.booking-row").filter(has_text=reference)
         original.wait_for()
         cells = [_norm(c) for c in original.locator("td").all_inner_texts()]
         assert cells[0] == reference and cells[3] == "1" and cells[4] == "NOK 250" and cells[6] == "Active"
         history = _norm(group(current).locator("tr.booking-history").inner_text())
-        assert re.fullmatch(rf"Moved 1 seat on \d\d\.\d\d\.\d{{4}} \d\d:\d\d from {re.escape(_session(current))} "
-                            rf"to {re.escape(_session(target))} · new booking {new_reference}", history), history
+        assert re.fullmatch(
+            rf"Moved 1 seat on \d\d\.\d\d\.\d{{4}} \d\d:\d\d from {re.escape(_session(current))} "
+            rf"to {re.escape(_session(target))} · new booking {new_reference}",
+            history,
+        ), history
         moved = group(target).locator("tr.booking-row").filter(has_text=new_reference)
         cells = [_norm(c) for c in moved.locator("td").all_inner_texts()]
         assert cells[0] == new_reference and cells[3] == "1" and cells[6] == "Active"
-        assert _norm(group(target).locator(".session-group-figures").inner_text()) == \
-            "Seat capacity 44 · Seats booked 1 · Seats left 43"
+        assert (
+            _norm(group(target).locator(".session-group-figures").inner_text())
+            == "Seat capacity 44 · Seats booked 1 · Seats left 43"
+        )
         a11y.check_axe(admin)
         a11y.no_horizontal_scroll(admin)
     finally:
@@ -157,10 +168,12 @@ def test_a_guest_moves_one_of_two_seats_with_the_keyboard_alone(page: Page, brow
 # ------------------------------------------------------------------ refusals and one-Seat Bookings
 
 # in rows of at most 10 (a Seat booking holds 1 to 10, Story 5.1)
-RAW_FILL = ("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-            "SELECT v.w, LEAST(10, v.s - 10 * g.i), 'F' || g.i || 'F' || lpad(v.w::text, 5, '0'), 'E2E fill', "
-            "'e2e@example.com', 25000, LEAST(10, v.s - 10 * g.i) * 25000 "
-            "FROM (VALUES (%s, %s)) AS v(w, s) CROSS JOIN LATERAL generate_series(0, (v.s - 1) / 10) AS g(i)")
+RAW_FILL = (
+    "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+    "SELECT v.w, LEAST(10, v.s - 10 * g.i), 'F' || g.i || 'F' || lpad(v.w::text, 5, '0'), 'E2E fill', "
+    "'e2e@example.com', 25000, LEAST(10, v.s - 10 * g.i) * 25000 "
+    "FROM (VALUES (%s, %s)) AS v(w, s) CROSS JOIN LATERAL generate_series(0, (v.s - 1) / 10) AS g(i)"
+)
 
 
 @pytest.fixture
@@ -234,7 +247,8 @@ def test_refusals_show_a_notice_keep_or_renew_the_step(page: Page, base_url, db)
     assert page.locator("#date").input_value() == _dotted(target["date"])
     # the Sessions are read again: the target no longer fits 2 Seats and is no longer chosen
     page.wait_for_function(  # the rows are gone while the Sessions load
-        f"() => {{ const el = document.querySelector('#session-{target['id']}'); return !!el && el.disabled; }}")
+        f"() => {{ const el = document.querySelector('#session-{target['id']}'); return !!el && el.disabled; }}"
+    )
     assert not page.locator(f"#session-{target['id']}").is_checked()
     assert page.locator("section.confirming-step").count() == 0
     assert _slot(page, reference) is None  # the key slot is gone after a refusal

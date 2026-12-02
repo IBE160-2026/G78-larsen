@@ -43,9 +43,13 @@ def fresh_db():
 def snapshot(url: str) -> dict:
     with psycopg.connect(url) as c:
         return {
-            "bookings": c.execute("SELECT reference, window_id, seats, name, email, total_ore, session_id, status "
-                                  "FROM bookings ORDER BY id").fetchall(),
-            "payments": c.execute("SELECT booking_id, direction, method, amount_ore FROM payments ORDER BY id").fetchall(),
+            "bookings": c.execute(
+                "SELECT reference, window_id, seats, name, email, total_ore, session_id, status "
+                "FROM bookings ORDER BY id"
+            ).fetchall(),
+            "payments": c.execute(
+                "SELECT booking_id, direction, method, amount_ore FROM payments ORDER BY id"
+            ).fetchall(),
             "emails": c.execute("SELECT booking_id, recipient, subject FROM outbox_emails ORDER BY id").fetchall(),
             "keys": c.execute("SELECT key::text, session_id, booking_id FROM idempotency_keys ORDER BY id").fetchall(),
             "sessions": c.execute("SELECT id, role, expires_at = 'infinity' FROM sessions ORDER BY id").fetchall(),
@@ -82,11 +86,14 @@ def test_the_sample_bookings_exist_once_also_after_restarts_on_later_days(fresh_
     assert "sample booking" not in third.output()  # no entry was even tried again
 
 
-@pytest.mark.parametrize(("field", "change"), [
-    ("bookings.0.seats", lambda d: d["bookings"][0].update(seats=11)),
-    ("bookings.0.email", lambda d: d["bookings"][0].update(email="not-an-email")),
-    ("bookings.0.name", lambda d: d["bookings"][0].update(name="")),
-])
+@pytest.mark.parametrize(
+    ("field", "change"),
+    [
+        ("bookings.0.seats", lambda d: d["bookings"][0].update(seats=11)),
+        ("bookings.0.email", lambda d: d["bookings"][0].update(email="not-an-email")),
+        ("bookings.0.name", lambda d: d["bookings"][0].update(name="")),
+    ],
+)
 def test_an_invalid_sample_booking_stops_startup_with_one_line(fresh_db, tmp_path, field, change):
     root = tmp_path / "root"
     shutil.copytree(config.paths.MIGRATIONS, root / "migrations")

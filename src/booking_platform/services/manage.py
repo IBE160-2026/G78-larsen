@@ -2,9 +2,10 @@
 and the read of the Booking it opens.
 
 - `issue` is the only writer of `access_tokens`. Only Booking creators call it, inside their own transaction: the Seat
-  flow (`services.booking.create`), the Whole-sauna flow (`services.whole.create`), a split (`services.change.move`) and the seed. It locks the Booking `FOR NO KEY UPDATE`, revokes any unrevoked
-  Manage token of it, then stores the SHA-256 hash of a new 256-bit token. The raw token is returned only to build
-  the email link and is never stored, logged or put in a path or query (AD-19).
+  flow (`services.booking.create`), the Whole-sauna flow (`services.whole.create`), a split (`services.change.move`) and
+  the seed. It locks the Booking `FOR NO KEY UPDATE`, revokes any unrevoked Manage token of it, then stores the SHA-256
+  hash of a new 256-bit token. The raw token is returned only to build the email link and is never stored, logged or put
+  in a path or query (AD-19).
 - `open` checks the token, creates or reuses the session (AD-8) and upserts the grant. Every bad token (unknown,
   malformed, too long, revoked, its Window ended) is the same `404 not_found`, and a session is created only on
   success.
@@ -96,8 +97,25 @@ def booking_now(c: psycopg.Connection, booking_id: int) -> dict:
     row = q.booking(c, booking_id)
     if row is None:
         raise Refused("not_found")
-    (ref, seats, window_id, date, start, end, total, status, version, allowed, cutoff_at, cancelled_at, tz_name, kind,
-     sauna_id, sauna_name, cancel_remedy) = row
+    (
+        ref,
+        seats,
+        window_id,
+        date,
+        start,
+        end,
+        total,
+        status,
+        version,
+        allowed,
+        cutoff_at,
+        cancelled_at,
+        tz_name,
+        kind,
+        sauna_id,
+        sauna_name,
+        cancel_remedy,
+    ) = row
     tz = ZoneInfo(tz_name)
     whole = kind == "whole"
     out = {
@@ -105,8 +123,12 @@ def booking_now(c: psycopg.Connection, booking_id: int) -> dict:
         "kind": kind,
         "seats": seats,
         "sauna": None if sauna_id is None else {"id": sauna_id, "name": sauna_name},
-        "window": {"id": window_id, "date": date.isoformat(), "start": start.astimezone(tz).isoformat(),
-                   "end": end.astimezone(tz).isoformat()},
+        "window": {
+            "id": window_id,
+            "date": date.isoformat(),
+            "start": start.astimezone(tz).isoformat(),
+            "end": end.astimezone(tz).isoformat(),
+        },
         "total_ore": total,
         "status": status,
         "version": version,
@@ -117,8 +139,9 @@ def booking_now(c: psycopg.Connection, booking_id: int) -> dict:
         "history": history.of_booking(c, booking_id, tz),
         # what a Voucher issued from the Booking now would be valid through (the give-up step and the Whole-sauna
         # cancel step state it): a Whole-sauna booking's Voucher remedy is always one year (AD-31)
-        "voucher_last_valid_date": (vq.a_year_ahead(c) if whole
-                                    else voucher.next_last_valid_date(c, booking_id)).isoformat(),
+        "voucher_last_valid_date": (
+            vq.a_year_ahead(c) if whole else voucher.next_last_valid_date(c, booking_id)
+        ).isoformat(),
     }
     if whole and status == "active":
         out["refund_split"] = refund_split(c, booking_id)
@@ -130,8 +153,11 @@ def refund_split(c: psycopg.Connection, booking_id: int) -> dict:
     decides it: `{card_ore, voucher_ore, voucher_last_valid_date}` (the date null without a Voucher part). No code."""
     voucher_ore, card_ore = bq.charges(c, booking_id)
     last = vq.refund_last_valid_date(c, booking_id) if voucher_ore > 0 else None
-    return {"card_ore": card_ore, "voucher_ore": voucher_ore,
-            "voucher_last_valid_date": None if last is None else last.isoformat()}
+    return {
+        "card_ore": card_ore,
+        "voucher_ore": voucher_ore,
+        "voucher_last_valid_date": None if last is None else last.isoformat(),
+    }
 
 
 def read(booking_id: int) -> dict:
@@ -148,8 +174,9 @@ def read(booking_id: int) -> dict:
 def whole_move_list(booking_id: int, date: dt.date) -> dict:
     """`GET /api/manage/{reference}/whole/move-list?date=` (Story 5.3, AD-24): the Private sauna listing of the date
     (`services.whole.listing`) with `ignore_booking` set to this Booking: the Saunas around it are judged as if it were
-    absent, and its own pair is always listed (within the time rules), shown as the current session. A Seat booking is `404 not_found` (a route of the other kind, AD-28).
-    Takes no lock; the only write is the listing's `ensure_generated()`."""
+    absent, and its own pair is always listed (within the time rules), shown as the current session. A Seat booking is
+    `404 not_found` (a route of the other kind, AD-28). Takes no lock; the only write is the listing's
+    `ensure_generated()`."""
     from . import whole  # services.whole imports this module
 
     row = db.run(lambda c: q.booking(c, booking_id))
