@@ -18,6 +18,7 @@ Publisert som et privat artifact: https://claude.ai/artifact/3k8uExLPGLLW9DvWaxb
 5. Monolinje: én sammenhengende damplinje fra bunnen til toppen av sirkelen.
 6. Fjordbadstue: hytte ved vannet, med damp fra pipa.
 7. Art deco: gull på marineblå, tredelt damp og trappet sokkel.
+8. Emblem – Saunalöyly (etter ønske): nr. 2 med «SAUNALÖYLY» buet over toppen av ringen, små rutersymboler i hver ende og prikker nederst. Ny tegneflate; nr. 2 er uendret.
 Ingen endringer i kodebasen.
 
 ### Åpne punkter
