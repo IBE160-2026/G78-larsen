@@ -55,3 +55,20 @@ Nytt artboard «1 + 4» står til høyre for forslag 3 på https://claude.ai/art
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-02 kl. 19:10 — Lisa Larsen
+
+### Oppgave
+Lisa valgte eksempelet «1 + 4» og ba om at det tas i bruk på landingssiden.
+
+### Plan
+- Endre CSS for «The saunas» i `frontend/app/styles.css` og oppdatere spesifikasjonen i DESIGN.md tilsvarende.
+
+### Resultat
+- `frontend/app/styles.css`: `.saunas-intro p` bruker lead-stilen (24 px / 1.45 / 300). `.sauna-card .heading-lg` har `{spacing.4}` over, en 1 px `--color-border`-strek og `{spacing.3}` mellom streken og navnet.
+- `DESIGN.md`: raden for «The saunas», Lead-raden og Sauna card-punktet er oppdatert, merket «Lisa, 2026-12-02, proposals 1 + 4».
+- Frontend-containeren er bygget på nytt. `tests/e2e/test_fr01_landing.py` ga 14 bestått, og den nye CSS-en ble serveres på https://localhost:8443.
+- Endringene er ikke committet.
+
+### Åpne punkter
+Ingen.
