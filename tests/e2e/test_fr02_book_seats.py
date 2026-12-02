@@ -25,7 +25,6 @@ from . import a11y, trust
 SLOTS = ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30"]
 SEAT_STATEMENT = ("A booking gives you seats in the shared saunas open during your session. On site you can move "
                   "freely between them.")
-GROUP_SENTENCE = "A group that wants to stay together should book a private sauna."
 
 
 def _norm(text: str) -> str:
@@ -85,20 +84,24 @@ def test_title_heading_and_nothing_pre_selected(page: Page, base_url):
 def test_the_rail_draws_the_wordmark_first_and_holds_the_notes_and_links(page: Page, base_url):
     open_page(page, base_url)
     rail = page.locator(".rail")
-    # DOM order: total, Continue, per-seat line, Wordmark, notes; the Wordmark is drawn first
-    order = rail.evaluate("el => Array.from(el.querySelectorAll('.total-note, .button-primary, .wordmark, "
-                          ".rail-note')).map(e => e.className)")
-    assert order[:3] == ["button-primary", "total-note", "wordmark"]
+    # DOM order: total, Continue, rail facts, Wordmark, links; the Wordmark is drawn first
+    order = rail.evaluate("el => Array.from(el.querySelectorAll('.button-primary, .rail-facts, .wordmark, "
+                          ".rail-links')).map(e => e.className)")
+    assert order == ["button-primary", "rail-facts", "wordmark", "rail-note rail-links"]
     wordmark = rail.locator(".wordmark")
     assert wordmark.get_attribute("href") == "/"
-    drawn = (".wordmark", ".button-primary", ".total-note", ".rail-note")
+    drawn = (".wordmark", ".button-primary", ".rail-facts", ".rail-links")
     ys = [rail.locator(sel).first.bounding_box()["y"] for sel in drawn]
     assert ys == sorted(ys)
-    assert _norm(rail.locator(".total-note").inner_text()) == "NOK 250 per seat."
     assert _norm(rail.locator(".total").inner_text()) == ""  # no total before a number is chosen
-    notes = [_norm(t) for t in rail.locator(".rail-note").all_inner_texts()]
-    # the Seat statement gains the group sentence (Story 5.1, FR-4); no Seat-flow page names a Sauna
-    assert notes[:2] == [f"{SEAT_STATEMENT} {GROUP_SENTENCE}", "Changing time is part of your session."]
+    # option A2 (Lisa 2026-12-02): a label over each value; the group question links to Private sauna (FR-4)
+    facts = rail.locator(".rail-facts")
+    assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Shared saunas", "Changing time"]
+    assert [_norm(t) for t in facts.locator("dd").all_inner_texts()] == [
+        "NOK 250 per seat", f"{SEAT_STATEMENT} Want to stay together as a group? Book a private sauna",
+        "Part of your session"]
+    group = facts.get_by_role("link", name="Book a private sauna", exact=True)
+    assert group.get_attribute("href") == "/private-sauna"
     assert rail.get_by_role("link", name="Terms", exact=True).get_attribute("href") == "/terms"
     assert rail.get_by_role("link", name="Privacy notice", exact=True).get_attribute("href") == "/privacy"
     assert rail.get_by_role("button", name="Continue booking").is_enabled()

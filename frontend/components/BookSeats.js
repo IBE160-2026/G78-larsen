@@ -20,12 +20,13 @@ import PrimaryButton from './PrimaryButton';
 import SeatPicker, { SEAT_CHOICES } from './SeatPicker';
 import SessionList, { availability } from './SessionList';
 import TextLink from './TextLink';
-import TotalBlock, { PerSeatNote } from './TotalBlock';
+import TotalBlock from './TotalBlock';
 import Wordmark from './Wordmark';
 import { ApiError, api } from '@/lib/api';
-import { BOOK, CHANGING_TIME, GROUP_SENTENCE, SEAT_STATEMENT } from '@/lib/copy';
+import { BOOK, BOOK_RAIL, SEAT_STATEMENT } from '@/lib/copy';
 import { dotted, monthOf, parseDotted } from '@/lib/dates';
 import { paidReference, readDraft, replaceDraft, writeDraft } from '@/lib/draft';
+import { nok } from '@/lib/venue-format';
 
 export const DETAILS = '/book-seats/details';
 const ISO = /^\d{4}-\d{2}-\d{2}$/;
@@ -253,12 +254,29 @@ export default function BookSeats({ pricePerSeatOre }) {
     <div className="rail-book">
       <TotalBlock pricePerSeatOre={pricePerSeatOre} seats={seats} />
       <PrimaryButton onClick={onContinue}>{BOOK.continue}</PrimaryButton>
-      <PerSeatNote pricePerSeatOre={pricePerSeatOre} />
+      {/* Lisa, 2026-12-02 (option A2): a label over each value, as on Landing; the group question links on. */}
+      <dl className="rail-facts">
+        {pricePerSeatOre != null && (
+          <div>
+            <dt>{BOOK_RAIL.price}</dt>
+            <dd>{BOOK.perSeat(nok(pricePerSeatOre))}</dd>
+          </div>
+        )}
+        <div>
+          <dt>{BOOK_RAIL.sharedSaunas}</dt>
+          <dd>
+            <p>{SEAT_STATEMENT}</p>
+            <p>
+              {BOOK_RAIL.groupQuestion} <TextLink href="/private-sauna">{BOOK_RAIL.groupLink}</TextLink>
+            </p>
+          </dd>
+        </div>
+        <div>
+          <dt>{BOOK_RAIL.changingTime}</dt>
+          <dd>{BOOK_RAIL.changingTimeValue}</dd>
+        </div>
+      </dl>
       <Wordmark />
-      <p className="rail-note">
-        {SEAT_STATEMENT} {GROUP_SENTENCE}
-      </p>
-      <p className="rail-note">{CHANGING_TIME}</p>
       <p className="rail-note rail-links">
         <TextLink href="/terms">Terms</TextLink>
         <TextLink href="/privacy">Privacy notice</TextLink>

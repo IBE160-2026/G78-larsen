@@ -5,11 +5,22 @@
 export const SEAT_STATEMENT =
   'A booking gives you seats in the shared saunas open during your session. On site you can move freely between them.';
 
-// The group sentence (FR-4, Story 5.1): after the Seat statement on Landing ("The saunas") and in the Book seats rail.
+// The group sentence (FR-4, Story 5.1): after the Seat statement on Landing ("The saunas"). The Book seats rail asks
+// the question instead and links to Private sauna (BOOK_RAIL).
 export const GROUP_SENTENCE = 'A group that wants to stay together should book a private sauna.';
 
-// The changing-time note: Landing ("Before you come", Practical) and the Book seats rail.
+// The changing-time note: Landing ("Before you come", Practical).
 export const CHANGING_TIME = 'Changing time is part of your session.';
+
+// The Book seats rail facts (Lisa, 2026-12-02, option A2): a label over each value, as on Landing.
+export const BOOK_RAIL = Object.freeze({
+  price: 'Price',
+  sharedSaunas: 'Shared saunas',
+  groupQuestion: 'Want to stay together as a group?',
+  groupLink: 'Book a private sauna',
+  changingTime: 'Changing time',
+  changingTimeValue: 'Part of your session',
+});
 
 // The rail's Notice when the Venue facts cannot be read (Landing, and the price on Book seats).
 export const VENUE_UNAVAILABLE = 'The venue details could not be loaded, please try again.';
@@ -33,7 +44,7 @@ export const BOOK = Object.freeze({
   soldOut: 'Sold out',
   seatsLeft: (n) => `${seatsWord(n)} left`,
   notEnough: (left, seats) => `${seatsWord(left)} left, not enough for ${seats}`,
-  perSeat: (price) => `${price} per seat.`,
+  perSeat: (price) => `${price} per seat`,
   total: (amount) => `Total ${amount}`,
   inclVat: 'incl. VAT',
   noRoomOnDate: (seats, weekday) => `No room for ${seatsWord(seats)} on ${weekday}. The nearest sessions with room:`,

@@ -101,8 +101,8 @@ Details and Review are two separate pages. PRD §7 lists them as one, and FR-5 a
 | Total and price per seat | Rail only, never per Session |
 | Continue | Rail, once |
 | Name, link to Landing | Rail, Wordmark |
-| Seat statement | Rail |
-| Changing time note | Rail |
+| Seat statement | Rail, under Continue, labelled "Shared saunas" after "Price" / "NOK 250 per seat"; the group sentence is the question "Want to stay together as a group?" with the link "Book a private sauna" to Private sauna (Lisa, 2026-12-02, option A2) |
+| Changing time note | Rail, labelled "Changing time" / "Part of your session" |
 | Terms and Privacy notice links | Rail |
 
 Session length stays once on Landing so first-time Guests know how long a visit lasts. On Book seats the times say it.
@@ -288,7 +288,7 @@ Prices and Saunas (Open Item 27, PRD §12 Q3; changed by Lisa 2026-11-25): every
 | "Book seats", "Book private sauna" | Landing rail, two equal Booking choices of the same size, Book private sauna directly under Book seats, with no other text in them (Lisa 2026-11-25; replaces the Text link "Private sauna") |
 | "Private sauna" | The Private sauna page title is "Private sauna – Saunalöyly" and its `h1` is "Private sauna" |
 | "Private sauna: NOK 1850" | Sauna card on Landing, under the size line, only for a Sauna offered whole |
-| "A group that wants to stay together should book a private sauna." | After the Seat statement in "The saunas" on Landing, and in the Book seats rail |
+| "A group that wants to stay together should book a private sauna." | After the Seat statement in "The saunas" on Landing. The Book seats rail asks "Want to stay together as a group?" and links "Book a private sauna" instead (Lisa, 2026-12-02) |
 | "Book a whole sauna for your group for one session. Nobody else can book it, or a seat in it." | Private sauna page, under the `h1` |
 | "1. Choose a date" | Private sauna page, above the Date calendar |
 | "Show by sauna", "Show by session" | Private sauna page, a radio group named "View" that regroups the one listing; "Show by sauna" is chosen first |
