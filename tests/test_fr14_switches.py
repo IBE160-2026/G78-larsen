@@ -55,7 +55,7 @@ def test_the_defaults_work_without_any_variable():
     s = config.load_settings({})
     assert (s.host, s.port, s.https) == ("127.0.0.1", 8001, False)
     assert s.base_url == "http://127.0.0.1:3000"
-    assert s.database_url == "postgresql://postgres:booking@127.0.0.1:55432/booking_dev"
+    assert s.database_url == "postgresql://postgres:booking@127.0.0.1:15432/booking_dev"
     assert s.test_switches == config.paths.ROOT / "config" / "test-switches.toml"
 
 

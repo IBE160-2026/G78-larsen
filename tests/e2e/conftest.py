@@ -2,7 +2,7 @@
 
 The session fixture writes its own env file (free host ports for `HTTP_PORT`, `HTTPS_PORT` and `DB_PORT`, and its
 own `SWITCHES_DIR`), runs `up --build --wait` and ends with `down -v`, so it never touches the dev stack on
-8000/8443/55432. Every compose call goes through `compose()`. The site is HTTPS only (FR-24): the fixture copies
+8000/8443/15432. Every compose call goes through `compose()`. The site is HTTPS only (FR-24): the fixture copies
 Caddy's local root out of the proxy and builds the one `ssl.SSLContext` (`trust`, the `tls` fixture) that every e2e
 HTTP call verifies with; Playwright runs with `ignore_https_errors`. Every e2e test takes its URL from `base_url`,
 never a literal. Nothing here uses the API layer's fixtures (`database`, `backend`).

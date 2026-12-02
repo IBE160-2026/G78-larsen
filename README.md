@@ -73,13 +73,13 @@ curl -i http://localhost:8000/
 
 Svaret er `308 Permanent Redirect` med `Location: https://localhost:8443/` og ingen andre av nettstedets hoder. Ingen forespørsel over HTTP når backend eller frontend, og ingenting i databasen endres. I PowerShell skrives `curl.exe` i stedet for `curl`.
 
-Caddy er eneste inngang og har de eneste publiserte webportene (`127.0.0.1:8443` for HTTPS og `127.0.0.1:8000`, som bare omdirigerer). Den sender `/api` og `/api/*` til FastAPI og resten til Next.js. Backend og frontend nås bare på det interne compose-nettverket. Databasen er i tillegg publisert på `127.0.0.1:55432`, for utvikling og API-testene.
+Caddy er eneste inngang og har de eneste publiserte webportene (`127.0.0.1:8443` for HTTPS og `127.0.0.1:8000`, som bare omdirigerer). Den sender `/api` og `/api/*` til FastAPI og resten til Next.js. Backend og frontend nås bare på det interne compose-nettverket. Databasen er i tillegg publisert på `127.0.0.1:15432`, for utvikling og API-testene.
 
 ## Utvikling uten Docker for backend og frontend
 
 ```sh
 uv sync                              # installerer Python og avhengighetene i .venv
-docker compose up -d --wait db       # starter bare PostgreSQL (port 55432)
+docker compose up -d --wait db       # starter bare PostgreSQL (port 15432)
 uv run booking-platform dev          # API-et på http://127.0.0.1:8001, starter på nytt ved endringer
 npm --prefix frontend ci             # én gang: frontendens avhengigheter
 npm --prefix frontend run dev        # Next.js på http://127.0.0.1:3000; /api/* sendes videre til 127.0.0.1:8001
@@ -170,7 +170,7 @@ uv run booking-platform create-admin                         # mot booking_dev (
 I PowerShell er det de samme kommandoene. Mot en annen database settes URL-en først:
 
 ```powershell
-$env:BP_DATABASE_URL = "postgresql://postgres:booking@127.0.0.1:55432/booking_dev"; uv run booking-platform create-admin
+$env:BP_DATABASE_URL = "postgresql://postgres:booking@127.0.0.1:15432/booking_dev"; uv run booking-platform create-admin
 ```
 
 Kjør den i et vanlig terminalvindu (PowerShell, Terminal eller cmd), ikke gjennom en pipe: den spør etter e-post og to ganger etter passordet uten å vise det; passordet tas aldri som argument eller miljøvariabel. Den skriver e-posten og «created» eller «password changed». Passordet må ha minst 15 tegn, kan ikke stå på listen over vanlige passord og kan ikke være lik e-postadressen; et passord som bryter en regel, gir én linje og exit-kode 2 uten at noe lagres.
@@ -203,7 +203,7 @@ Alt har en standardverdi som virker lokalt, og ingen `.env`-fil trengs. Backend 
 
 | Variabel | Standard | Betydning |
 |---|---|---|
-| `BP_DATABASE_URL` | `postgresql://postgres:booking@127.0.0.1:55432/booking_dev` | Databasen (`booking_dev` opprettes bare når standard-URL-en brukes) |
+| `BP_DATABASE_URL` | `postgresql://postgres:booking@127.0.0.1:15432/booking_dev` | Databasen (`booking_dev` opprettes bare når standard-URL-en brukes) |
 | `BP_BASE_URL` | `http://127.0.0.1:3000` | Opprinnelsen nettleseren bruker; skrivende forespørsler må komme derfra (CSRF) |
 | `BP_HTTPS` | `off` | Gjør øktkapselen `Secure`; krever at `BP_BASE_URL` begynner med `https://` |
 | `BP_HOST`, `BP_PORT` | `127.0.0.1`, `8001` | Hvor backend lytter |
@@ -217,7 +217,7 @@ Docker Compose og frontenden leser i tillegg disse:
 | `HTTPS_PORT` | `8443` | HTTPS-porten Caddy lytter på og publiserer på `127.0.0.1`; også i `BP_BASE_URL` i compose og i omdirigeringen |
 | `HTTP_PORT` | `8000` | HTTP-porten Caddy lytter på og publiserer på `127.0.0.1`; den svarer bare med omdirigering til HTTPS |
 | `HSTS_MAX_AGE` | `3600` | `max-age` i `Strict-Transport-Security` (sekunder); settes bare når du vil overstyre |
-| `DB_PORT` | `55432` | Databaseporten på `127.0.0.1` (en annen verdi krever en tilsvarende `BP_DATABASE_URL`) |
+| `DB_PORT` | `15432` | Databaseporten på `127.0.0.1` (en annen verdi krever en tilsvarende `BP_DATABASE_URL`). Standardverdien ligger under 49152, utenfor det dynamiske portområdet der Windows og Hyper-V reserverer porter |
 | `SWITCHES_DIR` | `./config` | Mappen som monteres skrivebeskyttet som `/app/config` i backend (testbryterne) |
 | `API_INTERNAL_URL` | compose: `http://backend:8000`, ellers `http://127.0.0.1:8001` | Hvor frontendens server kaller backend (`frontend/lib/server-api.js`) |
 
