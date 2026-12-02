@@ -67,7 +67,7 @@
   --type-heading-md-size: 24px;
   --type-heading-md-line: 1.25;
   --type-heading-md-weight: 400;
-  --type-lead-size: 22px; /* Lisa, 2026-12-02: 22 px Light (30 px before) */
+  --type-lead-size: 24px; /* Lisa, 2026-12-02: 24 px Light (30 px before) */
   --type-lead-line: 1.45;
   --type-lead-weight: 300;
   --type-body-size: 18px;
@@ -134,7 +134,6 @@
   --before-image-height: 300px;
   --page-max: 1320px;
   --measure-text: 640px;
-  --measure-lead: 732px; /* a 620 px line plus the side gutters */
   --hero-height: 468px;
   --sauna-image-height: 320px;
   --band-height: 220px;
@@ -497,8 +496,8 @@ a {
   height: var(--hero-height);
 }
 
+/* As wide as the hero above it, inside the side gutters, so the lines follow the image (Lisa, 2026-12-02). */
 .venue-description {
-  max-width: var(--measure-lead);
   padding: var(--space-6) var(--space-9) 0;
   font-size: var(--type-lead-size);
   line-height: var(--type-lead-line);

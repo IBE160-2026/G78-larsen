@@ -43,7 +43,7 @@ typography:
     lineHeight: '1.25'
   lead:
     fontFamily: Source Sans 3
-    fontSize: 22px
+    fontSize: 24px
     fontWeight: '300'
     lineHeight: '1.45'
   body:
@@ -125,7 +125,6 @@ spacing:
   before-image-height: 300px
   page-max: 1320px
   measure-text: 640px
-  measure-lead: 732px
   hero-height: 468px
   sauna-image-height: 320px
   band-height: 220px
@@ -334,7 +333,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Page and section heading | `{typography.heading-xl}` | 44 / 1.12 | "Book seats", "Before you come", "The saunas" |
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
-| Lead | `{typography.lead}` | 22 / 1.45, weight 300 | Venue description under the hero (Lisa, 2026-12-02; 30 / 1.3 before) |
+| Lead | `{typography.lead}` | 24 / 1.45, weight 300 | Venue description under the hero (Lisa, 2026-12-02; 30 / 1.3 before) |
 | Body | `{typography.body}` | 18 / 1.65 | Reading text |
 | Small body | `{typography.body-sm}` | 17 / 1.45 | Rail facts and notes, Session row text, input text, tables |
 | Rail label | `{typography.rail-label}` | 13 / 1.3, 600, 0.08em, capitals | The labels over the Landing rail facts, in `{colors.muted}` (Lisa, 2026-12-02, option A2); the note under the facts is 15 / 1.4 in `{colors.muted}` |
@@ -368,7 +367,7 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 | Part | Geometry |
 |---|---|
 | Hero image | Full width of main, `{spacing.hero-height}` high, no inset |
-| Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, max width `{spacing.measure-lead}` |
+| Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, as wide as the hero, so the lines follow the image (Lisa, 2026-12-02) |
 | Before you come | Top gap `{spacing.11}`. Heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`, side gutter `{spacing.9}`. Under the columns, after `{spacing.7}`, one image `{spacing.before-image-height}` high, from the left text edge to the right edge of main (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
 | The saunas | Padding `{spacing.11}` top and bottom. Intro text max width `{spacing.measure-text}`. Two-column grid, gaps `{spacing.8}` by `{spacing.7}`. Even cards start `{spacing.10}` lower, which gives the page its loose, unruled rhythm |
 | Image band | Width of main less a `{spacing.9}` left inset, as the Before you come image, `{spacing.band-height}` high |
