@@ -31,6 +31,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0 # test_dr4_migrations compares 0001_core.sql with the schema in git history
       - uses: astral-sh/setup-uv@v10.4.1  # setup-uv publishes no major-version tag
       - run: uv sync --locked
       # the session fixture starts the `db` service itself (docker compose up -d --wait db)
