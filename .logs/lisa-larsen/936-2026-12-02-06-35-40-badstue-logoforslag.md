@@ -113,6 +113,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etter ønske (commit `5955379`): ingressen 24 px Light, uten maksbredde, så linjene følger bildet og vinduet, med samme marg som resten av siden (56 px på hver side, `--space-9`); høyre kant flukter med kolonnene i «Before you come». `--measure-lead` fjernet. Kontrollert på 1366 og 1920 px. DESIGN.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 - Eksempler på sideoverskriftene (`--type-heading-xl`, brukt av «Before you come», «The saunas» og h1 på alle sider) i 44 (nå), 40, 36 og 32 px: skjermbilder av ekte sider med overstyrt CSS (forsiden, Book seats, Private sauna), samlet i `overskrifter.html` i scratchpad. Bare forslag; nettsiden er uendret.
 - Sideoverskriftene til 36 px etter ønske (commit `a6db958`): `--type-heading-xl` 36 / 1,25 (før 44 / 1,12), gjelder h1 på alle sider og «Before you come» / «The saunas». Med linjehøyde 1,18 feilet test_fr16 (kalenderen i bookinglisten ved 200 % zoom stakk 0,16 px utenfor); 1,25 gir hele piksler, og testen bestod. Hele e2e-suiten: 225 bestått. DESIGN.md oppdatert. Ikke pushet.
+- Lisa testet selv at sideoverskriftene på 36 px passer på landingssiden, bookingsidene og Administrator-sidene. Pushet `main` til origin etter ønske (fra `d93ce14`, med denne loggen): «Price» uten «The same however many you are», ingressen i 24 px Light over hele bildebredden, og overskriftene på 36 px.
 
 ### Åpne punkter
 Ingen.
