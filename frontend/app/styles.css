@@ -124,7 +124,7 @@
 
   /* layout sizes: laptop values that yield on narrow screens (no fixed widths, FR-51) */
   --rail-width: 320px;
-  --wordmark-logo-size: 80px;
+  --wordmark-logo-size: 117px;
   --date-column: 348px;
   --before-image-height: 300px;
   --page-max: 1320px;
@@ -283,16 +283,16 @@ a {
 
 /* ------------------------------------------------------------------ shared components */
 
-/* Wordmark (UX-DR7): the 80 px line logo centred over "SAUNALÖYLY" in tracked Finlandica capitals (Lisa, 2026-12-02,
-   option 30 scaled from a 117 px logo to 80), never underlined. Both are drawings in the text colour; the name is
-   visually hidden text. On Landing it is the h1; elsewhere a link to Landing. */
+/* Wordmark (UX-DR7): the 117 px line logo centred over "SAUNALÖYLY" in 26 px tracked Finlandica capitals (Lisa,
+   2026-12-02, option 30 at its own size), the pair centred in the rail, never underlined. Both are drawings in the
+   text colour; the name is visually hidden text. On Landing it is the h1; elsewhere a link to Landing. */
 .wordmark {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-3);
+  gap: var(--space-4);
   width: fit-content;
-  margin: 0 0 var(--space-5);
+  margin: 0 auto var(--space-5);
   color: var(--color-text);
   text-decoration: none;
 }
@@ -305,7 +305,7 @@ a {
   stroke: currentColor;
 }
 
-/* 18 px capitals, the sketch's 26 px in the same proportion to the logo. */
+/* 26 px capitals, as in the sketch: larger than the rail's 15–24 px text, lighter than a heading. */
 .wordmark-name {
   display: block;
   fill: currentColor;

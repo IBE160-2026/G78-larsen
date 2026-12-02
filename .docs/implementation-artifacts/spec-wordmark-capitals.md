@@ -25,6 +25,7 @@ context: []
 - The visually hidden span is absolutely positioned, so it is not a flex item and adds no gap.
 - The wordmark type tokens are unused again; DESIGN.md says so.
 - Verified: live stack, Book seats rail content 552 px high; screenshot of Landing matches option 30. E2e: test_fr01, fr02, fr05, fr22, fr23 (both files): 95 passed.
+- Follow-up (Lisa, 2026-12-02): 80 px was too small. Now option 30 at its own size: logo 117 px (strokes as at 117: 2.5, 1, 3.5, 2), capitals 26 px (the 18 px outlines drawn at 180 × 23), gap `--space-4`, and the pair centred in the rail (`margin-inline: auto`). The 26 px capitals sit between the rail's text (15–24 px) and the page headings. Book seats rail content 602 px high. E2e (fr01, fr02, fr05, fr22, fr23): 95 passed.
 
 ## Review Triage Log
 
