@@ -35,7 +35,7 @@ const RULES = [
     title: 'Safety',
     items: [
       'Drink enough water to avoid dehydration.',
-      'Alcohol is not allowed at the venue.',
+      'Alcohol is not allowed in shared saunas.',
       'Keep rounds in the sauna to 10 minutes at most, and leave if you feel unwell.',
       'Ask the others before throwing water on the stones.',
       'Swim preferably with others, and never ice-bathe alone.',

@@ -21,7 +21,7 @@ GROUP_SENTENCE = "A group that wants to stay together should book a private saun
 RULES = {
     "What to bring": ["Swimwear to wear at the venue.", "Two towels. One to sit on and one to dry yourself with.",
                       "A bottle for water."],
-    "Safety": ["Drink enough water to avoid dehydration.", "Alcohol is not allowed at the venue.",
+    "Safety": ["Drink enough water to avoid dehydration.", "Alcohol is not allowed in shared saunas.",
                "Keep rounds in the sauna to 10 minutes at most, and leave if you feel unwell.",
                "Ask the others before throwing water on the stones.",
                "Swim preferably with others, and never ice-bathe alone.", "Children must be supervised by an adult."],
