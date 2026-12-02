@@ -129,6 +129,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - 5 eksempler etter ønske med teksten «Heat, steam and the open sea» i kortet fra nr. 6, øverst i samme artifact: A1 med setning under; A2 bare overskriften i et bredt, lavt kort; A3 med etiketten «SEA · SAUNA»; A4 i tre linjer, 36 px; A5 kortet til høyre over havet. «open sea» i dampblå `--color-steam-deep` unntatt i A1. Bare forslag.
 - A2 B etter ønske, først i samme artifact: A2 med hele linjen i lenkeblått #2F5A71, uten dampblått på «open sea». Bare forslag.
 - Nr. 2 B etter ønske, først i samme artifact: overskriften «Heat, steam and the open sea.» over bildet (Finlandica 44 px) med hele linjen i lenkeblått. Bare forslag.
+- Nr. 2 B på landingssiden etter ønske, uten punktum (commit `e014834`): «Heat, steam and the open sea» over hero-bildet som `<p class="hero-tagline">` (ikke overskrift; ordmerket er fortsatt eneste h1), Finlandica 44 / 1,15 i lenkeblått, nytt token `--type-tagline-*`, 32 px fra toppen og 24 px over bildet, i 56 px-margene. Bildet flyttes ca. 107 px ned. test_fr01 (rekkefølge og tekst), DESIGN.md og EXPERIENCE.md oppdatert. E2e fr01, fr05, fr22, fr23 (to filer): 77 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
