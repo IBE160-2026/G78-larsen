@@ -87,6 +87,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (fra `4c54f92`, 3 commits med denne loggen): logoen midtstilt over navnet.
 - Etterpå, på lerretet: 5 design for faktadelen av landingskolonnen (åpningstider, øktlengde, merknad, pris), Fakta A–E: etiketter i små versaler over verdiene; tabell med tynne linjer; åpningstiden stor i Finlandica; lys boks med merknaden ved en knappeblå kant; prisen stor over knappene. Også side om side i `rail-preview.html` i scratchpad. Bare forslag; nettsiden er uendret.
 - Fakta A2 på lerretet etter ønske: A uten punktum etter de tre verdiene; merknaden har fortsatt punktum. Side om side med A i `rail-a2.html`. Bare forslag.
+- Fakta A2 på landingssiden etter ønske (commit `8021e8c`): `<dl>` med etiketter i små grå versaler (nye tokens `--type-rail-label-*`, 13 px / 600 / 0.08em) over verdiene uten punktum, og merknaden under i 15 px grå. Prisen står nå over merknaden. test_fr01 (etikettene kommer som versaler i innerText), DESIGN.md og EXPERIENCE.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
