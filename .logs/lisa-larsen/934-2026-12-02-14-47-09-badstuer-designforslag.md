@@ -22,3 +22,22 @@ Sju forslag gitt i chat, ingen kodeendringer:
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-02 kl. 18:55 — Lisa Larsen
+
+### Oppgave
+Lisa ba om å se de sju forslagene i nettleseren.
+
+### Plan
+- Lage et Design-lerret (claude.ai-artifact) med «The saunas» slik avsnittet er i dag, og ett kort per forslag ved siden av.
+- Bruke de ekte badstuebildene, Finlandica og Source Sans 3 og fargene fra `styles.css`. Navn, størrelse og pris er hentet fra `seeds/venue.json`.
+
+### Resultat
+Publisert som privat artifact: https://claude.ai/artifact/EAyiXhaV5qpUxfZRksjBab
+- Øverste rad: Nå, 1 (strek over navnet), 2 (betydningen som etikett), 3 (navnene i lenkeblått).
+- Nederste rad: 4 (ingress i lead-stil), 5 (fakta som etikett over verdi), 6 (logo som skille), 7 (lys flate under kortene).
+- En lyseblå stripe øverst på hvert kort viser hvor «Before you come»-panelet slutter.
+Ingen endringer i kodebasen.
+
+### Åpne punkter
+Ingen.
