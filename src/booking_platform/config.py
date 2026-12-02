@@ -14,7 +14,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import urlsplit
 
-DEFAULT_DATABASE_URL = "postgresql://postgres:booking@127.0.0.1:55432/booking_dev"
+DEFAULT_DATABASE_URL = "postgresql://postgres:booking@127.0.0.1:15432/booking_dev"
 DEFAULT_BASE_URL = "http://127.0.0.1:3000"
 
 
