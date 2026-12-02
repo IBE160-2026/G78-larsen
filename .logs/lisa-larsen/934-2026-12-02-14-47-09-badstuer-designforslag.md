@@ -41,3 +41,17 @@ Ingen endringer i kodebasen.
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-02 kl. 19:00 — Lisa Larsen
+
+### Oppgave
+Lisa ba om et eksempel der forslag 1 og 4 er kombinert.
+
+### Plan
+- Legge til et nytt artboard på samme lerret med strek over navnet (1) og ingress i lead-stil (4).
+
+### Resultat
+Nytt artboard «1 + 4» står til høyre for forslag 3 på https://claude.ai/artifact/EAyiXhaV5qpUxfZRksjBab. Ingen endringer i kodebasen.
+
+### Åpne punkter
+Ingen.
