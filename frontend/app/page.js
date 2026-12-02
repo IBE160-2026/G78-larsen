@@ -173,9 +173,13 @@ export default async function Landing() {
       />
 
       <section className="find-us" aria-labelledby="find-us-heading">
-        <h2 id="find-us-heading" className="heading-lg">
-          Find us
-        </h2>
+        {/* Lisa, 2026-12-02: a short greeting under the heading, in the same column. */}
+        <div>
+          <h2 id="find-us-heading" className="heading-lg">
+            Find us
+          </h2>
+          <p className="find-us-greeting">See you by the sea</p>
+        </div>
         {venue && (
           <p className="find-us-contact">
             {venue.address_lines.map((line, i) => (

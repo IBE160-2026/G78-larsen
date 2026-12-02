@@ -161,7 +161,7 @@ def test_the_saunas_shows_the_seat_statement_and_four_cards(page: Page, base_url
 def test_find_us_shows_the_address_contact_and_the_two_links(page: Page, base_url):
     page.goto(base_url + "/")
     find = page.locator("section.find-us")
-    assert _lines(find) == ["Find us", "Badstubrygga 4", "0000 Havbukta", "+47 01 23 45 67",
+    assert _lines(find) == ["Find us", "See you by the sea", "Badstubrygga 4", "0000 Havbukta", "+47 01 23 45 67",
                             "hello@saunaloyly.example", "Terms", "Privacy notice"]
     assert find.get_by_role("link", name="Terms", exact=True).get_attribute("href") == "/terms"
     assert find.get_by_role("link", name="Privacy notice", exact=True).get_attribute("href") == "/privacy"
@@ -237,7 +237,7 @@ def test_with_the_backend_stopped_landing_shows_the_notice_and_book_seats_works(
         assert _norm(page.locator(".venue-description").inner_text()) == DESCRIPTION
         assert page.locator("#before-you-come .rule-list").count() == 3
         assert page.locator(".sauna-card").count() == 0
-        assert _lines(page.locator("section.find-us")) == ["Find us", "Terms", "Privacy notice"]
+        assert _lines(page.locator("section.find-us")) == ["Find us", "See you by the sea", "Terms", "Privacy notice"]
         text = _norm(page.locator("body").inner_text())
         for fact in ("NOK", "10:00", "1 h 30 min", "Holds", "Badstubrygga", "hello@saunaloyly.example"):
             assert fact not in text, fact
