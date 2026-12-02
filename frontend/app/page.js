@@ -58,12 +58,14 @@ function RailFacts({ venue }) {
   return (
     <>
       <p className="rail-fact">
-        Open every day
+        Normal opening hours
         <br />
-        <span className="tabular">{openingHours(venue.opening_time, venue.closing_time)}</span>
+        Every day <span className="tabular">{openingHours(venue.opening_time, venue.closing_time)}</span>
         <br />
         Sessions last {sessionLength(venue.session_minutes)}
       </p>
+      {/* Lisa, 2026-12-02: the hours above are the normal ones; booking shows the Sessions a day really has. */}
+      <p className="rail-fact">Opening hours may change. Check booking for the day you{' '}want.</p>
       <p className="rail-fact">
         {nok(venue.price_per_seat_ore)} per seat
         <br />
