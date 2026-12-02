@@ -115,6 +115,17 @@ Hele settet (910 tester: 686 API-tester og 224 e2e-tester) tar 10–15 minutter,
 
 Modelltesten for Plassering (`tests/test_fr31_placement_model.py`, Hypothesis) kjører med profilen `default` i hver `uv run pytest`; den grundigere profilen `thorough` velges med `HYPOTHESIS_PROFILE=thorough uv run pytest tests/test_fr31_placement_model.py` (PowerShell: `$env:HYPOTHESIS_PROFILE="thorough"; uv run pytest tests/test_fr31_placement_model.py; Remove-Item Env:HYPOTHESIS_PROFILE`, så senere kjøringer i samme skall bruker `default` igjen).
 
+### Lint, formatering og CI
+
+Python-koden i `src/` og `tests/` sjekkes med [ruff](https://docs.astral.sh/ruff/) (oppsettet står under `[tool.ruff]` i `pyproject.toml`):
+
+```sh
+uv run ruff check .          # lint: pycodestyle, Pyflakes, importrekkefølge, bugbear og pyupgrade
+uv run ruff format .         # formatering, 120 tegn per linje
+```
+
+GitHub Actions (`.github/workflows/ci.yml`) kjører på hver pull request og på `main`: jobben **ruff** kjører `ruff check` og `ruff format --check`, og jobben **API tests** kjører `uv run pytest --ignore=tests/e2e` mot PostgreSQL i Docker. E2e-testene kjøres lokalt, fordi de bygger og starter hele stakken.
+
 SM-5 er dekket for katalogens gruppe A–C slik de er bygget: modelltesten, katalogeksemplene i `tests/test_fr31_placement.py` og kappløpstestene i `tests/test_fr32_races.py` (C2–C5 og på tvers av økter, 100 runder hver gjennom det ekte API-et, med INV-1 til INV-5 etter hver runde; C1 står i `tests/test_fr29_whole_booking.py`).
 
 ## Administrator og eksempelbookinger
@@ -259,7 +270,8 @@ ASSETS.md               Register over fonter og bilder med kilde og lisens (DR-3
 .docs/                  Planlegging: brief, PRD, UX, arkitektur, epics og spesifikasjonene per story
 .logs/<bruker>/         Sesjonslogger: oppgave, plan, resultat og åpne punkter per økt
 _bmad/, .claude/skills/ BMad Method og prosjektets egne skills for Claude Code
-pyproject.toml, uv.lock Avhengigheter (eneste kilde) og låste versjoner
+pyproject.toml, uv.lock Avhengigheter (eneste kilde), låste versjoner og ruff-oppsettet
+.github/                CI (workflows/ci.yml: ruff og API-testene) og PR-malen
 ```
 
 ## Plan- og prosessdokumentasjon
