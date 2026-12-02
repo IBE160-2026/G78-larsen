@@ -66,7 +66,7 @@ function RailFacts({ venue }) {
       </p>
       {/* Lisa, 2026-12-02: the hours above are the normal ones; booking shows the Sessions a day really has. */}
       <p className="rail-fact">Opening hours may change. Check booking for the day you{' '}want.</p>
-      <p className="rail-fact">{nok(venue.price_per_seat_ore)} per seat incl. VAT.</p>
+      <p className="rail-fact">{nok(venue.price_per_seat_ore)} per seat.</p>
     </>
   );
 }

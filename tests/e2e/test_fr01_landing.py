@@ -63,7 +63,7 @@ def test_rail_holds_the_wordmark_heading_the_facts_and_book_seats(page: Page, ba
     assert h1.locator("xpath=ancestor-or-self::a").count() == 0  # a heading, not a link
     assert _lines(rail) == ["Saunalöyly", "Normal opening hours:", "Every day 10:00–22:00.", "Sessions last 1 h 30 min.",
                             "Opening hours may change. Check booking for the day you want.",
-                            "NOK 250 per seat incl. VAT.", "Book seats", "Book private sauna"]
+                            "NOK 250 per seat.", "Book seats", "Book private sauna"]
     book = rail.get_by_role("link", name="Book seats", exact=True)
     assert book.get_attribute("href") == "/book-seats"
     assert page.locator(".notice").count() == 0
