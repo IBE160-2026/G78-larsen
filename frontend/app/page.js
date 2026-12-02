@@ -54,7 +54,14 @@ const RULES = [
   },
 ];
 
+// The lowest Private sauna price, or null when no Sauna is offered whole (Lisa, 2026-12-02).
+function lowestWholePrice(saunas) {
+  const prices = saunas.map((s) => s.whole_price_ore).filter(Number.isInteger);
+  return prices.length ? Math.min(...prices) : null;
+}
+
 function RailFacts({ venue }) {
+  const wholeFrom = lowestWholePrice(venue.saunas);
   return (
     <>
       {/* Lisa, 2026-12-02 (option A2): a label over each value, no full stops; the note under them. */}
@@ -71,7 +78,15 @@ function RailFacts({ venue }) {
         </div>
         <div>
           <dt>Price</dt>
-          <dd>{nok(venue.price_per_seat_ore)} per seat</dd>
+          <dd>
+            {nok(venue.price_per_seat_ore)} per seat
+            {wholeFrom !== null && (
+              <>
+                <br />
+                Private sauna from {nok(wholeFrom)}
+              </>
+            )}
+          </dd>
         </div>
       </dl>
       {/* The hours above are the normal ones; booking shows the Sessions a day really has. */}
