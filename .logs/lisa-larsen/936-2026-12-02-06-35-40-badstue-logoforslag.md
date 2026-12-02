@@ -112,6 +112,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Ingressen om löyly på landingssiden etter ønske (commit `80a1f64`): 22 px Light, linjehøyde 1,45 (token `--type-lead-*`, før 30 / 1,3), linjebredde 620 px (`--measure-lead` 732 px med sidemargene, før 800). DESIGN.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 - Etter ønske (commit `5955379`): ingressen 24 px Light, uten maksbredde, så linjene følger bildet og vinduet, med samme marg som resten av siden (56 px på hver side, `--space-9`); høyre kant flukter med kolonnene i «Before you come». `--measure-lead` fjernet. Kontrollert på 1366 og 1920 px. DESIGN.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 - Eksempler på sideoverskriftene (`--type-heading-xl`, brukt av «Before you come», «The saunas» og h1 på alle sider) i 44 (nå), 40, 36 og 32 px: skjermbilder av ekte sider med overstyrt CSS (forsiden, Book seats, Private sauna), samlet i `overskrifter.html` i scratchpad. Bare forslag; nettsiden er uendret.
+- Sideoverskriftene til 36 px etter ønske (commit `a6db958`): `--type-heading-xl` 36 / 1,25 (før 44 / 1,12), gjelder h1 på alle sider og «Before you come» / «The saunas». Med linjehøyde 1,18 feilet test_fr16 (kalenderen i bookinglisten ved 200 % zoom stakk 0,16 px utenfor); 1,25 gir hele piksler, og testen bestod. Hele e2e-suiten: 225 bestått. DESIGN.md oppdatert. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
