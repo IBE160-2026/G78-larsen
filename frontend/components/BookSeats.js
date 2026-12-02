@@ -20,7 +20,7 @@ import PrimaryButton from './PrimaryButton';
 import SeatPicker, { SEAT_CHOICES } from './SeatPicker';
 import SessionList, { availability } from './SessionList';
 import TextLink from './TextLink';
-import TotalBlock from './TotalBlock';
+import TotalBlock, { PerSeatNote } from './TotalBlock';
 import Wordmark from './Wordmark';
 import { ApiError, api } from '@/lib/api';
 import { BOOK, CHANGING_TIME, GROUP_SENTENCE, SEAT_STATEMENT } from '@/lib/copy';
@@ -253,6 +253,7 @@ export default function BookSeats({ pricePerSeatOre }) {
     <div className="rail-book">
       <TotalBlock pricePerSeatOre={pricePerSeatOre} seats={seats} />
       <PrimaryButton onClick={onContinue}>{BOOK.continue}</PrimaryButton>
+      <PerSeatNote pricePerSeatOre={pricePerSeatOre} />
       <Wordmark />
       <p className="rail-note">
         {SEAT_STATEMENT} {GROUP_SENTENCE}

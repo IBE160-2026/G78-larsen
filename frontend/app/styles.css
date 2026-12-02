@@ -842,7 +842,8 @@ a {
   border-top: 1px solid var(--color-border);
 }
 
-/* The Book seats rail: DOM order total, Continue, Wordmark, notes; the Wordmark is drawn first (EXPERIENCE.md). */
+/* The Book seats rail: DOM order total, Continue, per-seat line, Wordmark, notes; the Wordmark is drawn first
+   (EXPERIENCE.md). */
 .rail-book {
   display: flex;
   flex-direction: column;
@@ -867,7 +868,9 @@ a {
   font-weight: var(--type-total-weight);
 }
 
+/* Under "Continue booking"; the next rail note keeps its own space above (Lisa, 2026-12-02). */
 .total-note {
+  margin-top: var(--space-3);
   color: var(--color-muted);
   font-size: var(--type-total-note-size);
   line-height: var(--type-total-note-line);

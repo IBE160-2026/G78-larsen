@@ -85,13 +85,14 @@ def test_title_heading_and_nothing_pre_selected(page: Page, base_url):
 def test_the_rail_draws_the_wordmark_first_and_holds_the_notes_and_links(page: Page, base_url):
     open_page(page, base_url)
     rail = page.locator(".rail")
-    # DOM order: total, Continue, Wordmark, notes; the Wordmark is drawn first
+    # DOM order: total, Continue, per-seat line, Wordmark, notes; the Wordmark is drawn first
     order = rail.evaluate("el => Array.from(el.querySelectorAll('.total-note, .button-primary, .wordmark, "
                           ".rail-note')).map(e => e.className)")
-    assert order[:3] == ["total-note", "button-primary", "wordmark"]
+    assert order[:3] == ["button-primary", "total-note", "wordmark"]
     wordmark = rail.locator(".wordmark")
     assert wordmark.get_attribute("href") == "/"
-    ys = [rail.locator(sel).first.bounding_box()["y"] for sel in (".wordmark", ".total-note", ".button-primary")]
+    drawn = (".wordmark", ".button-primary", ".total-note", ".rail-note")
+    ys = [rail.locator(sel).first.bounding_box()["y"] for sel in drawn]
     assert ys == sorted(ys)
     assert _norm(rail.locator(".total-note").inner_text()) == "NOK 250 per seat."
     assert _norm(rail.locator(".total").inner_text()) == ""  # no total before a number is chosen
