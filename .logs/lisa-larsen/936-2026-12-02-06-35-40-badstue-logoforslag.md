@@ -117,5 +117,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etterpå, som eget artifact: 7 forslag til pynt i landingskolonnen (logo, fakta, knapper), i ekte størrelse 320 × 768 px ved siden av dagens versjon: 1 dampskille under navnet; 2 linjeikoner ved etikettene; 3 dobbel kantlinje (som logoens ringer) mot hovedkolonnen; 4 havbølger under knappene; 5 «Sauna word» (kiulu) under knappene; 6 dampbilde under knappene; 7 dobbel ramme rundt faktaene. https://claude.ai/artifact/3nwkxLuczyN7HnfP3jYZPx (kilde `kolonnepynt/index.html` i scratchpad). Kolonnen står til venstre på siden; tolket «høyre kolonne» som denne. Bare forslag; nettsiden er uendret.
 - Nr. 3b i samme artifact etter ønske: nr. 3 uten den lille ringen, bare de to linjene langs kolonnens høyre kant. Bare forslag.
 
+- Nr. 3b på nettsiden etter ønske (commit `1c70a94`): kolonnens høyre kant er en tykk (2,5 px) og en tynn (1 px, 6 px inn) linje i lenkeblått, som logoens ringer, fra toppen til bunnen av siden. Lagt på `.rail`, så den gjelder alle gjestesider med kolonnen (landing, Book seats, Private sauna, Details, Review, Confirmation, endringssidene, Terms og Privacy); `.shell` har `min-height: 100vh`, så linjen når bunnen av vinduet også på korte sider. Skjules når kolonnen stables under 1024 px. Hero-bildet starter nå 56 px inn fra kolonnen og går til høyre kant, som bildet under «Before you come» og båndet (beskåret, ikke skalert). DESIGN.md oppdatert. E2e fr01, fr02, fr05, fr22, fr23 (to filer), fr30: 107 bestått. Ikke pushet.
+
 ### Åpne punkter
 Ingen.
