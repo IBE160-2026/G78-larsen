@@ -88,3 +88,17 @@ Lisa ba om en strek over «Find us» (under dampbildet) som tilsvarer streken ov
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-02 kl. 19:30 — Lisa Larsen
+
+### Oppgave
+Lisa ba om push.
+
+### Plan
+- Pushe `main` til `origin`.
+
+### Resultat
+`main` er pushet til origin (ef6f553..d915b9c, 12 commits). Blant dem er 72dd003 (strek over badstuenavnene og ingress i lead-stil) og 8d720be (strek over Find us).
+
+### Åpne punkter
+Ingen.
