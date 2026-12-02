@@ -72,3 +72,19 @@ Lisa valgte eksempelet «1 + 4» og ba om at det tas i bruk på landingssiden.
 
 ### Åpne punkter
 Ingen.
+
+## 2026-12-02 kl. 19:20 — Lisa Larsen
+
+### Oppgave
+Lisa ba om en strek over «Find us» (under dampbildet) som tilsvarer streken over badstuenavnene.
+
+### Plan
+- `.find-us` hadde allerede `border-top`, men streken lå tett inntil dampbildet og var ikke synlig. Gi den samme avstand som over badstuenavnene.
+
+### Resultat
+- `frontend/app/styles.css`: `.find-us` har nå `margin-top: {spacing.4}` og `padding-top: {spacing.3}` (før: `padding-top: {spacing.6}`).
+- `DESIGN.md`: Find us-raden er oppdatert.
+- Frontend-containeren er bygget på nytt, og `tests/e2e/test_fr01_landing.py` ga 14 bestått. Ikke committet.
+
+### Åpne punkter
+Ingen.
