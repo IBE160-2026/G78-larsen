@@ -42,6 +42,7 @@
   --color-on-bar: #1E2D35;
   --color-link: #2F5A71;
   --color-steam-deep: #4F7F99; /* the end of the Wordmark name's fade, 3.9:1 on the page (Lisa, 2026-12-02) */
+  --color-panel: #E2EDF2; /* light steam blue behind Before you come, 10.6:1 with the text (Lisa, 2026-12-02) */
   --color-focus: #2F5A71;
   --color-border: #6F8693;
   --color-unavailable: #E4EBEC;
@@ -532,9 +533,17 @@ a {
   font-weight: var(--type-lead-weight);
 }
 
-/* Before you come: three Rule lists in equal columns down to 1200 px, then one image to the right edge. */
+/* Before you come: a light steam-blue panel (Lisa, 2026-12-02, option 6 in colour 2) from {spacing.9} in from the rail to
+   the right edge, in line with the images. In it the heading and three Rule lists in equal columns down to 1200 px,
+   inset {spacing.7}, then the image, which fills the panel's width and closes it. */
 .before {
-  padding: var(--space-11) 0 0 var(--space-9);
+  margin: var(--space-11) 0 0 var(--space-9);
+  padding: var(--space-9) 0 0;
+  background: var(--color-panel);
+}
+
+.before > .heading-xl {
+  margin-left: var(--space-7);
 }
 
 .before-cols {
@@ -542,12 +551,12 @@ a {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-7);
   align-items: start;
-  margin: var(--space-5) var(--space-9) 0 0;
+  margin: var(--space-5) var(--space-9) 0 var(--space-7);
 }
 
 .landing .before-image {
   height: var(--before-image-height);
-  margin-top: var(--space-7);
+  margin-top: var(--space-9);
 }
 
 @media (max-width: 1199px) {

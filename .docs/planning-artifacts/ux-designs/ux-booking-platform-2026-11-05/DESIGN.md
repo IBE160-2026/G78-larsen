@@ -14,6 +14,7 @@ colors:
   bar: '#B5D2E1'
   on-bar: '#1E2D35'
   link: '#2F5A71'
+  panel: '#E2EDF2'
   focus: '#2F5A71'
   border: '#6F8693'
   unavailable: '#E4EBEC'
@@ -298,6 +299,7 @@ The palette is pale sky on warm paper, with one dark ink. Every token below is f
 - **Button edge (`#26353D`)** is what makes primary fill visible at all. Primary on page is only 1.4:1, so the edge is required, not decoration.
 - **Bar (`#B5D2E1`)** and **On-bar (`#1E2D35`)** share primary's values and are separate tokens so the bar can change alone. Open Guide has no bar on guest pages. [ASSUMPTION] The bar is used for the Administrator bar only, because it is the one chosen token with no guest use and it marks staff pages as different.
 - **Link (`#2F5A71`)** is for underlined text links. **Focus (`#2F5A71`)** shares the value and is used only for the focus ring.
+- **Panel (`#E2EDF2`)** is a light steam blue behind Before you come on Landing (Lisa, 2026-12-02). Text 10.6:1, muted 5.8:1, border 3.2:1 and the focus ring 6.3:1 on it, so every rule above still holds inside the panel.
 - **Border (`#6F8693`)** is the single line colour, used for field edges, rows and section rules. It clears 3:1 against page, surface and unavailable.
 - **Unavailable (`#E4EBEC`)** marks days and Sessions that cannot be chosen. It is always paired with text or a missing control, because the fill alone is only 1.1:1 against page.
 - **Error (`#7F3C2E`)** is for form and payment errors only. "Sold out" and no-room states are availability information and never use it.
@@ -368,7 +370,7 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 |---|---|
 | Hero image | `{spacing.hero-height}` high, `{spacing.9}` in from the rail and out to the right edge of main, in line with the Before you come image and the band, so there is room between the rail's lines and the photo; cropped, not scaled (Lisa, 2026-12-02; full width of main before) |
 | Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, so it starts in line with the hero and ends in line with the Before you come columns (Lisa, 2026-12-02) |
-| Before you come | Top gap `{spacing.11}`. Heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`, side gutter `{spacing.9}`. Under the columns, after `{spacing.7}`, one image `{spacing.before-image-height}` high, from the left text edge to the right edge of main (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
+| Before you come | Top gap `{spacing.11}`. A panel in `{colors.panel}` (light steam blue, 10.6:1 with `{colors.text}`) from `{spacing.9}` in from the rail to the right edge of main, in line with the images (Lisa, 2026-12-02, option 6 in colour 2). In it, `{spacing.9}` from its top and `{spacing.7}` in, the heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`, `{spacing.9}` from the right edge. Under the columns, after `{spacing.9}`, one image `{spacing.before-image-height}` high across the panel's full width, which closes the panel (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
 | The saunas | Padding `{spacing.11}` top and bottom. Intro text max width `{spacing.measure-text}`. Two-column grid, gaps `{spacing.8}` by `{spacing.7}`. Even cards start `{spacing.10}` lower, which gives the page its loose, unruled rhythm |
 | Image band | Width of main less a `{spacing.9}` left inset, as the Before you come image, `{spacing.band-height}` high |
 | Find us | Three equal columns, gap `{spacing.6}`, padding `{spacing.6}` top and `{spacing.7}` bottom |
