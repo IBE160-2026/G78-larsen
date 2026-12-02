@@ -41,5 +41,7 @@ Lisa valgte logo nr. 22 og ba om at den legges inn på nettsiden som lenke til l
 - Verifisert: frontend-bygg ok; skjermbilde av /terms (1366 og 400 px) viser logoen over navnet, og én lenke «Saunalöyly» til `/`.
 - Adminlinjen er uendret (viser bare navnet, som test_fr15 krever). Ingen favicon.
 
+- Etterpå, på lerretet: nr. 23 = nr. 10 (Saunalöyly-emblem i Finlandica) med blått fyll som stopper ved ytterste ring. Bare forslag; nettsiden bruker fortsatt nr. 22.
+
 ### Åpne punkter
 - E2e-testene er ikke kjørt etter logoendringen (Docker kjørte ikke); kjør `uv run pytest tests/e2e` før levering.
