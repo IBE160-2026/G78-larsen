@@ -108,6 +108,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (fra `7dbcf8d`, med denne loggen): Changes-teksten på Book seats, Private sauna-tekstene og navnet med fargeovergang.
 - Etterpå, på lerretet: 7 design for ingressen om löyly under hero-bildet, vist med bildet og «Before you come» (Ingress 1–7, og dagens som referanse): 24 px Light; 20 px Regular; 18 px grå som bildetekst; etikett «LÖYLY» over 20 px Light; Finlandica 26 px; 22 px Light med knappeblå kant; delt med forklaringen i Finlandica 28 px og resten i 18 px grå. Side om side i `ingress-preview.html`. Bare forslag; nettsiden er uendret.
 - Ingress 8 (21 px Light) og 9 (22 px Light) på lerretet etter ønske, linjehøyde 1,45, bredde 620 px. Sammen med 24 px Light og 20 px Regular i `ingress-21-22.html`. Bare forslag.
+- Ingress 10 (23 px Light) på lerretet etter ønske. 21–24 px Light side om side i `ingress-21-24.html`. Bare forslag.
 
 ### Åpne punkter
 Ingen.
