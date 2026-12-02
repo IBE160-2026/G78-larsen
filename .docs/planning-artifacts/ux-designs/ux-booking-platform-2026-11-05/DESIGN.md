@@ -83,9 +83,9 @@ typography:
     lineHeight: '1.35'
   total-note:
     fontFamily: Source Sans 3
-    fontSize: 15px
+    fontSize: 17px
     fontWeight: '400'
-    lineHeight: '1.35'
+    lineHeight: '1.45'
   session-time:
     fontFamily: Source Sans 3
     fontSize: 18px
@@ -342,7 +342,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Hint | `{typography.hint}` | 14 / 1.4 | Hints under fields, field errors |
 | Button | `{typography.button}` | 17 / 1.3, weight 600 | Primary button |
 | Total | `{typography.total}` | 24 / 1.35, weight 600 | The total in the rail |
-| Total note | `{typography.total-note}` | 15 / 1.35 | Price per seat under the total |
+| Total note | `{typography.total-note}` | 17 / 1.45 | Price per seat under the total, the same size as the rail notes under it (Lisa, 2026-12-02; 15 / 1.35 before) |
 | Session time | `{typography.session-time}` | 18 / 1.3, weight 400 | Start and end in a Session row |
 | Session time, selected | `{typography.session-time-selected}` | 18 / 1.3, weight 600 | The chosen Session |
 | Calendar day | `{typography.calendar-day}` | 15 / 1 | Calendar days and weekday heads (heads in weight 600) |

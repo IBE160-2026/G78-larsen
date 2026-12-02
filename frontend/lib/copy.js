@@ -33,7 +33,7 @@ export const BOOK = Object.freeze({
   soldOut: 'Sold out',
   seatsLeft: (n) => `${seatsWord(n)} left`,
   notEnough: (left, seats) => `${seatsWord(left)} left, not enough for ${seats}`,
-  perSeat: (price) => `${price} per seat in every session`,
+  perSeat: (price) => `${price} per seat.`,
   total: (amount) => `Total ${amount}`,
   inclVat: 'incl. VAT',
   noRoomOnDate: (seats, weekday) => `No room for ${seatsWord(seats)} on ${weekday}. The nearest sessions with room:`,

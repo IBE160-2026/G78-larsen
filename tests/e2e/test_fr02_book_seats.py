@@ -93,7 +93,7 @@ def test_the_rail_draws_the_wordmark_first_and_holds_the_notes_and_links(page: P
     assert wordmark.get_attribute("href") == "/"
     ys = [rail.locator(sel).first.bounding_box()["y"] for sel in (".wordmark", ".total-note", ".button-primary")]
     assert ys == sorted(ys)
-    assert _norm(rail.locator(".total-note").inner_text()) == "NOK 250 per seat in every session"
+    assert _norm(rail.locator(".total-note").inner_text()) == "NOK 250 per seat."
     assert _norm(rail.locator(".total").inner_text()) == ""  # no total before a number is chosen
     notes = [_norm(t) for t in rail.locator(".rail-note").all_inner_texts()]
     # the Seat statement gains the group sentence (Story 5.1, FR-4); no Seat-flow page names a Sauna
