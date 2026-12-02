@@ -341,7 +341,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
 | Tagline | `{typography.tagline}` | 44 / 1.15, weight 400 | The selling line over the Landing hero, in `{colors.link}` (Lisa, 2026-12-02) |
-| Lead | `{typography.lead}` | 24 / 1.45, weight 300 | Venue description under the hero (Lisa, 2026-12-02; 30 / 1.3 before) |
+| Lead | `{typography.lead}` | 24 / 1.45, weight 300 | Venue description under the hero, and the intro under The saunas (Lisa, 2026-12-02; 30 / 1.3 before) |
 | Body | `{typography.body}` | 18 / 1.65 | Reading text |
 | Small body | `{typography.body-sm}` | 17 / 1.45 | Rail facts and notes, Session row text, input text, tables |
 | Rail label | `{typography.rail-label}` | 13 / 1.3, 600, 0.08em, capitals | The labels over the Landing rail facts, in `{colors.muted}` (Lisa, 2026-12-02, option A2); the note under the facts is 15 / 1.4 in `{colors.muted}` |
@@ -378,7 +378,7 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 | Hero image | `{spacing.hero-height}` high, inside the `{spacing.9}` margins on both sides, like every Landing image and the Before you come panel: in from the rail's lines on the left, and on the right in line with the right Sauna card (Löyly). Cropped, not scaled, losing its right side (Lisa, 2026-12-02; full width of main before) |
 | Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, so it starts and ends in line with the hero (Lisa, 2026-12-02) |
 | Before you come | Top gap `{spacing.11}`. A panel in `{colors.panel}` (light steam blue, 10.6:1 with `{colors.text}`) inside the `{spacing.9}` margins on both sides, in line with the images; the blue stops at the margin (Lisa, 2026-12-02, option 6 in colour 2). In it, `{spacing.9}` from its top and `{spacing.7}` in on both sides, the heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`. Under the columns, after `{spacing.9}`, one image `{spacing.before-image-height}` high across the panel's full width, cropped from the left, which closes the panel (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
-| The saunas | Padding `{spacing.11}` top and bottom. Intro text max width `{spacing.measure-text}`. Two-column grid, gaps `{spacing.8}` by `{spacing.7}`. Even cards start `{spacing.10}` lower, which gives the page its loose, unruled rhythm |
+| The saunas | Padding `{spacing.11}` top and bottom. Intro text max width `{spacing.measure-text}`, in `{typography.lead}` like the venue description (Lisa, 2026-12-02, proposals 1 + 4). Two-column grid, gaps `{spacing.8}` by `{spacing.7}`. Even cards start `{spacing.10}` lower, which gives the page its loose, unruled rhythm |
 | Image band | Inside the `{spacing.9}` margins on both sides, as the hero and the Before you come panel, `{spacing.band-height}` high, cropped from the left (Lisa, 2026-12-02; to the right edge of main before) |
 | Find us | Three equal columns, gap `{spacing.6}`, padding `{spacing.6}` top and `{spacing.7}` bottom |
 
@@ -434,7 +434,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 **Landing**
 
 - **Rule list.** Group title in `{typography.heading-md}`, with a 1 px `{colors.border}` line under it. Items in `{typography.body}` with `{spacing.2}` padding, no lines between them and no bullets (Lisa).
-- **Sauna card.** Image `{spacing.sauna-image-height}` high, name in `{typography.heading-lg}` `{spacing.3}` below it, size line in `{colors.muted}`, one line of text in `{typography.body}`. No border, no fill.
+- **Sauna card.** Image `{spacing.sauna-image-height}` high, name in `{typography.heading-lg}` `{spacing.4}` below it, over a 1 px `{colors.border}` line with `{spacing.3}` above the text, as over the Rule list titles (Lisa, 2026-12-02, proposals 1 + 4), size line in `{colors.muted}`, one line of text in `{typography.body}`. No frame around the card, no fill.
 - **Find us block.** Heading in `{typography.heading-lg}` with "See you by the sea" under it in `{typography.small}` and `{colors.muted}`, `{spacing.1}` below (Lisa, 2026-12-02), then address and contact, then Text links, all in `{typography.small}`, one column each.
 
 **Messages and confirmation**
