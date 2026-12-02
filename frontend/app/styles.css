@@ -124,6 +124,7 @@
 
   /* layout sizes: laptop values that yield on narrow screens (no fixed widths, FR-51) */
   --rail-width: 320px;
+  --wordmark-logo-size: 240px; /* the width of the rail's content, as its buttons */
   --date-column: 348px;
   --before-image-height: 300px;
   --page-max: 1320px;
@@ -282,27 +283,23 @@ a {
 
 /* ------------------------------------------------------------------ shared components */
 
-/* Wordmark (UX-DR7): typeset text, never underlined. On Landing it is the h1; elsewhere a link to Landing. */
+/* Wordmark (UX-DR7): the Saunalöyly emblem, never underlined. On Landing it is the h1; elsewhere a link to Landing.
+   The emblem replaces the typeset name (Lisa, 2026-12-02); the name stays as visually hidden text. */
 .wordmark {
   display: block;
+  width: fit-content;
   margin: 0 0 var(--space-5);
   color: var(--color-text);
   font-family: var(--font-heading);
-  font-size: var(--type-wordmark-size);
-  line-height: var(--type-wordmark-line);
-  font-weight: var(--type-wordmark-weight);
-  letter-spacing: var(--type-wordmark-tracking);
   text-decoration: none;
-  overflow-wrap: anywhere;
 }
 
-/* The steam logo above the name (Lisa, 2026-12-02): decorative, in the primary colours. Above, not beside, because
-   the name alone fills the 240 px the rail leaves for it. */
+/* The emblem's size: large enough that "SAUNALÖYLY" in its band reads, small enough that every rail still fits the
+   first view at 1366 x 768. */
 .wordmark-logo {
   display: block;
-  width: 64px;
-  height: 64px;
-  margin-bottom: var(--space-3);
+  width: var(--wordmark-logo-size);
+  height: var(--wordmark-logo-size);
 }
 
 .wordmark-logo-disc {
@@ -313,6 +310,10 @@ a {
 .wordmark-logo-line {
   fill: none;
   stroke: var(--color-on-primary);
+}
+
+.wordmark-logo-fill {
+  fill: var(--color-on-primary);
 }
 
 /* Text link (UX-DR6): always underlined, never colour alone. */

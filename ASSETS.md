@@ -29,11 +29,11 @@ Both fonts are self-hosted in `frontend/public/fonts/` and loaded through `@font
 
 ## Logo
 
-The steam logo is original work made for this project (Lisa, 2026-12-02, option 22 of the logo sketches), so no licence applies. It is drawn as an inline SVG in `frontend/components/Wordmark.js`, with no file and no request of its own, and its colours come from the tokens in `frontend/app/styles.css`.
+The Saunalöyly emblem is original work made for this project (Lisa, 2026-12-02, option 23 of the logo sketches), so no licence applies. It is drawn as an inline SVG in `frontend/components/Wordmark.js`, with no file and no request of its own, and its colours come from the tokens in `frontend/app/styles.css`. Its lettering is outlines of the self-hosted Finlandica (weight 500, generated once with fontTools), which the SIL OFL 1.1 allows.
 
 | Drawing | Used on | Source | Alt text |
 |---|---|---|---|
-| Disc filled up to its outer ring, a thin inner ring, three steam wisps over a bench | Every guest page, in the Wordmark above the name | Own work | None: decorative (`aria-hidden`), the name beside it is the accessible name |
+| Disc filled up to its outer ring, "SAUNALÖYLY" along the top of the band, three steam wisps over a bench | Every guest page, as the Wordmark | Own work | None: decorative (`aria-hidden`); a visually hidden "Saunalöyly" is the heading text and the link's name |
 
 ## Data
 
