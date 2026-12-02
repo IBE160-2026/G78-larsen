@@ -1,0 +1,8 @@
+#!/bin/sh
+# No commit directly on main: every change, session logs included, goes on a branch and through a PR
+# (sensor guide row 1). Enabled per clone with: git config core.hooksPath .githooks
+branch=$(git symbolic-ref --short -q HEAD)
+if [ "$branch" = "main" ]; then
+  echo "pre-commit: no commits directly on main. Make a branch first: git switch -c <type>/<name>" >&2
+  exit 1
+fi
