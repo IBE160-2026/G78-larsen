@@ -517,12 +517,14 @@ a {
   object-fit: cover;
 }
 
-/* In line with the other images (the Before you come image and the band): {spacing.9} in from the rail, so there is room
-   between the rail's lines and the photo; the photo is cropped, not scaled (Lisa, 2026-12-02). */
+/* Every Landing image and the Before you come panel sit inside the same {spacing.9} margins as the text: in from the rail's
+   lines on the left, and on the right in line with the right Sauna card (Löyly). The photos are cropped, not scaled;
+   the hero loses its right side, the towel image and the band their left (Lisa, 2026-12-02). */
 .landing .hero {
-  width: calc(100% - var(--space-9));
+  width: calc(100% - 2 * var(--space-9));
   height: var(--hero-height);
   margin-left: var(--space-9);
+  object-position: left center;
 }
 
 /* As wide as the hero above it, inside the side gutters, so the lines follow the image (Lisa, 2026-12-02). */
@@ -533,11 +535,11 @@ a {
   font-weight: var(--type-lead-weight);
 }
 
-/* Before you come: a light steam-blue panel (Lisa, 2026-12-02, option 6 in colour 2) from {spacing.9} in from the rail to
-   the right edge, in line with the images. In it the heading and three Rule lists in equal columns down to 1200 px,
+/* Before you come: a light steam-blue panel (Lisa, 2026-12-02, option 6 in colour 2) inside the {spacing.9}
+   margins on both sides, in line with the images. In it the heading and three Rule lists in equal columns down to 1200 px,
    inset {spacing.7}, then the image, which fills the panel's width and closes it. */
 .before {
-  margin: var(--space-11) 0 0 var(--space-9);
+  margin: var(--space-11) var(--space-9) 0;
   padding: var(--space-9) 0 0;
   background: var(--color-panel);
 }
@@ -551,12 +553,13 @@ a {
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: var(--space-7);
   align-items: start;
-  margin: var(--space-5) var(--space-9) 0 var(--space-7);
+  margin: var(--space-5) var(--space-7) 0;
 }
 
 .landing .before-image {
   height: var(--before-image-height);
   margin-top: var(--space-9);
+  object-position: right center;
 }
 
 @media (max-width: 1199px) {
@@ -613,11 +616,12 @@ a {
   color: var(--color-muted);
 }
 
-/* The image band: main's width less the left gutter, as the Before you come image. */
+/* The image band: inside the {spacing.9} margins, as the hero and the Before you come panel. */
 .landing .band {
-  width: calc(100% - var(--space-9));
+  width: calc(100% - 2 * var(--space-9));
   height: var(--band-height);
   margin-left: var(--space-9);
+  object-position: right center;
 }
 
 /* Find us: heading, address and contact, links, in three equal columns. */
