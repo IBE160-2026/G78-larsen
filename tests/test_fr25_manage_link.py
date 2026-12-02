@@ -2,12 +2,13 @@
 
 Paying for a Seat booking issues a Manage token: 256 random bits (`secrets.token_urlsafe(32)`, 43 characters), stored
 only as its SHA-256 hash, and emailed as `<BP_BASE_URL>/manage#t=<token>`. `POST /api/manage/open {token}` creates or
-reuses the session, upserts one grant and returns `{reference}`; every token that opens nothing (unknown, malformed,
-too long, revoked, its Window ended) is the same `404 not_found`, and then no session is created.
-`GET /api/manage/{reference}` answers only a session with a valid grant (used in the last 30 minutes, token unrevoked,
-before the Window ends); everything else is the same `404 not_found` (RB-4, RB-5). The read returns the AD-23 shape plus
+reuses the session, upserts one grant and returns `{reference}`; every token that opens nothing (unknown, malformed, too
+long, revoked, its Window ended) is the same `404 not_found`, and then no session is created. `GET
+/api/manage/{reference}` answers only a session with a valid grant (used in the last 30 minutes, token unrevoked, before
+the Window ends); everything else is the same `404 not_found` (RB-4, RB-5). The read returns the AD-23 shape plus
 `version`, `change_allowed` (the SQL Cutoff predicate), `cutoff_at` and an empty `history`, and nothing beyond the
-Booking. Sign-out ends the grants by cascade; startup purges stale ones; the seed gives every sample Booking a link once.
+Booking. Sign-out ends the grants by cascade; startup purges stale ones; the seed gives every sample Booking a link
+once.
 """
 
 from __future__ import annotations
@@ -33,8 +34,10 @@ from conftest import ADMIN_URL, SAUNAS, TEST_URL, raw_booking, set_clock, start_
 NOT_FOUND = {"detail": {"error": "not_found"}}
 BEFORE = win_start(1) - dt.timedelta(hours=14, minutes=30)  # 2026-11-30 20:00Z: before Window 2's Cutoff
 TOKEN = re.compile(r"(?m)/manage#t=([A-Za-z0-9_-]{43})$")
-CHANGE_STATEMENT = ("Up to 12 hours before the session starts, you can move some or all seats to another session, or "
-                    "give them up for a voucher. Money is not refunded.")
+CHANGE_STATEMENT = (
+    "Up to 12 hours before the session starts, you can move some or all seats to another session, or "
+    "give them up for a voucher. Money is not refunded."
+)
 SAUNA_NAMES = [name for _id, name, _cap in SAUNAS] + ["Löyly"]
 
 
@@ -61,19 +64,25 @@ def open_link(client, token):
 
 
 def counts(pg) -> tuple:
-    return rows(pg, "SELECT (SELECT count(*) FROM sessions), (SELECT count(*) FROM manage_grants), "
-                    "(SELECT count(*) FROM access_tokens), (SELECT count(*) FROM bookings), "
-                    "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM payments), "
-                    "(SELECT count(*) FROM idempotency_keys)")[0]
+    return rows(
+        pg,
+        "SELECT (SELECT count(*) FROM sessions), (SELECT count(*) FROM manage_grants), "
+        "(SELECT count(*) FROM access_tokens), (SELECT count(*) FROM bookings), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM idempotency_keys)",
+    )[0]
 
 
 def stored(pg) -> list:
     """Every row a read must leave alone (the grant's `last_used_at` and the session's expiry excepted)."""
-    return rows(pg, "SELECT (SELECT array_agg(b::text ORDER BY b.id) FROM bookings b), "
-                    "(SELECT array_agg(t::text ORDER BY t.id) FROM access_tokens t), "
-                    "(SELECT array_agg(o::text ORDER BY o.id) FROM outbox_emails o), "
-                    "(SELECT array_agg(p::text ORDER BY p.id) FROM payments p), "
-                    "(SELECT array_agg((g.id, g.session_id, g.token_id)::text ORDER BY g.id) FROM manage_grants g)")
+    return rows(
+        pg,
+        "SELECT (SELECT array_agg(b::text ORDER BY b.id) FROM bookings b), "
+        "(SELECT array_agg(t::text ORDER BY t.id) FROM access_tokens t), "
+        "(SELECT array_agg(o::text ORDER BY o.id) FROM outbox_emails o), "
+        "(SELECT array_agg(p::text ORDER BY p.id) FROM payments p), "
+        "(SELECT array_agg((g.id, g.session_id, g.token_id)::text ORDER BY g.id) FROM manage_grants g)",
+    )
 
 
 @pytest.fixture
@@ -97,20 +106,28 @@ def test_the_cutoff_is_a_setting_copied_into_each_booking(world, pg):
 
 
 def test_the_predicates_are_volatile_sql_functions(world, pg):
-    got = rows(pg, "SELECT proname, provolatile FROM pg_proc WHERE proname IN "
-                   "('change_allowed', 'manage_grant_valid', 'manage_token_valid') ORDER BY proname")
+    got = rows(
+        pg,
+        "SELECT proname, provolatile FROM pg_proc WHERE proname IN "
+        "('change_allowed', 'manage_grant_valid', 'manage_token_valid') ORDER BY proname",
+    )
     assert got == [("change_allowed", "v"), ("manage_grant_valid", "v"), ("manage_token_valid", "v")]
     assert rows(pg, "SELECT change_allowed(-1), manage_grant_valid(-1, -1), manage_token_valid(-1)") == [
-        (False, False, False)]
+        (False, False, False)
+    ]
 
 
 def test_at_most_one_unrevoked_manage_token_per_booking(world, pg):
     pg.execute(raw_booking(1, 1))
-    pg.execute("INSERT INTO access_tokens (purpose, booking_id, token_hash) SELECT 'manage', id, %s FROM bookings",
-               (hashlib.sha256(b"a").digest(),))
+    pg.execute(
+        "INSERT INTO access_tokens (purpose, booking_id, token_hash) SELECT 'manage', id, %s FROM bookings",
+        (hashlib.sha256(b"a").digest(),),
+    )
     with pytest.raises(psycopg.errors.UniqueViolation) as e:
-        pg.execute("INSERT INTO access_tokens (purpose, booking_id, token_hash) SELECT 'manage', id, %s FROM bookings",
-                   (hashlib.sha256(b"b").digest(),))
+        pg.execute(
+            "INSERT INTO access_tokens (purpose, booking_id, token_hash) SELECT 'manage', id, %s FROM bookings",
+            (hashlib.sha256(b"b").digest(),),
+        )
     assert e.value.diag.constraint_name == "access_tokens_one_manage"
     pg.rollback()
 
@@ -148,10 +165,15 @@ def test_0010_fills_the_cutoff_of_existing_bookings_and_issues_no_token(tmp_path
     with psycopg.connect(scratch_db) as c:
         assert c.execute("SELECT cutoff, version FROM bookings").fetchall() == [(dt.timedelta(hours=12), 0)]
         assert c.execute("SELECT count(*) FROM access_tokens").fetchone()[0] == 0
-        assert c.execute("SELECT attnotnull FROM pg_attribute WHERE attrelid = 'bookings'::regclass "
-                         "AND attname = 'cutoff'").fetchone()[0] is True
-        triggers = c.execute("SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass "
-                             "AND NOT tgisinternal ORDER BY tgname").fetchall()
+        assert (
+            c.execute(
+                "SELECT attnotnull FROM pg_attribute WHERE attrelid = 'bookings'::regclass AND attname = 'cutoff'"
+            ).fetchone()[0]
+            is True
+        )
+        triggers = c.execute(
+            "SELECT tgname FROM pg_trigger WHERE tgrelid = 'bookings'::regclass AND NOT tgisinternal ORDER BY tgname"
+        ).fetchall()
         assert triggers == [("a_lock_bookings",), ("t_bookings",)]
 
 
@@ -161,13 +183,16 @@ def test_0010_fills_the_cutoff_of_existing_bookings_and_issues_no_token(tmp_path
 def test_paying_issues_one_hashed_token_and_emails_its_link(api, world, pg):
     ref, token, body = book(api)
     assert len(token) == 43
-    tokens = rows(pg, "SELECT t.purpose, b.reference, t.token_hash, t.revoked_at FROM access_tokens t "
-                      "JOIN bookings b ON b.id = t.booking_id")
+    tokens = rows(
+        pg,
+        "SELECT t.purpose, b.reference, t.token_hash, t.revoked_at FROM access_tokens t "
+        "JOIN bookings b ON b.id = t.booking_id",
+    )
     assert tokens == [("manage", ref, hashlib.sha256(token.encode()).digest(), None)]
     lines = body["emails"][0]["body"].split("\n")
     i = lines.index("Manage your booking")
     assert lines[i + 1] == f"{world}/manage#t={token}"
-    assert lines[i + 2:i + 4] == ["", "Before you come"]
+    assert lines[i + 2 : i + 4] == ["", "Before you come"]
     assert CHANGE_STATEMENT in lines
     # the token is in the Outbox email alone; every other table holds at most its hash
     for table in ("access_tokens", "manage_grants", "bookings", "sessions", "idempotency_keys", "payments"):
@@ -235,14 +260,28 @@ def test_open_with_a_session_reuses_it_and_again_keeps_one_grant(before_cutoff, 
 
 def test_every_bad_token_is_the_same_404_and_creates_nothing(before_cutoff, api, pg):
     ref, token, _ = book(api)
-    pg.execute("INSERT INTO access_tokens (purpose, booking_id, token_hash, revoked_at) "
-               "SELECT 'manage', id, %s, app_now() FROM bookings", (hashlib.sha256(b"revoked-token").digest(),))
+    pg.execute(
+        "INSERT INTO access_tokens (purpose, booking_id, token_hash, revoked_at) "
+        "SELECT 'manage', id, %s, app_now() FROM bookings",
+        (hashlib.sha256(b"revoked-token").digest(),),
+    )
     pg.commit()
     before = counts(pg)
     answers = []
     with api_client(before_cutoff, session=False) as anon:
-        for bad in ("", "x", "y" * 500, "z" * 201, token[:-1], token + "A", token.lower() if token.lower() != token
-                    else token.upper(), "revoked-token", "../" + token, " " + token, "\u0000"):
+        for bad in (
+            "",
+            "x",
+            "y" * 500,
+            "z" * 201,
+            token[:-1],
+            token + "A",
+            token.lower() if token.lower() != token else token.upper(),
+            "revoked-token",
+            "../" + token,
+            " " + token,
+            "\u0000",
+        ):
             answers.append(open_link(anon, bad))
         assert anon.cookies.get(COOKIE) is None
     for r in answers:
@@ -271,14 +310,17 @@ def test_a_revoked_token_and_one_whose_window_ended_are_404(before_cutoff, api, 
     assert open_link(api, token).status_code == 200
 
 
-@pytest.mark.parametrize("content,kwargs", [
-    ("not json", {"headers": {"Content-Type": "application/json"}}),
-    (None, {"json": {}}),
-    (None, {"json": {"token": 12345}}),
-    (None, {"json": {"token": None}}),
-    (None, {"json": {"token": "x", "reference": "ABCDEFGH"}}),
-    (None, {"json": ["x"]}),
-])
+@pytest.mark.parametrize(
+    "content,kwargs",
+    [
+        ("not json", {"headers": {"Content-Type": "application/json"}}),
+        (None, {"json": {}}),
+        (None, {"json": {"token": 12345}}),
+        (None, {"json": {"token": None}}),
+        (None, {"json": {"token": "x", "reference": "ABCDEFGH"}}),
+        (None, {"json": ["x"]}),
+    ],
+)
 def test_a_body_of_the_wrong_shape_is_422(world, pg, content, kwargs):
     before = counts(pg)
     with api_client(world, session=False) as anon:
@@ -298,8 +340,13 @@ def test_open_from_another_origin_is_403(api, world, pg):
 def test_get_on_open_and_other_paths_are_the_json_404(api, world):
     ref, token, _ = book(api)
     assert open_link(api, token).status_code == 200
-    for method, path in [("GET", "/api/manage/open"), ("GET", f"/api/manage/{ref}/"), ("POST", f"/api/manage/{ref}"),
-                         ("GET", "/api/manage"), ("GET", f"/api/manage/{ref}/seats/move")]:
+    for method, path in [
+        ("GET", "/api/manage/open"),
+        ("GET", f"/api/manage/{ref}/"),
+        ("POST", f"/api/manage/{ref}"),
+        ("GET", "/api/manage"),
+        ("GET", f"/api/manage/{ref}/seats/move"),
+    ]:
         r = api.request(method, path, json={} if method == "POST" else None)
         assert r.status_code == 404 and r.json() == NOT_FOUND, (method, path, r.text)
 
@@ -316,11 +363,24 @@ def test_the_read_returns_the_booking_and_writes_nothing(before_cutoff, api, pg)
         r = api.get(f"/api/manage/{ref}")
         assert r.status_code == 200, r.text
         assert r.json() == {
-            "reference": ref, "kind": "seats", "seats": 2, "sauna": None,
-            "window": {"id": 2, "date": "2026-12-01", "start": "2026-12-01T11:30:00+01:00",
-                       "end": "2026-12-01T13:00:00+01:00"},
-            "total_ore": 50000, "status": "active", "version": 0, "change_allowed": True,
-            "cutoff_at": "2026-11-30T23:30:00+01:00", "cancelled_at": None, "cancel_remedy": None, "history": [],
+            "reference": ref,
+            "kind": "seats",
+            "seats": 2,
+            "sauna": None,
+            "window": {
+                "id": 2,
+                "date": "2026-12-01",
+                "start": "2026-12-01T11:30:00+01:00",
+                "end": "2026-12-01T13:00:00+01:00",
+            },
+            "total_ore": 50000,
+            "status": "active",
+            "version": 0,
+            "change_allowed": True,
+            "cutoff_at": "2026-11-30T23:30:00+01:00",
+            "cancelled_at": None,
+            "cancel_remedy": None,
+            "history": [],
             "voucher_last_valid_date": "2027-11-30",  # one year ahead: no Voucher paid it
         }
         assert "set-cookie" not in r.headers
@@ -430,8 +490,11 @@ def test_the_purge_deletes_grants_of_expired_sessions_and_ended_windows(before_c
     pg.commit()
     set_clock(pg, win_start(2) + dt.timedelta(minutes=1))
     assert manage.purge() == 2
-    left = rows(pg, "SELECT g.session_id, b.reference FROM manage_grants g JOIN access_tokens t ON t.id = g.token_id "
-                    "JOIN bookings b ON b.id = t.booking_id")
+    left = rows(
+        pg,
+        "SELECT g.session_id, b.reference FROM manage_grants g JOIN access_tokens t ON t.id = g.token_id "
+        "JOIN bookings b ON b.id = t.booking_id",
+    )
     assert left == [(sid_a, ref3)]
     assert manage.purge() == 0
 
@@ -454,7 +517,9 @@ def fresh_db():
 def seed_state(url: str) -> dict:
     with psycopg.connect(url) as c:
         return {
-            "tokens": c.execute("SELECT id, booking_id, token_hash, revoked_at FROM access_tokens ORDER BY id").fetchall(),
+            "tokens": c.execute(
+                "SELECT id, booking_id, token_hash, revoked_at FROM access_tokens ORDER BY id"
+            ).fetchall(),
             "emails": c.execute("SELECT id, booking_id, subject, body FROM outbox_emails ORDER BY id").fetchall(),
         }
 
@@ -486,7 +551,7 @@ def test_the_seed_gives_every_sample_a_link_once(fresh_db, tmp_path):
     second.stop()
     after = seed_state(fresh_db)
     new_tokens = [t for t in after["tokens"] if t not in state["tokens"]]
-    new_emails = after["emails"][len(state["emails"]):]
+    new_emails = after["emails"][len(state["emails"]) :]
     assert [t[1] for t in new_tokens] == [later[0]] and new_tokens[0][3] is None
     assert len(new_emails) == 1
     _eid, bid, subject, body = new_emails[0]
@@ -506,8 +571,10 @@ def test_the_seed_gives_every_sample_a_link_once(fresh_db, tmp_path):
     assert not any(name in body for name in SAUNA_NAMES) and "@" not in body
     assert "1 manage links issued" in second.output()
     with psycopg.connect(fresh_db) as c:
-        assert c.execute("SELECT recipient FROM outbox_emails WHERE id = %s", (_eid,)).fetchone()[0] == entries[-1][
-            "email"]
+        assert (
+            c.execute("SELECT recipient FROM outbox_emails WHERE id = %s", (_eid,)).fetchone()[0]
+            == entries[-1]["email"]
+        )
 
     # a third start issues nothing
     third = start_backend(fresh_db, tmp_path, name="manage-seed-3")
@@ -519,17 +586,36 @@ def test_the_seed_gives_every_sample_a_link_once(fresh_db, tmp_path):
         assert not TOKEN.search(log) and "#t=" not in log
 
 
-@pytest.mark.parametrize(("paid", "until", "expected"), [
-    ((0, 50000), None, ["Paid by card: NOK 500"]),
-    ((50000, 0), dt.date(2027, 3, 1), ["Paid with voucher: NOK 500, valid until Monday 1 March 2027"]),
-    ((20000, 30000), dt.date(2027, 3, 1),
-     ["Paid with voucher: NOK 200, valid until Monday 1 March 2027", "Paid by card: NOK 300"]),
-])
+@pytest.mark.parametrize(
+    ("paid", "until", "expected"),
+    [
+        ((0, 50000), None, ["Paid by card: NOK 500"]),
+        ((50000, 0), dt.date(2027, 3, 1), ["Paid with voucher: NOK 500, valid until Monday 1 March 2027"]),
+        (
+            (20000, 30000),
+            dt.date(2027, 3, 1),
+            ["Paid with voucher: NOK 200, valid until Monday 1 March 2027", "Paid by card: NOK 300"],
+        ),
+    ],
+)
 def test_the_sample_email_says_how_the_booking_was_paid(paid, until, expected):
-    tz = dt.timezone.utc
-    facts = ("ABC123", 2, 1, dt.date(2026, 12, 5), dt.datetime(2026, 12, 5, 14, 30, tzinfo=tz),
-             dt.datetime(2026, 12, 5, 16, 0, tzinfo=tz), sum(paid), "confirmed", 0, True, None, None, "UTC")
+    tz = dt.UTC
+    facts = (
+        "ABC123",
+        2,
+        1,
+        dt.date(2026, 12, 5),
+        dt.datetime(2026, 12, 5, 14, 30, tzinfo=tz),
+        dt.datetime(2026, 12, 5, 16, 0, tzinfo=tz),
+        sum(paid),
+        "confirmed",
+        0,
+        True,
+        None,
+        None,
+        "UTC",
+    )
     _subject, body = manage_email(facts, "https://example.test/manage#t=x", paid, until)
     lines = body.split("\n")
     i = lines.index("Seats: 2")
-    assert lines[i + 1:i + 1 + len(expected)] == expected and lines[i + 1 + len(expected)] == ""
+    assert lines[i + 1 : i + 1 + len(expected)] == expected and lines[i + 1 + len(expected)] == ""

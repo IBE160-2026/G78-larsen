@@ -52,7 +52,10 @@ def test_b2_kajo_holding_seats_is_not_listed(api, pg):
 
 def test_held_seats_fill_room_ahead_as_booked_ones_do(api, pg):
     """FR-29: Seats booked plus held. 20 held Seats (a raw Hold, AD-21) sit as [7, 10, 3, 0], so Kajo is not listed."""
-    pg.execute("INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 20, NULL, app_now() + interval '5 minutes')")
+    pg.execute(
+        "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 20, NULL, app_now() + interval "
+        "'5 minutes')"
+    )
     pg.commit()
     assert listed(api, 1) == {"Lumo"}
 
@@ -96,8 +99,13 @@ def test_a_sauna_that_is_blocked_booked_whole_or_not_bookable_whole_is_not_liste
     pg.execute("UPDATE saunas SET bookable_whole = false WHERE id = 1")
     pg.commit()
     st = win_start(0)
-    assert admin.post("/api/admin/blocks", json=dict(sauna_id=2, start=st.isoformat(),
-                                                     end=(st + dt.timedelta(minutes=90)).isoformat())).status_code == 201
+    assert (
+        admin.post(
+            "/api/admin/blocks",
+            json=dict(sauna_id=2, start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()),
+        ).status_code
+        == 201
+    )
     raw_whole(pg, 1, 4)
     assert listed(api, 1) == {"Kajo"}
     assert listed(api, 2) == {"Loyly", "Kajo", "Lumo"}
@@ -113,8 +121,7 @@ def test_a_date_outside_the_horizon_is_409_outside_horizon(api, pg):
     for date in ("2026-11-30", "2026-12-30"):  # yesterday, and the day after the 28-day horizon ends (12-29)
         r = listing(api, date)
         assert r.status_code == 409, r.text
-        assert r.json() == {"detail": {"error": "outside_horizon", "today": "2026-12-01",
-                                       "horizon_end": "2026-12-29"}}
+        assert r.json() == {"detail": {"error": "outside_horizon", "today": "2026-12-01", "horizon_end": "2026-12-29"}}
     assert listing(api, "2026-12-29").status_code == 200
 
 
@@ -132,12 +139,17 @@ def test_the_shape_saunas_in_fill_order_and_saunas_without_a_pair_left_out(api, 
     assert [s["name"] for s in body["saunas"]] == ["Rauha", "Loyly", "Kajo", "Lumo"]  # Fill order
     rauha, lumo = body["saunas"][0], body["saunas"][3]
     assert {k: v for k, v in lumo.items() if k != "windows"} == {
-        "id": 4, "name": "Lumo", "capacity": 15, "whole_price_ore": 395000}
+        "id": 4,
+        "name": "Lumo",
+        "capacity": 15,
+        "whole_price_ore": 395000,
+    }
     assert set(lumo["windows"][0]) == {"id", "start", "end", "already_started"}
     assert lumo["windows"][:3] == [
         {"id": 1, "start": "2026-12-01T10:00:00+01:00", "end": "2026-12-01T11:30:00+01:00", "already_started": False},
         {"id": 2, "start": "2026-12-01T11:30:00+01:00", "end": "2026-12-01T13:00:00+01:00", "already_started": False},
-        {"id": 3, "start": "2026-12-01T13:00:00+01:00", "end": "2026-12-01T14:30:00+01:00", "already_started": False}]
+        {"id": 3, "start": "2026-12-01T13:00:00+01:00", "end": "2026-12-01T14:30:00+01:00", "already_started": False},
+    ]
     starts = [w["start"] for w in lumo["windows"]]
     assert starts == sorted(starts)
     assert 1 not in [w["id"] for w in rauha["windows"]]
@@ -149,11 +161,12 @@ def test_the_shape_saunas_in_fill_order_and_saunas_without_a_pair_left_out(api, 
 
 def _counts(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM whole_bookings), "
-                     "(SELECT count(*) FROM holds), (SELECT count(*) FROM sessions), (SELECT count(*) FROM windows), "
-                     "(SELECT windows_generated_through FROM settings), "
-                     "(SELECT array_agg(seat_capacity || ',' || booked || ',' || held ORDER BY id) FROM windows)"
-                     ).fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM whole_bookings), "
+        "(SELECT count(*) FROM holds), (SELECT count(*) FROM sessions), (SELECT count(*) FROM windows), "
+        "(SELECT windows_generated_through FROM settings), "
+        "(SELECT array_agg(seat_capacity || ',' || booked || ',' || held ORDER BY id) FROM windows)"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 

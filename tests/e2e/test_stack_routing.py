@@ -94,7 +94,7 @@ def test_every_site_response_carries_caddys_headers(page: Page, base_url):
         # a browser Response's `headers` leaves some out; `all_headers()` has every one
         headers = r.all_headers() if hasattr(r, "all_headers") else r.headers
         assert headers.get("referrer-policy") == "no-referrer", r.url
-        path = r.url[len(base_url):]
+        path = r.url[len(base_url) :]
         if path == "/api" or path.startswith("/api/"):
             assert headers.get("cache-control") == "no-store", r.url
         else:  # Caddy drops the frontend's own Cache-Control (AD-27)

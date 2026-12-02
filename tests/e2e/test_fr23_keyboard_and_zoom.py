@@ -92,8 +92,12 @@ def test_book_seats_tab_order_puts_the_questions_before_continue(page: Page, bas
     def first(match) -> int | None:
         return next((i for i, s in enumerate(stops) if match(s)), None)
 
-    order = [first(lambda s: s["id"] == "date"), first(lambda s: s["calendar"]),
-             first(lambda s: s["id"].startswith("seats-")), first(lambda s: s["name"] == "session")]
+    order = [
+        first(lambda s: s["id"] == "date"),
+        first(lambda s: s["calendar"]),
+        first(lambda s: s["id"].startswith("seats-")),
+        first(lambda s: s["name"] == "session"),
+    ]
     assert None not in order, stops  # each question was reached before Continue booking
     assert order == sorted(order), stops
 
@@ -205,9 +209,16 @@ def test_after_pay_confirmation_has_its_heading_at_once_and_focused(page: Page, 
     Wordmark was read by NVDA, which then missed the focus moving to the h1 (manual NVDA pass 2026-11-24)."""
     window = free_windows(base_url)[5]
     open_session(page, base_url)
-    page.evaluate("d => sessionStorage.setItem('draft:seats', JSON.stringify(d))",
-                  {"date": window["date"], "seats": 2, "window_id": window["id"], "name": "Focus Guest",
-                   "email": "focus@example.com"})
+    page.evaluate(
+        "d => sessionStorage.setItem('draft:seats', JSON.stringify(d))",
+        {
+            "date": window["date"],
+            "seats": 2,
+            "window_id": window["id"],
+            "name": "Focus Guest",
+            "email": "focus@example.com",
+        },
+    )
     page.goto(base_url + "/book-seats/review")
     pay = page.get_by_role("button", name="Pay NOK 500")
     pay.wait_for()
@@ -217,5 +228,7 @@ def test_after_pay_confirmation_has_its_heading_at_once_and_focused(page: Page, 
     page.wait_for_url(REFERENCE)
     page.wait_for_selector(".email-body")
     assert page.evaluate("window.__confirmationWithoutH1") is False
-    assert page.evaluate("document.activeElement.tagName + ' ' + document.activeElement.textContent") == \
-        "H1 Booking confirmed"
+    assert (
+        page.evaluate("document.activeElement.tagName + ' ' + document.activeElement.textContent")
+        == "H1 Booking confirmed"
+    )

@@ -19,8 +19,11 @@ NOT_FOUND = {"detail": {"error": "not_found"}}
 
 _st = win_start(1)
 ADMIN_CALLS = [
-    ("POST", "/api/admin/blocks", dict(json=dict(sauna_id=4, start=_st.isoformat(),
-                                                 end=(_st + dt.timedelta(minutes=90)).isoformat()))),
+    (
+        "POST",
+        "/api/admin/blocks",
+        dict(json=dict(sauna_id=4, start=_st.isoformat(), end=(_st + dt.timedelta(minutes=90)).isoformat())),
+    ),
     ("DELETE", "/api/admin/blocks/1", {}),
     ("POST", "/api/admin/marks", dict(json=dict(window_id=1, sauna_id=4))),
     ("DELETE", "/api/admin/marks", dict(params=dict(window_id=2, sauna_id=3))),
@@ -31,9 +34,11 @@ IDS = [f"{m} {p}" for m, p, _ in ADMIN_CALLS]
 
 def snapshot(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM whole_bookings), (SELECT count(*) FROM blocks), "
-                     "(SELECT count(*) FROM marks), (SELECT release_on FROM settings), "
-                     "(SELECT release_time FROM settings), (SELECT seats_left(1)), (SELECT seats_left(2))").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM whole_bookings), (SELECT count(*) FROM blocks), "
+        "(SELECT count(*) FROM marks), (SELECT release_on FROM settings), "
+        "(SELECT release_time FROM settings), (SELECT seats_left(1)), (SELECT seats_left(2))"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
@@ -42,8 +47,13 @@ def snapshot(pg) -> tuple:
 def furnished(admin, pg):
     """One Block and one mark exist, so the DELETE calls would have something to remove."""
     st = win_start(2)
-    assert admin.post("/api/admin/blocks", json=dict(sauna_id=1, start=st.isoformat(),
-                                                     end=(st + dt.timedelta(minutes=90)).isoformat())).status_code == 201
+    assert (
+        admin.post(
+            "/api/admin/blocks",
+            json=dict(sauna_id=1, start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()),
+        ).status_code
+        == 201
+    )
     assert admin.post("/api/admin/marks", json=dict(window_id=2, sauna_id=3)).status_code == 201
     return admin
 
@@ -71,20 +81,23 @@ def test_an_administrator_session_is_allowed(admin):
     assert admin.delete("/api/admin/marks", params=dict(window_id=1, sauna_id=4)).json() == {"removed": 1}
 
 
-@pytest.mark.parametrize("method,path", [
-    ("GET", "/api/nope"),
-    ("GET", "/api"),
-    ("GET", "/api/health/"),  # a slash variant is a 404, never a redirect
-    ("GET", "/api/windows/"),
-    ("DELETE", "/api/health"),  # 405 becomes 404
-    ("POST", "/api/windows"),
-    ("GET", "/api/admin/nope"),
-    ("GET", "/api/admin/marks"),
-    ("GET", "/docs"),
-    ("GET", "/openapi.json"),
-    ("GET", "/redoc"),
-    ("GET", "/"),
-])
+@pytest.mark.parametrize(
+    "method,path",
+    [
+        ("GET", "/api/nope"),
+        ("GET", "/api"),
+        ("GET", "/api/health/"),  # a slash variant is a 404, never a redirect
+        ("GET", "/api/windows/"),
+        ("DELETE", "/api/health"),  # 405 becomes 404
+        ("POST", "/api/windows"),
+        ("GET", "/api/admin/nope"),
+        ("GET", "/api/admin/marks"),
+        ("GET", "/docs"),
+        ("GET", "/openapi.json"),
+        ("GET", "/redoc"),
+        ("GET", "/"),
+    ],
+)
 def test_unknown_paths_and_wrong_methods_answer_the_json_404(api, method, path):
     r = api.request(method, path, **({"json": {}} if method == "POST" else {}))
     assert r.status_code == 404 and r.json() == NOT_FOUND, (path, r.status_code, r.text)
@@ -101,9 +114,14 @@ def test_an_unknown_sauna_is_not_found(admin, api, pg):
     st = win_start(1)
     # the slice's `/api/admin/whole-bookings` entry went with its endpoint (Story 5.1); its reshape is the Guest's
     # Whole-sauna booking (Story 5.2, AD-21), sent with the Guest session
-    for c, path, body in [(admin, "/api/admin/blocks", dict(sauna_id=99, start=st.isoformat(),
-                                                             end=(st + dt.timedelta(minutes=90)).isoformat())),
-                          (api, "/api/bookings", dict(kind="whole", window_id=1, sauna_id=99, **GUEST))]:
+    for c, path, body in [
+        (
+            admin,
+            "/api/admin/blocks",
+            dict(sauna_id=99, start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()),
+        ),
+        (api, "/api/bookings", dict(kind="whole", window_id=1, sauna_id=99, **GUEST)),
+    ]:
         before = snapshot(pg)
         r = c.post(path, json=body, headers=new_key())
         assert r.status_code == 404 and r.json() == NOT_FOUND, (path, r.text)

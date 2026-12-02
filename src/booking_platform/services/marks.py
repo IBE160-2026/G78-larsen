@@ -15,8 +15,9 @@ def mark(window_id: int, sauna_id: int) -> int:
         if late is None:
             raise Refused("not_found")
         if late:
-            raise Refused("release_after_deadline",
-                          message="the Release time is later than the Booking deadline of this Window")
+            raise Refused(
+                "release_after_deadline", message="the Release time is later than the Booking deadline of this Window"
+            )
         return q.insert_mark(c, window_id, sauna_id)
 
     return db.run(work)

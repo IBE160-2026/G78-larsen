@@ -59,8 +59,9 @@ Window locked too:
 
 The response is the one Change serializer: `{booking, new_booking?, voucher?: {value_ore, last_valid_date}, refund?:
 {card_ore}, emails: [{id, subject, body}]}`, each Booking in the Manage read's shape. It holds no name, email, token or
-Voucher code, and names a Sauna only for a Whole-sauna booking; the emails are what the Guest was sent, and the Voucher code is only in
-an email body. No email of a Change carries the original's Manage link, and no Seat Change email names a Sauna (FR-4).
+Voucher code, and names a Sauna only for a Whole-sauna booking; the emails are what the Guest was sent, and the Voucher
+code is only in an email body. No email of a Change carries the original's Manage link, and no Seat Change email names a
+Sauna (FR-4).
 """
 
 from __future__ import annotations
@@ -78,8 +79,8 @@ from ..db import bookings as bq
 from ..db import changes as q
 from ..db import seats as sq
 from ..db import venue as vq
-from . import booking as booking_service
 from ..db import whole as wq
+from . import booking as booking_service
 from . import history, manage, outbox, payment, reference
 from . import voucher as vouchers
 from . import whole as whole_service
@@ -97,29 +98,47 @@ NEVER_PAID_OUT = "Use the code when you pay for a new booking. A voucher is neve
 
 def move_hash(reference_: str, window_id: int, seats: int, version: int) -> bytes:
     """SHA-256 of the canonical outcome-defining fields of a move (AD-9)."""
-    canonical = json.dumps({"action": "move", "reference": reference_, "seats": seats, "version": version,
-                            "window_id": window_id}, sort_keys=True, separators=(",", ":"))
+    canonical = json.dumps(
+        {"action": "move", "reference": reference_, "seats": seats, "version": version, "window_id": window_id},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     return hashlib.sha256(canonical.encode("utf-8")).digest()
 
 
 def voucher_hash(reference_: str, seats: int, version: int) -> bytes:
     """SHA-256 of the canonical outcome-defining fields of a Voucher Change (AD-9)."""
-    canonical = json.dumps({"action": "voucher", "reference": reference_, "seats": seats, "version": version},
-                           sort_keys=True, separators=(",", ":"))
+    canonical = json.dumps(
+        {"action": "voucher", "reference": reference_, "seats": seats, "version": version},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     return hashlib.sha256(canonical.encode("utf-8")).digest()
 
 
 def whole_cancel_hash(reference_: str, remedy: str, version: int) -> bytes:
     """SHA-256 of the canonical outcome-defining fields of a Whole-sauna cancel (AD-9)."""
-    canonical = json.dumps({"action": "cancel", "reference": reference_, "remedy": remedy, "version": version},
-                           sort_keys=True, separators=(",", ":"))
+    canonical = json.dumps(
+        {"action": "cancel", "reference": reference_, "remedy": remedy, "version": version},
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     return hashlib.sha256(canonical.encode("utf-8")).digest()
 
 
 def whole_move_hash(reference_: str, window_id: int, sauna_id: int, version: int) -> bytes:
     """SHA-256 of the canonical outcome-defining fields of a Whole-sauna move (AD-9)."""
-    canonical = json.dumps({"action": "whole_move", "reference": reference_, "sauna_id": sauna_id,
-                            "version": version, "window_id": window_id}, sort_keys=True, separators=(",", ":"))
+    canonical = json.dumps(
+        {
+            "action": "whole_move",
+            "reference": reference_,
+            "sauna_id": sauna_id,
+            "version": version,
+            "window_id": window_id,
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
     return hashlib.sha256(canonical.encode("utf-8")).digest()
 
 
@@ -167,8 +186,13 @@ def _head(title: str, booking: dict, venue: tuple) -> list[str]:
     ]
 
 
-def change_email(booking: dict, venue: tuple, moved: int | None = None, new_reference: str | None = None,
-                 extra: list[str] | None = None) -> tuple[str, str]:
+def change_email(
+    booking: dict,
+    venue: tuple,
+    moved: int | None = None,
+    new_reference: str | None = None,
+    extra: list[str] | None = None,
+) -> tuple[str, str]:
     """(subject, body) of the Change confirmation: the Venue block and the Booking as it is now; for a split also the
     Seats moved and the new reference; `extra` lines (a Voucher block) before the last line. No Manage link and no
     Sauna (AD-29, FR-4)."""
@@ -197,21 +221,28 @@ def voucher_block(code: str, value_ore: int, last_valid_date: dt.date) -> list[s
     ]
 
 
-def voucher_email(booking: dict, venue: tuple, given_up: int, code: str, value_ore: int, last_valid_date: dt.date
-                  ) -> tuple[str, str]:
+def voucher_email(
+    booking: dict, venue: tuple, given_up: int, code: str, value_ore: int, last_valid_date: dt.date
+) -> tuple[str, str]:
     """(subject, body) of a Voucher Change (Lisa, 2026-11-24). Some Seats: the Change confirmation (the Booking as it
     is now) with the Voucher block. All Seats (the Booking is cancelled): "Booking cancelled", the Venue block,
     reference, date, session and the Seats given up, then the Voucher block. Both end with the Manage link line."""
     block = voucher_block(code, value_ore, last_valid_date)
     if booking["status"] != "cancelled":
         return change_email(booking, venue, extra=block)
-    lines = [*_head("Booking cancelled", booking, venue), f"Seats given up: {given_up}", "", *block,
-             MANAGE_LINK_STILL_WORKS]
+    lines = [
+        *_head("Booking cancelled", booking, venue),
+        f"Seats given up: {given_up}",
+        "",
+        *block,
+        MANAGE_LINK_STILL_WORKS,
+    ]
     return f"Booking cancelled: {booking['reference']}", "\n".join(lines)
 
 
-def cancellation_email(booking: dict, venue: tuple, card_ore: int, voucher: tuple[str, int, dt.date] | None
-                       ) -> tuple[str, str]:
+def cancellation_email(
+    booking: dict, venue: tuple, card_ore: int, voucher: tuple[str, int, dt.date] | None
+) -> tuple[str, str]:
     """(subject, body) of a Whole-sauna cancellation (Lisa, 2026-11-26): "Booking cancelled", the Venue block,
     reference, date, session and "Sauna: {name}"; then the card refund with the payment note (when a card part is
     returned) and the Voucher block (code, value, last valid date) of a returned or issued Voucher; last the Manage
@@ -228,16 +259,29 @@ def cancellation_email(booking: dict, venue: tuple, card_ore: int, voucher: tupl
 def whole_move_email(booking: dict, venue: tuple) -> tuple[str, str]:
     """(subject, body) of a Whole-sauna move (Lisa, 2026-11-26): "Booking changed", the Venue block, reference, the
     new date and session, "Sauna: {name}" and "Total: NOK {total}"; last the Manage link line. No Manage link."""
-    lines = [*_head("Booking changed", booking, venue), f"Sauna: {booking['sauna']['name']}",
-             f"Total: {booking_service.nok(booking['total_ore'])}", "", MANAGE_LINK_STILL_WORKS]
+    lines = [
+        *_head("Booking changed", booking, venue),
+        f"Sauna: {booking['sauna']['name']}",
+        f"Total: {booking_service.nok(booking['total_ore'])}",
+        "",
+        MANAGE_LINK_STILL_WORKS,
+    ]
     return f"Booking changed: {booking['reference']}", "\n".join(lines)
 
 
 # ------------------------------------------------------------------ the shared prologue and refusals (AD-29)
 
 
-def _locked(c: psycopg.Connection, session_id: int, booking_id: int, extra_windows: list[int], key: uuid.UUID,
-            endpoint: str, h: bytes, kind: str = "seats") -> q.Locked | dict:
+def _locked(
+    c: psycopg.Connection,
+    session_id: int,
+    booking_id: int,
+    extra_windows: list[int],
+    key: uuid.UUID,
+    endpoint: str,
+    h: bytes,
+    kind: str = "seats",
+) -> q.Locked | dict:
     """The prologue of every Change: the unlocked read of `window_id`, `lock_windows` with it and `extra_windows`, the
     locked re-read (`db.Retry` when `window_id` moved; a Booking of another kind than the route's `kind` is `404
     not_found`, as a route of the other kind, AD-28), the grant re-check by join and the key read. Returns the locked
@@ -262,8 +306,9 @@ def _locked(c: psycopg.Connection, session_id: int, booking_id: int, extra_windo
     return b
 
 
-def _refuse_unless_current(c: psycopg.Connection, b: q.Locked, booking_id: int, seats: int | None, version: int
-                           ) -> None:
+def _refuse_unless_current(
+    c: psycopg.Connection, b: q.Locked, booking_id: int, seats: int | None, version: int
+) -> None:
     """The first refusals of AD-29: `booking_cancelled`, `booking_changed`, `change_invalid` `seats_exceed` (a Seat
     Change only; `seats` is None for a Whole-sauna booking)."""
     if b.status == "cancelled":
@@ -283,8 +328,9 @@ def _refuse_after_cutoff(c: psycopg.Connection, b: q.Locked) -> None:
 # ------------------------------------------------------------------ the move
 
 
-def _refuse_unless_changeable(c: psycopg.Connection, b: q.Locked, booking_id: int, window_id: int, seats: int,
-                              version: int) -> None:
+def _refuse_unless_changeable(
+    c: psycopg.Connection, b: q.Locked, booking_id: int, window_id: int, seats: int, version: int
+) -> None:
     """The refusals of AD-29 for a move in their order, up to and including the Cutoff."""
     _refuse_unless_current(c, b, booking_id, seats, version)
     if window_id == b.window_id:
@@ -293,8 +339,9 @@ def _refuse_unless_changeable(c: psycopg.Connection, b: q.Locked, booking_id: in
     _refuse_after_cutoff(c, b)
 
 
-def move(session_id: int, booking_id: int, reference_: str, window_id: int, seats: int, version: int,
-         key: uuid.UUID) -> dict:
+def move(
+    session_id: int, booking_id: int, reference_: str, window_id: int, seats: int, version: int, key: uuid.UUID
+) -> dict:
     """Move `seats` Seats of the Booking to the Window `window_id` (all of them: the same Booking moves; fewer: a
     split). Returns the Change serializer; a repeat of a known key returns the first outcome and writes nothing."""
     h = move_hash(reference_, window_id, seats, version)
@@ -311,18 +358,28 @@ def move(session_id: int, booking_id: int, reference_: str, window_id: int, seat
         venue = vq.venue_facts(c)
         if seats == b.seats:
             q.move_all(c, booking_id, window_id)
-            change_id = history.record(c, booking_id, "move", seats=seats, from_window_id=b.window_id,
-                                       to_window_id=window_id)
+            change_id = history.record(
+                c, booking_id, "move", seats=seats, from_window_id=b.window_id, to_window_id=window_id
+            )
             subject, body = change_email(booking_service.facts(c, booking_id), venue)
             outbox.send(c, b.email, subject, body, booking_id=booking_id, change_id=change_id)
         else:
             q.give_up_seats(c, booking_id, seats)
             new_id, new_reference = reference.claim(
-                lambda ref: sq.insert_booking(c, ref, window_id, seats, b.name, b.email, b.price_per_seat_ore,
-                                              session_id, cutoff=b.cutoff))
+                lambda ref: sq.insert_booking(
+                    c, ref, window_id, seats, b.name, b.email, b.price_per_seat_ore, session_id, cutoff=b.cutoff
+                )
+            )
             token = manage.issue(c, new_id, grant_to=session_id)  # its own link (AD-28), no payments row (AD-31)
-            change_id = history.record(c, booking_id, "move", seats=seats, from_window_id=b.window_id,
-                                       to_window_id=window_id, new_booking_id=new_id)
+            change_id = history.record(
+                c,
+                booking_id,
+                "move",
+                seats=seats,
+                from_window_id=b.window_id,
+                to_window_id=window_id,
+                new_booking_id=new_id,
+            )
             subject, body = change_email(booking_service.facts(c, booking_id), venue, seats, new_reference)
             outbox.send(c, b.email, subject, body, booking_id=booking_id, change_id=change_id)
             new_facts = booking_service.facts(c, new_id)
@@ -356,11 +413,13 @@ def voucher(session_id: int, booking_id: int, reference_: str, seats: int, versi
         else:
             q.give_up_for_voucher(c, booking_id, seats)
         voucher_id, code, last_valid_date = vouchers.issue(
-            c, booking_id, value_ore, last_valid_date=vouchers.next_last_valid_date(c, booking_id))
+            c, booking_id, value_ore, last_valid_date=vouchers.next_last_valid_date(c, booking_id)
+        )
         change_id = history.record(c, booking_id, "voucher", seats=seats, voucher_id=voucher_id)
         bq.insert_payment(c, booking_id, "refund", "voucher", value_ore, voucher_id)  # AD-31: no card row
-        subject, body = voucher_email(booking_service.facts(c, booking_id), vq.venue_facts(c), seats, code, value_ore,
-                                      last_valid_date)
+        subject, body = voucher_email(
+            booking_service.facts(c, booking_id), vq.venue_facts(c), seats, code, value_ore, last_valid_date
+        )
         outbox.send(c, b.email, subject, body, booking_id=booking_id, change_id=change_id)
         q.insert_key(c, key, session_id, VOUCHER_ENDPOINT, h, change_id)
         return outcome(c, change_id)
@@ -407,8 +466,9 @@ def whole_cancel(session_id: int, booking_id: int, reference_: str, remedy: str,
 # ------------------------------------------------------------------ move a Whole-sauna booking (FR-33)
 
 
-def _refuse_unless_whole_movable(c: psycopg.Connection, b: q.Locked, booking_id: int, window_id: int, sauna_id: int,
-                                 version: int) -> None:
+def _refuse_unless_whole_movable(
+    c: psycopg.Connection, b: q.Locked, booking_id: int, window_id: int, sauna_id: int, version: int
+) -> None:
     """The refusals of AD-29 for a Whole-sauna move, in their order: `booking_cancelled`, `booking_changed`,
     `change_invalid` `same_target` (the same Window and Sauna), `outside_horizon` and `deadline_passed` for the target,
     `cutoff_passed` (the Booking's own Cutoff), `sauna_unavailable` (FR-29 for the target, judged as if the Booking's
@@ -425,8 +485,9 @@ def _refuse_unless_whole_movable(c: psycopg.Connection, b: q.Locked, booking_id:
         raise Refused("price_differs")
 
 
-def whole_move(session_id: int, booking_id: int, reference_: str, window_id: int, sauna_id: int, version: int,
-               key: uuid.UUID) -> dict:
+def whole_move(
+    session_id: int, booking_id: int, reference_: str, window_id: int, sauna_id: int, version: int, key: uuid.UUID
+) -> dict:
     """Move a Whole-sauna booking to the Window `window_id` and the Sauna `sauna_id` (its own or another at the same
     price). One `db.run` (FR-33, AD-23, AD-29): the refusals above, then the Booking's UPDATE (`version + 1`; reference,
     total and `entry_time` kept), its capacity row's UPDATE (both columns together; the store judges FR-29 again and
@@ -443,8 +504,15 @@ def whole_move(session_id: int, booking_id: int, reference_: str, window_id: int
 
         q.move_whole(c, booking_id, window_id, sauna_id)  # AD-23's write order: the Booking first,
         wq.move_capacity(c, booking_id, window_id, sauna_id)  # then the capacity row
-        change_id = history.record(c, booking_id, "move", from_window_id=b.window_id, to_window_id=window_id,
-                                   from_sauna_id=b.sauna_id, to_sauna_id=sauna_id)
+        change_id = history.record(
+            c,
+            booking_id,
+            "move",
+            from_window_id=b.window_id,
+            to_window_id=window_id,
+            from_sauna_id=b.sauna_id,
+            to_sauna_id=sauna_id,
+        )
         subject, body = whole_move_email(booking_service.facts(c, booking_id), vq.venue_facts(c))
         outbox.send(c, b.email, subject, body, booking_id=booking_id, change_id=change_id)
         q.insert_key(c, key, session_id, WHOLE_MOVE_ENDPOINT, h, change_id)

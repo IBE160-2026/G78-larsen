@@ -23,8 +23,9 @@ from playwright.sync_api import Page
 from . import a11y, trust
 
 SLOTS = ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30"]
-SEAT_STATEMENT = ("A booking gives you seats in the shared saunas open during your session. On site you can move "
-                  "freely between them.")
+SEAT_STATEMENT = (
+    "A booking gives you seats in the shared saunas open during your session. On site you can move freely between them."
+)
 
 
 def _norm(text: str) -> str:
@@ -42,8 +43,9 @@ def facts(base_url) -> dict:
 def full_day(base_url, facts) -> str:
     """The first bookable date whose eight Sessions are all still listed (tomorrow at the latest)."""
     for d in facts["dates"]:
-        ws = httpx.get(base_url + "/api/windows", params=dict(date=d), timeout=30,
-                       verify=trust.context()).json()["windows"]
+        ws = httpx.get(base_url + "/api/windows", params=dict(date=d), timeout=30, verify=trust.context()).json()[
+            "windows"
+        ]
         if len(ws) == 8:
             return d
     raise AssertionError("no date with eight Sessions")
@@ -85,8 +87,10 @@ def test_the_rail_draws_the_wordmark_first_and_holds_the_notes_and_links(page: P
     open_page(page, base_url)
     rail = page.locator(".rail")
     # DOM order: total, Continue, rail facts, Wordmark, links; the Wordmark is drawn first
-    order = rail.evaluate("el => Array.from(el.querySelectorAll('.button-primary, .rail-facts, .wordmark, "
-                          ".rail-links')).map(e => e.className)")
+    order = rail.evaluate(
+        "el => Array.from(el.querySelectorAll('.button-primary, .rail-facts, .wordmark, "
+        ".rail-links')).map(e => e.className)"
+    )
     assert order == ["button-primary", "rail-facts", "wordmark", "rail-note rail-links"]
     wordmark = rail.locator(".wordmark")
     assert wordmark.get_attribute("href") == "/"
@@ -98,8 +102,10 @@ def test_the_rail_draws_the_wordmark_first_and_holds_the_notes_and_links(page: P
     facts = rail.locator(".rail-facts")
     assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Shared saunas", "Changes"]
     assert [_norm(t) for t in facts.locator("dd").all_inner_texts()] == [
-        "NOK 250 per seat, changing time included", f"{SEAT_STATEMENT} Want to stay together as a group? Book a private sauna",
-        "Move seats or give them up for a voucher up to 12 hours before"]
+        "NOK 250 per seat, changing time included",
+        f"{SEAT_STATEMENT} Want to stay together as a group? Book a private sauna",
+        "Move seats or give them up for a voucher up to 12 hours before",
+    ]
     group = facts.get_by_role("link", name="Book a private sauna", exact=True)
     assert group.get_attribute("href") == "/private-sauna"
     assert rail.get_by_role("link", name="Terms", exact=True).get_attribute("href") == "/terms"
@@ -131,7 +137,7 @@ def test_sessions_rows_name_their_seats_left_and_the_total_shows(page: Page, bas
     rows = page.locator(".session-row")
     assert rows.count() == 8
     names = [r.get_attribute("aria-label") for r in page.locator(".session-row input").all()]
-    for name, start, end in zip(names, SLOTS, SLOTS[1:] + ["22:00"]):
+    for name, start, end in zip(names, SLOTS, SLOTS[1:] + ["22:00"], strict=True):
         assert re.fullmatch(rf"{start} to {end}, \d+ seats? left", name), name
     text = _norm(page.locator(".session-rows").inner_text())
     for banned in ("NOK", "Rauha", "Löyly", "Kajo", "Lumo", "hurry", "Only"):
@@ -163,8 +169,11 @@ def test_keyboard_alone_completes_the_three_choices_and_continues(page: Page, ba
     a11y.press(page, "Enter")
     page.wait_for_url(base_url + "/book-seats/details")
     draft = json.loads(page.evaluate("sessionStorage.getItem('draft:seats')"))
-    assert draft["seats"] == 2 and isinstance(draft["window_id"], int) and re.fullmatch(r"\d{4}-\d{2}-\d{2}",
-                                                                                        draft["date"])
+    assert (
+        draft["seats"] == 2
+        and isinstance(draft["window_id"], int)
+        and re.fullmatch(r"\d{4}-\d{2}-\d{2}", draft["date"])
+    )
 
 
 def test_continue_with_choices_missing_shows_the_error_summary(page: Page, base_url):
@@ -175,11 +184,17 @@ def test_continue_with_choices_missing_shows_the_error_summary(page: Page, base_
     summary.wait_for()
     assert summary.evaluate("el => el === document.activeElement")
     assert [_norm(t) for t in summary.locator("a").all_inner_texts()] == [
-        "Choose a date", "Choose the number of seats", "Choose a session"]
+        "Choose a date",
+        "Choose the number of seats",
+        "Choose a session",
+    ]
     page.wait_for_function("() => document.title.startsWith('Error: ')")
     assert page.title() == "Error: Book seats – Saunalöyly"
     assert [_norm(t) for t in page.locator(".field-error").all_inner_texts()] == [
-        "Choose a date", "Choose the number of seats", "Choose a session"]
+        "Choose a date",
+        "Choose the number of seats",
+        "Choose a session",
+    ]
     # each entry links to its question
     a11y.tab_to(page, summary.get_by_role("link", name="Choose the number of seats"))
     a11y.press(page, "Enter")
@@ -220,8 +235,13 @@ def test_the_page_and_the_total_fit_the_first_view_at_1366x768(page: Page, base_
     open_page(page, base_url)
     choose_by_typing(page, full_day, 2)
     assert page.locator(".session-row").count() == 8
-    for locator in (page.locator("h1"), page.locator(".cal-grid"), page.locator(".session-row").last,
-                    page.locator(".total"), page.get_by_role("button", name="Continue booking")):
+    for locator in (
+        page.locator("h1"),
+        page.locator(".cal-grid"),
+        page.locator(".session-row").last,
+        page.locator(".total"),
+        page.get_by_role("button", name="Continue booking"),
+    ):
         box = locator.bounding_box()
         assert box and box["y"] >= 0 and box["y"] + box["height"] <= 768, box
     assert page.evaluate("document.documentElement.scrollHeight") <= 768
@@ -265,10 +285,12 @@ def test_landing_book_seats_with_the_keyboard_reaches_the_page_with_one_cookie(p
 # Seat bookings written straight to the stack's database (with every NOT NULL column of Story 1.5), filling `seats`
 # of Window `wid` in rows of at most 10 (a Seat booking holds 1 to 10, Story 5.1); each reference "E" + the row's
 # number + "E" + the Window id is unique among these rows. The fixture below removes them.
-RAW_FILL = ("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-            "SELECT v.w, LEAST(10, v.s - 10 * g.i), 'E' || g.i || 'E' || lpad(v.w::text, 5, '0'), 'E2E fill', "
-            "'e2e@example.com', 25000, LEAST(10, v.s - 10 * g.i) * 25000 "
-            "FROM (VALUES (%s, %s)) AS v(w, s) CROSS JOIN LATERAL generate_series(0, (v.s - 1) / 10) AS g(i)")
+RAW_FILL = (
+    "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+    "SELECT v.w, LEAST(10, v.s - 10 * g.i), 'E' || g.i || 'E' || lpad(v.w::text, 5, '0'), 'E2E fill', "
+    "'e2e@example.com', 25000, LEAST(10, v.s - 10 * g.i) * 25000 "
+    "FROM (VALUES (%s, %s)) AS v(w, s) CROSS JOIN LATERAL generate_series(0, (v.s - 1) / 10) AS g(i)"
+)
 
 
 @pytest.fixture
@@ -287,10 +309,12 @@ def db(stack):
 
 def block(db, first: str, days: int) -> None:
     """Block every Sauna for `days` whole Venue dates from `first`."""
-    db.execute("INSERT INTO blocks (sauna_id, during) SELECT id, tstzrange("
-               "%(d)s::date::timestamp AT TIME ZONE 'Europe/Oslo', "
-               "(%(d)s::date + %(n)s)::timestamp AT TIME ZONE 'Europe/Oslo', '[)') FROM saunas",
-               {"d": first, "n": days})
+    db.execute(
+        "INSERT INTO blocks (sauna_id, during) SELECT id, tstzrange("
+        "%(d)s::date::timestamp AT TIME ZONE 'Europe/Oslo', "
+        "(%(d)s::date + %(n)s)::timestamp AT TIME ZONE 'Europe/Oslo', '[)') FROM saunas",
+        {"d": first, "n": days},
+    )
     db.commit()
 
 
@@ -299,25 +323,35 @@ def late_day(base_url, facts) -> tuple[str, str]:
     """Two following bookable dates near the end of the horizon, both with eight Sessions."""
     first, second = facts["dates"][-3], facts["dates"][-2]
     for d in (first, second):
-        assert len(httpx.get(base_url + "/api/windows", params=dict(date=d), timeout=30,
-                             verify=trust.context()).json()["windows"]) == 8
+        assert (
+            len(
+                httpx.get(base_url + "/api/windows", params=dict(date=d), timeout=30, verify=trust.context()).json()[
+                    "windows"
+                ]
+            )
+            == 8
+        )
     return first, second
 
 
-def test_no_room_on_the_date_offers_the_nearest_sessions_and_choosing_one_selects_it(page: Page, base_url, db,
-                                                                                    late_day):
+def test_no_room_on_the_date_offers_the_nearest_sessions_and_choosing_one_selects_it(
+    page: Page, base_url, db, late_day
+):
     full, after = late_day
     block(db, full, 1)
-    nearest = httpx.get(base_url + "/api/windows", params=dict(date=full, seats=2), timeout=30,
-                        verify=trust.context()).json()["nearest"]
+    nearest = httpx.get(
+        base_url + "/api/windows", params=dict(date=full, seats=2), timeout=30, verify=trust.context()
+    ).json()["nearest"]
     assert [n["date"] for n in nearest] == [after] * 3
     open_page(page, base_url)
     choose_by_typing(page, full, 2)
     weekday = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"][
-        dt.date.fromisoformat(full).weekday()]
+        dt.date.fromisoformat(full).weekday()
+    ]
     notice = page.locator(".question-sessions .notice", has=page.locator(".nearest"))
     assert _norm(notice.locator("p").first.inner_text()) == (
-        f"No room for 2 seats on {weekday}. The nearest sessions with room:")
+        f"No room for 2 seats on {weekday}. The nearest sessions with room:"
+    )
     links = notice.locator(".nearest a")
     assert links.count() == 3
     assert all(re.search(r", \d{2}:\d{2}–\d{2}:\d{2}, 44 seats left$", _norm(t)) for t in links.all_inner_texts())
@@ -336,11 +370,13 @@ def test_no_room_on_the_date_offers_the_nearest_sessions_and_choosing_one_select
 
 def test_no_room_anywhere_in_the_horizon_says_so_without_alternatives(page: Page, base_url, db, facts, late_day):
     # every Seat left is booked: a Block cannot be laid over the sample Bookings of the seed, so fill instead
-    db.execute("WITH x AS MATERIALIZED (SELECT w.id, seats_left(w.id) AS n FROM windows w WHERE seats_left(w.id) > 0) "
-               "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-               "SELECT x.id, LEAST(10, x.n - 10 * g.i), 'E' || g.i || 'E' || lpad(x.id::text, 5, '0'), 'E2E fill', "
-               "'e2e@example.com', 25000, LEAST(10, x.n - 10 * g.i) * 25000 "
-               "FROM x CROSS JOIN LATERAL generate_series(0, (x.n - 1) / 10) AS g(i)")  # rows of at most 10
+    db.execute(
+        "WITH x AS MATERIALIZED (SELECT w.id, seats_left(w.id) AS n FROM windows w WHERE seats_left(w.id) > 0) "
+        "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+        "SELECT x.id, LEAST(10, x.n - 10 * g.i), 'E' || g.i || 'E' || lpad(x.id::text, 5, '0'), 'E2E fill', "
+        "'e2e@example.com', 25000, LEAST(10, x.n - 10 * g.i) * 25000 "
+        "FROM x CROSS JOIN LATERAL generate_series(0, (x.n - 1) / 10) AS g(i)"
+    )  # rows of at most 10
     db.commit()
     open_page(page, base_url)
     choose_by_typing(page, late_day[0], 2)
@@ -352,8 +388,9 @@ def test_no_room_anywhere_in_the_horizon_says_so_without_alternatives(page: Page
 
 def test_a_larger_number_clears_a_chosen_session_without_room(page: Page, base_url, db, late_day):
     day = late_day[0]
-    windows = httpx.get(base_url + "/api/windows", params=dict(date=day), timeout=30,
-                        verify=trust.context()).json()["windows"]
+    windows = httpx.get(base_url + "/api/windows", params=dict(date=day), timeout=30, verify=trust.context()).json()[
+        "windows"
+    ]
     wid = next(w["id"] for w in windows if w["start"][11:16] == "10:00")
     db.execute(RAW_FILL, (wid, 41))  # 3 Seats left
     db.commit()
@@ -366,12 +403,15 @@ def test_a_larger_number_clears_a_chosen_session_without_room(page: Page, base_u
     page.locator("label.cell:has(#seats-5)").click()
     cleared = page.locator(".question-sessions .notice", has_text="no longer has room")
     cleared.wait_for()
-    assert _norm(cleared.inner_text()) == ("The session you chose no longer has room for 5 seats. "
-                                           "Choose another session.")
+    assert _norm(cleared.inner_text()) == (
+        "The session you chose no longer has room for 5 seats. Choose another session."
+    )
     assert not row.is_checked() and row.is_disabled()
     assert row.get_attribute("aria-label") == "10:00 to 11:30, 3 seats left, not enough for 5"
     assert page.locator(f"label.session-row:has(#session-{wid})").get_attribute("class").split() == [
-        "session-row", "unavailable"]
+        "session-row",
+        "unavailable",
+    ]
 
 
 def test_a_draft_date_that_has_left_the_horizon_is_dropped_without_an_error(page: Page, base_url, facts):
@@ -413,8 +453,9 @@ def test_a_month_button_that_disappears_hands_focus_to_the_other(page: Page, bas
             if next_month.count() == 0:
                 break
             assert _active_text(page) == "Next month"
-        page.wait_for_function("() => document.activeElement && document.activeElement.textContent === "
-                               "'Previous month'")
+        page.wait_for_function(
+            "() => document.activeElement && document.activeElement.textContent === 'Previous month'"
+        )
         a11y.assert_focus_visible(page)
         assert page.locator(".cal-end").count() == 1
         # back to the first month: "Previous month" goes, and focus moves to "Next month"
@@ -432,9 +473,12 @@ def test_a_month_button_that_disappears_hands_focus_to_the_other(page: Page, bas
 
 
 def test_a_failed_first_read_shows_the_notice_in_the_date_question(page: Page, base_url):
-    page.route(re.compile(r".*/api/windows(\?.*)?$"),
-               lambda route: route.fulfill(status=500, content_type="application/json",
-                                           body='{"detail": {"error": "internal_error"}}'))
+    page.route(
+        re.compile(r".*/api/windows(\?.*)?$"),
+        lambda route: route.fulfill(
+            status=500, content_type="application/json", body='{"detail": {"error": "internal_error"}}'
+        ),
+    )
     page.goto(base_url + "/book-seats")
     notice = page.locator(".question-date .notice")
     notice.wait_for()

@@ -18,13 +18,23 @@ from playwright.sync_api import Browser, Page
 from . import a11y
 from .test_fr05_book_and_pay import free_windows, open_session, review_draft, set_draft
 
-MOCKUPS = (Path(__file__).resolve().parents[2] / ".docs" / "planning-artifacts" / "ux-designs"
-           / "ux-booking-platform-2026-11-05" / "mockups")
+MOCKUPS = (
+    Path(__file__).resolve().parents[2]
+    / ".docs"
+    / "planning-artifacts"
+    / "ux-designs"
+    / "ux-booking-platform-2026-11-05"
+    / "mockups"
+)
 
 PAGES = {
     "/terms": {"mockup": "key-terms.html", "h1": "Booking terms", "first": "Who we are", "last": "Your data"},
-    "/privacy": {"mockup": "key-privacy.html", "h1": "Privacy notice", "first": "Who is responsible",
-                 "last": "Your rights"},
+    "/privacy": {
+        "mockup": "key-privacy.html",
+        "h1": "Privacy notice",
+        "first": "Who is responsible",
+        "last": "Your rights",
+    },
 }
 
 
@@ -86,9 +96,19 @@ def test_full_text_of_the_mockup_with_h1_and_h2(page: Page, base_url, path):
 def test_privacy_notice_states_what_fr21_requires(page: Page, base_url):
     page.goto(base_url + "/privacy")
     text = _norm(page.locator("main").inner_text())
-    for fact in ("data controller", "hello@saunaloyly.example", "What we store and why", "Legal basis",
-                 "GDPR art. 6(1)(b)", "How long we keep it", "12 months", "Who sees your data", "Your rights",
-                 "Datatilsynet", "How we protect it"):
+    for fact in (
+        "data controller",
+        "hello@saunaloyly.example",
+        "What we store and why",
+        "Legal basis",
+        "GDPR art. 6(1)(b)",
+        "How long we keep it",
+        "12 months",
+        "Who sees your data",
+        "Your rights",
+        "Datatilsynet",
+        "How we protect it",
+    ):
         assert fact in text, fact
 
 
@@ -126,8 +146,12 @@ def test_200_percent_zoom_keeps_everything_reachable(browser: Browser, base_url,
 
 def test_tab_order_on_terms(page: Page, base_url):
     page.goto(base_url + "/terms")
-    assert a11y.tab_order(page, 4) == [("link", "Back"), ("link", "Before you come"), ("link", "Privacy notice"),
-                                       ("link", "Saunalöyly")]
+    assert a11y.tab_order(page, 4) == [
+        ("link", "Back"),
+        ("link", "Before you come"),
+        ("link", "Privacy notice"),
+        ("link", "Saunalöyly"),
+    ]
 
 
 def test_tab_order_on_privacy(page: Page, base_url):
@@ -160,8 +184,10 @@ def test_every_link_can_be_reached_and_followed_with_the_keyboard(page: Page, ba
         page.wait_for_function("id => document.activeElement && document.activeElement.id === id", arg=focus[1:])
         a11y.assert_focus_visible(page)
         return
-    page.wait_for_function("t => { const el = document.activeElement; "
-                           "return el && el.tagName === 'H1' && el.textContent.trim() === t; }", arg=focus)
+    page.wait_for_function(
+        "t => { const el = document.activeElement; return el && el.tagName === 'H1' && el.textContent.trim() === t; }",
+        arg=focus,
+    )
     state = a11y.assert_focus_visible(page)
     assert state["tag"] == "h1"
 
@@ -187,8 +213,10 @@ def test_first_load_leaves_focus_alone_without_a_fragment(page: Page, base_url):
     page.goto(base_url + "/terms")
     page.wait_for_load_state("networkidle")
     # hydrated: React has attached its fiber to the h1; then let passive effects (the FocusMover) flush
-    page.wait_for_function("() => { const h = document.querySelector('h1'); "
-                           "return !!h && Object.keys(h).some(k => k.startsWith('__reactFiber')); }")
+    page.wait_for_function(
+        "() => { const h = document.querySelector('h1'); "
+        "return !!h && Object.keys(h).some(k => k.startsWith('__reactFiber')); }"
+    )
     page.evaluate("() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 50))))")
     assert page.evaluate("document.activeElement === document.body")
 
@@ -221,8 +249,10 @@ def test_back_from_terms_and_the_privacy_notice_returns_to_review_with_everythin
         a11y.press(page, "Enter")
         page.wait_for_url(base_url + back_to)
     page.get_by_role("button", name="Pay NOK 750").wait_for()
-    page.wait_for_function("() => { const el = document.activeElement; "
-                           "return el && el.tagName === 'H1' && el.textContent.trim() === 'Review'; }")
+    page.wait_for_function(
+        "() => { const el = document.activeElement; "
+        "return el && el.tagName === 'H1' && el.textContent.trim() === 'Review'; }"
+    )
     rows = [_norm(t) for t in page.locator(".summary-row").all_inner_texts()]
     assert "Seats 3 seats" in rows and "Name Ingrid Hansen" in rows and "Email ingrid@example.com" in rows, rows
     assert page.evaluate("JSON.parse(sessionStorage.getItem('draft:seats')).key") == key
@@ -245,8 +275,9 @@ def test_back_is_a_link_to_landing_without_javascript(browser: Browser, base_url
 def test_without_the_navigation_api_back_still_returns_to_the_page_it_came_from(page: Page, base_url):
     """The fallback for browsers without `window.navigation` (Firefox, older Safari): a client navigation in this
     document (lib/nav.js) means Back goes back; a direct open goes to Landing."""
-    page.add_init_script("try { Object.defineProperty(window, 'navigation', {value: undefined, configurable: true}); "
-                         "} catch (e) {}")
+    page.add_init_script(
+        "try { Object.defineProperty(window, 'navigation', {value: undefined, configurable: true}); } catch (e) {}"
+    )
     page.goto(base_url + "/terms")
     assert page.evaluate("typeof window.navigation") == "undefined"
     page.get_by_role("link", name="Back", exact=True).click()  # opened directly

@@ -30,10 +30,10 @@ import httpx
 import pytest
 from playwright.sync_api import Page
 
+from . import trust
 from .admin import LOGIN, SIGN_IN, no_throttle, open_sign_in, type_login  # noqa: F401 (fixture)
 from .test_fr05_book_and_pay import book_in_browser, free_windows, open_session, review_draft, set_draft
 from .test_fr25_manage import open_manage_link
-from . import trust
 
 MANAGE_TOKEN = re.compile(r"/manage#t=([A-Za-z0-9_-]{43})$", re.M)
 
@@ -113,7 +113,11 @@ def _paid_pages(page: Page, base_url: str, name: str = "Ingrid Hansen") -> dict[
     open_session(page, base_url)
     reference = book_in_browser(page, window, 1, name)["booking"]["reference"]
     set_draft(page, review_draft(window, 1, name))
-    return {"details": "/book-seats/details", "review": "/book-seats/review", "confirmation": f"/confirmation/{reference}"}
+    return {
+        "details": "/book-seats/details",
+        "review": "/book-seats/review",
+        "confirmation": f"/confirmation/{reference}",
+    }
 
 
 @pytest.mark.parametrize("which", ["details", "review", "confirmation"])
@@ -137,8 +141,10 @@ def _rauha_twice(base_url: str) -> tuple[str, dict]:
     """A later date on which Rauha can still be booked whole in at least two sessions, preferring a date that already
     has a Booking, so that the dates other modules need free (`free_windows`) are left alone. Returns (date, Rauha as
     the listing shows it)."""
-    get = lambda path, **params: httpx.get(base_url + path, params=params, timeout=30,  # noqa: E731
-                                           verify=trust.context()).json()
+
+    def get(path, **params):
+        return httpx.get(base_url + path, params=params, timeout=30, verify=trust.context()).json()
+
     facts = get("/api/windows")
     candidates = [d for d in reversed(facts["dates"][:-3]) if d > facts["today"]]
     fallback = None
@@ -165,15 +171,35 @@ def _whole_paid_pages(page: Page, base_url: str, name: str = "Olav Berg") -> dic
                headers: {'Content-Type': 'application/json', 'Idempotency-Key': key}, body: JSON.stringify(body)});
              return [r.status, await r.json()];
            }""",
-        {"body": {"kind": "whole", "window_id": rauha["windows"][-1]["id"], "sauna_id": rauha["id"], "name": name,
-                  "email": "olav@example.com"}, "key": str(uuid.uuid4())})
+        {
+            "body": {
+                "kind": "whole",
+                "window_id": rauha["windows"][-1]["id"],
+                "sauna_id": rauha["id"],
+                "name": name,
+                "email": "olav@example.com",
+            },
+            "key": str(uuid.uuid4()),
+        },
+    )
     assert status == 201, body
-    page.evaluate("d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
-                  {"date": date, "window_id": rauha["windows"][0]["id"], "sauna_id": rauha["id"],
-                   "sauna_name": rauha["name"], "whole_price_ore": rauha["whole_price_ore"], "name": name,
-                   "email": "olav@example.com"})
-    return {"details": "/private-sauna/details", "review": "/private-sauna/review",
-            "confirmation": f"/confirmation/{body['booking']['reference']}"}
+    page.evaluate(
+        "d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
+        {
+            "date": date,
+            "window_id": rauha["windows"][0]["id"],
+            "sauna_id": rauha["id"],
+            "sauna_name": rauha["name"],
+            "whole_price_ore": rauha["whole_price_ore"],
+            "name": name,
+            "email": "olav@example.com",
+        },
+    )
+    return {
+        "details": "/private-sauna/details",
+        "review": "/private-sauna/review",
+        "confirmation": f"/confirmation/{body['booking']['reference']}",
+    }
 
 
 @pytest.mark.parametrize("which", ["details", "review", "confirmation"])
@@ -311,8 +337,9 @@ def test_the_password_tokens_and_request_bodies_never_reach_the_logs(page: Page,
     body = json.dumps({"window_id": window["id"], "seats": 1, "name": name, "email": email})
     status, paid = page.evaluate(post, {"body": body, "key": keys[0]})
     assert status == 201, paid
-    refused = json.dumps({"window_id": window["id"], "seats": 0, "name": f"Refused {marker}",
-                          "email": f"refused-{marker}@example.com"})
+    refused = json.dumps(
+        {"window_id": window["id"], "seats": 0, "name": f"Refused {marker}", "email": f"refused-{marker}@example.com"}
+    )
     assert page.evaluate(post, {"body": refused, "key": keys[1]})[0] == 422
     # the issued Manage token, opened in this browser (Story 4.1)
     manage_token = MANAGE_TOKEN.search(paid["emails"][0]["body"]).group(1)

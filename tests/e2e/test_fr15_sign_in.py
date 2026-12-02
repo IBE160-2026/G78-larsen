@@ -89,8 +89,12 @@ def test_a_lost_session_is_reopened_and_the_sign_in_retried_once(page: Page, bas
     with psycopg.connect(f"postgresql://postgres:booking@127.0.0.1:{stack.db_port}/booking") as c:
         c.execute("DELETE FROM sessions")
     calls = []
-    page.on("request", lambda req: calls.append(req.url.removeprefix(base_url))
-            if req.method == "POST" and "/api/" in req.url else None)
+    page.on(
+        "request",
+        lambda req: (
+            calls.append(req.url.removeprefix(base_url)) if req.method == "POST" and "/api/" in req.url else None
+        ),
+    )
     type_login(page, LOGIN["password"])
     page.wait_for_url(base_url + BOOKINGS)
     page.get_by_role("heading", level=1, name="Booking list").wait_for()
@@ -155,8 +159,12 @@ def test_sign_in_when_already_signed_in_goes_to_the_booking_list(page: Page, bas
 
 
 def test_an_outage_at_sign_in_shows_the_notice_and_no_error_summary(page: Page, base_url):
-    page.route("**/api/admin/sign-in", lambda route: route.fulfill(
-        status=503, content_type="application/json", body='{"detail": {"error": "try_again"}}'))
+    page.route(
+        "**/api/admin/sign-in",
+        lambda route: route.fulfill(
+            status=503, content_type="application/json", body='{"detail": {"error": "try_again"}}'
+        ),
+    )
     open_sign_in(page, base_url)
     page.fill("#email", LOGIN["email"])
     page.fill("#password", LOGIN["password"])
@@ -171,8 +179,12 @@ def test_an_outage_at_sign_in_shows_the_notice_and_no_error_summary(page: Page, 
 
 def test_a_failed_sign_out_keeps_the_booking_list_and_shows_a_notice(page: Page, base_url):
     sign_in_with_mouse(page, base_url)
-    page.route("**/api/admin/sign-out", lambda route: route.fulfill(
-        status=500, content_type="application/json", body='{"detail": {"error": "internal_error"}}'))
+    page.route(
+        "**/api/admin/sign-out",
+        lambda route: route.fulfill(
+            status=500, content_type="application/json", body='{"detail": {"error": "internal_error"}}'
+        ),
+    )
     page.get_by_role("button", name="Sign out").click()
     notice = page.locator(".notice")
     notice.wait_for()

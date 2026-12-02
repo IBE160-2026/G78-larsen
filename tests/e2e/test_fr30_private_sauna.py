@@ -1,13 +1,13 @@
 """The Private sauna page (FR-29, FR-30, FR-21, FR-22, FR-23, UX-DR17, UX-DR33, UX-DR35, UX-DR41; Story 5.1).
 
-Reached from Landing's "Book private sauna" Booking choice with the keyboard, focus on the `h1` and the title "Private sauna –
-Saunalöyly". A date is typed or picked in the Date calendar of Book seats; the page then lists the seed's Saunas that
-can be booked whole (all four, Lisa 2026-11-25: Rauha 7 at NOK 1850, Löyly 10 at NOK 2600, Kajo 12 at NOK 3150, Lumo
-15 at NOK 3950) with their free sessions, by sauna (proposal H: a card per Sauna with photo, description and its
+Reached from Landing's "Book private sauna" Booking choice with the keyboard, focus on the `h1` and the title "Private
+sauna – Saunalöyly". A date is typed or picked in the Date calendar of Book seats; the page then lists the seed's Saunas
+that can be booked whole (all four, Lisa 2026-11-25: Rauha 7 at NOK 1850, Löyly 10 at NOK 2600, Kajo 12 at NOK 3150,
+Lumo 15 at NOK 3950) with their free sessions, by sauna (proposal H: a card per Sauna with photo, description and its
 sessions as buttons, one click for both) or by session (proposal K: session buttons, then the free Saunas as cards),
 both regrouped from the one `GET /api/private-saunas` response (Lisa 2026-11-25). Every choice is a radio group in a
-fieldset with a legend and one tab stop. An empty date says so plainly. axe finds no A or AA failure,
-nothing scrolls sideways at 1024, 1366 and 1920 px, every request stays on the stack's origin and no cookie is set.
+fieldset with a legend and one tab stop. An empty date says so plainly. axe finds no A or AA failure, nothing scrolls
+sideways at 1024, 1366 and 1920 px, every request stays on the stack's origin and no cookie is set.
 
 Story 5.2: the rail's "Continue booking" goes to the shared Details, Review and Confirmation with the draft
 `draft:whole`. A Guest books Kajo from Landing to Confirmation with the keyboard alone; Review shows the Sauna, never
@@ -35,13 +35,20 @@ from .guest import open_session
 PAGE = "/private-sauna"
 LEAD = "Book a whole private sauna for your group for one session."
 # Proposal K's Sauna cards (by session): name, size and price; the description is the radio's description
-OPTIONS = ["Rauha, Holds 7, NOK 1850", "Löyly, Holds 10, NOK 2600", "Kajo, Holds 12, NOK 3150",
-           "Lumo, Holds 15, NOK 3950"]
+OPTIONS = [
+    "Rauha, Holds 7, NOK 1850",
+    "Löyly, Holds 10, NOK 2600",
+    "Kajo, Holds 12, NOK 3150",
+    "Lumo, Holds 15, NOK 3950",
+]
 NAMES = ["Rauha", "Löyly", "Kajo", "Lumo"]
-DESCRIPTIONS = ["Our smallest sauna. Rauha means peace: a quiet room for a small group.",
-                "Löyly is the steam that rises when water meets the hot stones. A sauna for a mid-sized group.",
-                "Kajo means a soft glow. A view of the open sea, and a bucket and ladle for throwing water on the stones, as in all our saunas.",
-                "Our largest sauna, with long benches and a view of the open sea. Room for a big group."]
+DESCRIPTIONS = [
+    "Our smallest sauna. Rauha means peace: a quiet room for a small group.",
+    "Löyly is the steam that rises when water meets the hot stones. A sauna for a mid-sized group.",
+    "Kajo means a soft glow. A view of the open sea, and a bucket and ladle for throwing water on the stones, "
+    "as in all our saunas.",
+    "Our largest sauna, with long benches and a view of the open sea. Room for a big group.",
+]
 
 
 def _norm(text: str) -> str:
@@ -62,8 +69,10 @@ def long_date(iso: str) -> str:
 def day(base_url) -> str:
     """A later date (never today, whose past sessions drop out) with no Booking at all, so all eight Sessions are
     free in every Sauna: the latest such date before Book seats' no-room fixtures (the last three dates)."""
-    get = lambda path, **params: httpx.get(base_url + path, params=params, timeout=30,  # noqa: E731
-                                           verify=trust.context()).json()
+
+    def get(path, **params):
+        return httpx.get(base_url + path, params=params, timeout=30, verify=trust.context()).json()
+
     facts = get("/api/windows")
     for d in reversed(facts["dates"][:-3]):
         if d <= facts["today"]:
@@ -111,8 +120,12 @@ def test_the_rail_with_its_facts_is_in_the_first_view_at_1366x768(page: Page, ba
     page.set_viewport_size({"width": 1366, "height": 768})
     open_page(page, base_url)
     page.wait_for_selector(".rail-fact-list li")
-    for locator in (page.locator(".rail .wordmark"), page.locator(".rail .button-primary"),
-                    page.locator(".rail-facts"), page.get_by_role("link", name="Privacy notice", exact=True)):
+    for locator in (
+        page.locator(".rail .wordmark"),
+        page.locator(".rail .button-primary"),
+        page.locator(".rail-facts"),
+        page.get_by_role("link", name="Privacy notice", exact=True),
+    ):
         box = locator.bounding_box()
         assert box and box["y"] >= 0 and box["y"] + box["height"] <= 768, box
 
@@ -133,15 +146,17 @@ def test_landing_link_with_the_keyboard_reaches_the_page_with_focus_on_its_headi
     assert page.context.cookies() == []  # the page opens no session (AD-8)
 
 
-def test_by_sauna_shows_a_card_per_sauna_and_one_click_chooses_the_sauna_and_the_session(page: Page, base_url,
-                                                                                       day):
+def test_by_sauna_shows_a_card_per_sauna_and_one_click_chooses_the_sauna_and_the_session(page: Page, base_url, day):
     # the page shows what the API lists: only the Saunas offered whole (in the browser-parametrized group of this
     # module, so `day` is not computed a second time after other modules have run)
-    body = httpx.get(base_url + "/api/private-saunas", params=dict(date=day), timeout=30,
-                     verify=trust.context()).json()
+    body = httpx.get(base_url + "/api/private-saunas", params=dict(date=day), timeout=30, verify=trust.context()).json()
     assert set(body) == {"saunas", "horizon_end", "horizon_days"}
     assert [(s["name"], s["capacity"], s["whole_price_ore"], len(s["windows"])) for s in body["saunas"]] == [
-        ("Rauha", 7, 185000, 8), ("Löyly", 10, 260000, 8), ("Kajo", 12, 315000, 8), ("Lumo", 15, 395000, 8)]
+        ("Rauha", 7, 185000, 8),
+        ("Löyly", 10, 260000, 8),
+        ("Kajo", 12, 315000, 8),
+        ("Lumo", 15, 395000, 8),
+    ]
     open_page(page, base_url)
     type_date(page, day)
     assert page.locator("#view legend").inner_text() == "View"
@@ -190,7 +205,11 @@ def test_by_sauna_shows_a_card_per_sauna_and_one_click_chooses_the_sauna_and_the
     facts = rail.locator(".rail-facts")
     assert [_norm(t) for t in facts.locator("dt").all_text_contents()] == ["Price", "Saunas", "Changes"]
     assert [_norm(t) for t in facts.locator("li").all_inner_texts()] == [
-        "Rauha, up to 7 · NOK 1850", "Löyly, up to 10 · NOK 2600", "Kajo, up to 12 · NOK 3150", "Lumo, up to 15 · NOK 3950"]
+        "Rauha, up to 7 · NOK 1850",
+        "Löyly, up to 10 · NOK 2600",
+        "Kajo, up to 12 · NOK 3150",
+        "Lumo, up to 15 · NOK 3950",
+    ]
     assert "72 hours" in facts.inner_text()
     assert rail.get_by_role("link", name="Book seats", exact=True).get_attribute("href") == "/book-seats"
 
@@ -263,19 +282,23 @@ def test_axe_no_horizontal_scroll_and_every_request_on_the_origin_without_a_cook
 
 # ------------------------------------------------------------------ Story 5.2: book and pay for a Private sauna
 
-TERMS_WHOLE = ["A booking for a fixed date cannot be withdrawn.",
-               "Up to 72 hours before the session starts, you can cancel for a refund or a voucher, or move the booking "
-               "to another session.",
-               "If Saunalöyly cancels your session, you choose a refund or a voucher.",
-               "The sauna is not held while you pay."]
+TERMS_WHOLE = [
+    "A booking for a fixed date cannot be withdrawn.",
+    "Up to 72 hours before the session starts, you can cancel for a refund or a voucher, or move the booking "
+    "to another session.",
+    "If Saunalöyly cancels your session, you choose a refund or a voucher.",
+    "The sauna is not held while you pay.",
+]
 UNAVAILABLE = "This sauna can no longer be booked for this session. You have not been charged."
 
 
 @pytest.fixture(scope="module")
 def booking_day(base_url, day) -> str:
     """Another later date with no Booking at all, so booking on it leaves `day` free for the listing tests."""
-    get = lambda path, **params: httpx.get(base_url + path, params=params, timeout=30,  # noqa: E731
-                                           verify=trust.context()).json()
+
+    def get(path, **params):
+        return httpx.get(base_url + path, params=params, timeout=30, verify=trust.context()).json()
+
     facts = get("/api/windows")
     for d in reversed(facts["dates"][:-3]):
         if d <= facts["today"] or d == day:
@@ -287,13 +310,15 @@ def booking_day(base_url, day) -> str:
 
 
 def listing_of(base_url: str, date: str) -> dict:
-    return httpx.get(base_url + "/api/private-saunas", params=dict(date=date), timeout=30,
-                     verify=trust.context()).json()
+    return httpx.get(
+        base_url + "/api/private-saunas", params=dict(date=date), timeout=30, verify=trust.context()
+    ).json()
 
 
 def seats_left(base_url: str, date: str, window_id: int) -> int:
-    ws = httpx.get(base_url + "/api/windows", params=dict(date=date), timeout=30,
-                   verify=trust.context()).json()["windows"]
+    ws = httpx.get(base_url + "/api/windows", params=dict(date=date), timeout=30, verify=trust.context()).json()[
+        "windows"
+    ]
     return next(w["seats_left"] for w in ws if w["id"] == window_id)
 
 
@@ -345,8 +370,14 @@ def test_keyboard_alone_books_kajo_from_landing_to_confirmation(page: Page, base
     pay.wait_for()
     assert page.title() == "Review – Saunalöyly"
     rows = summary(page)
-    assert rows[:6] == ["Sauna Kajo", f"Date {long_date(booking_day)}", "Session 10:00–11:30",
-                        "Total NOK 3150 incl. VAT", "Name Olav Berg", "Email olav@example.com"], rows
+    assert rows[:6] == [
+        "Sauna Kajo",
+        f"Date {long_date(booking_day)}",
+        "Session 10:00–11:30",
+        "Total NOK 3150 incl. VAT",
+        "Name Olav Berg",
+        "Email olav@example.com",
+    ], rows
     assert [r.split(" ")[0] for r in rows[6:]] == ["Venue", "Contact"]
     assert not any("Holds" in r or "Seats" in r for r in rows)  # never the Sauna's Capacity
     assert [_norm(t) for t in page.locator(".terms-section p:not(.terms-links)").all_inner_texts()] == TERMS_WHOLE
@@ -369,14 +400,22 @@ def test_keyboard_alone_books_kajo_from_landing_to_confirmation(page: Page, base
     reference = page.url.rsplit("/", 1)[1]
     assert page.locator("h1").inner_text() == "Booking confirmed"
     rows = summary(page)
-    assert rows[:5] == ["Sauna Kajo", f"Date {long_date(booking_day)}", "Session 10:00–11:30",
-                        "Total NOK 3150 incl. VAT", "Email olav@example.com"], rows
+    assert rows[:5] == [
+        "Sauna Kajo",
+        f"Date {long_date(booking_day)}",
+        "Session 10:00–11:30",
+        "Total NOK 3150 incl. VAT",
+        "Email olav@example.com",
+    ], rows
     assert [_norm(t) for t in page.locator(".terms-section p").all_inner_texts()] == TERMS_WHOLE[:3]
     body = page.locator(".email-body").inner_text()
     assert "\nSauna: Kajo\n" in body and "\nSeats:" not in body and "Holds" not in body
     assert all(t in body for t in TERMS_WHOLE[:3])
-    assert re.search(r"(?m)^Manage your booking\n" + re.escape(base_url) + r"/manage#t=[A-Za-z0-9_-]{43}\n\n"
-                     r"Before you come$", body), body
+    assert re.search(
+        r"(?m)^Manage your booking\n" + re.escape(base_url) + r"/manage#t=[A-Za-z0-9_-]{43}\n\n"
+        r"Before you come$",
+        body,
+    ), body
     assert f"{base_url}/#before-you-come" in body and base_url.startswith("https://")
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
@@ -392,18 +431,35 @@ def test_a_sauna_taken_while_on_review_is_refused_and_links_back_to_the_date(pag
     lumo = next(s for s in listing_of(base_url, booking_day)["saunas"] if s["name"] == "Lumo")
     window = lumo["windows"][-1]
     open_session(page, base_url)
-    page.evaluate("d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
-                  {"date": booking_day, "window_id": window["id"], "sauna_id": lumo["id"], "sauna_name": "Lumo",
-                   "whole_price_ore": lumo["whole_price_ore"], "name": "Olav Berg", "email": "olav@example.com"})
+    page.evaluate(
+        "d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
+        {
+            "date": booking_day,
+            "window_id": window["id"],
+            "sauna_id": lumo["id"],
+            "sauna_name": "Lumo",
+            "whole_price_ore": lumo["whole_price_ore"],
+            "name": "Olav Berg",
+            "email": "olav@example.com",
+        },
+    )
     page.goto(base_url + "/private-sauna/review")
     pay = page.get_by_role("button", name="Pay NOK 3950")
     pay.wait_for()
     # another Guest takes Lumo in that session meanwhile
     with httpx.Client(base_url=base_url, verify=trust.context(), headers={"Origin": base_url}, timeout=30) as other:
         assert other.post("/api/session", json={}).status_code == 200
-        r = other.post("/api/bookings", json={"kind": "whole", "window_id": window["id"], "sauna_id": lumo["id"],
-                                               "name": "Someone Else", "email": "else@example.com"},
-                       headers={"Idempotency-Key": str(uuid.uuid4())})
+        r = other.post(
+            "/api/bookings",
+            json={
+                "kind": "whole",
+                "window_id": window["id"],
+                "sauna_id": lumo["id"],
+                "name": "Someone Else",
+                "email": "else@example.com",
+            },
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        )
         assert r.status_code == 201, r.text
     left = seats_left(base_url, booking_day, window["id"])
     page.locator("label.terms-check").click()
@@ -448,8 +504,17 @@ def book_whole_in_browser(page: Page, window_id: int, sauna_id: int, name: str =
                headers: {'Content-Type': 'application/json', 'Idempotency-Key': key}, body: JSON.stringify(body)});
              return [r.status, await r.json()];
            }""",
-        {"body": {"kind": "whole", "window_id": window_id, "sauna_id": sauna_id, "name": name,
-                  "email": "olav@example.com"}, "key": str(uuid.uuid4())})
+        {
+            "body": {
+                "kind": "whole",
+                "window_id": window_id,
+                "sauna_id": sauna_id,
+                "name": name,
+                "email": "olav@example.com",
+            },
+            "key": str(uuid.uuid4()),
+        },
+    )
     assert status == 201, body
     return body
 
@@ -462,7 +527,8 @@ def sauna_window(base_url: str, date: str, name: str, start: str) -> tuple[dict,
 
 def test_a_whole_booking_on_the_manage_page_and_in_the_booking_list(page: Page, base_url, browser, booking_day):
     """The Manage link shows the Whole-sauna booking with no Seat Change (its cancel is tested in
-    `test_fr33_whole_cancel.py`), and the Seat Change pages are not available for it; the Administrator's Booking list names its Sauna in the Seats column."""
+    `test_fr33_whole_cancel.py`), and the Seat Change pages are not available for it; the Administrator's Booking list
+    names its Sauna in the Seats column."""
     from .test_fr16_booking_list import group, open_day, sign_in
 
     loyly, window = sauna_window(base_url, booking_day, "Löyly", "16:00")
@@ -474,10 +540,18 @@ def test_a_whole_booking_on_the_manage_page_and_in_the_booking_list(page: Page, 
     page.wait_for_url(f"{base_url}/manage/{reference}")
     page.get_by_role("heading", name="Manage booking").wait_for()
     page.locator(".summary").wait_for()
-    assert [_norm(t) for t in page.locator(".summary-row dt").all_inner_texts()] == ["Sauna", "Date", "Session",
-                                                                                      "Total"]
-    assert summary(page) == ["Sauna Löyly", f"Date {long_date(booking_day)}", "Session 16:00–17:30",
-                             "Total NOK 2600 incl. VAT"]
+    assert [_norm(t) for t in page.locator(".summary-row dt").all_inner_texts()] == [
+        "Sauna",
+        "Date",
+        "Session",
+        "Total",
+    ]
+    assert summary(page) == [
+        "Sauna Löyly",
+        f"Date {long_date(booking_day)}",
+        "Session 16:00–17:30",
+        "Total NOK 2600 incl. VAT",
+    ]
     assert page.get_by_role("link", name="Move seats").count() == 0
     assert page.get_by_role("link", name="Give up seats for a voucher").count() == 0
     main = page.locator("main").inner_text()
@@ -503,13 +577,23 @@ def test_a_whole_booking_on_the_manage_page_and_in_the_booking_list(page: Page, 
 def test_a_voucher_pays_part_of_a_private_sauna_on_review(page: Page, base_url, booking_day):
     from .test_fr28_voucher import _rows, _voucher
 
-    ws = httpx.get(base_url + "/api/windows", params=dict(date=booking_day), timeout=30,
-                   verify=trust.context()).json()["windows"]
+    ws = httpx.get(base_url + "/api/windows", params=dict(date=booking_day), timeout=30, verify=trust.context()).json()[
+        "windows"
+    ]
     code = _voucher(page, base_url, dict(ws[6], date=booking_day), 1)  # NOK 250
     rauha, window = sauna_window(base_url, booking_day, "Rauha", "14:30")
-    page.evaluate("d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
-                  {"date": booking_day, "window_id": window["id"], "sauna_id": rauha["id"], "sauna_name": "Rauha",
-                   "whole_price_ore": rauha["whole_price_ore"], "name": "Olav Berg", "email": "olav@example.com"})
+    page.evaluate(
+        "d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
+        {
+            "date": booking_day,
+            "window_id": window["id"],
+            "sauna_id": rauha["id"],
+            "sauna_name": "Rauha",
+            "whole_price_ore": rauha["whole_price_ore"],
+            "name": "Olav Berg",
+            "email": "olav@example.com",
+        },
+    )
     page.goto(base_url + "/private-sauna/review")
     page.get_by_role("button", name="Pay NOK 1850").wait_for()
     page.locator("#voucher-code").fill(code)
@@ -525,8 +609,14 @@ def test_a_voucher_pays_part_of_a_private_sauna_on_review(page: Page, base_url, 
     page.wait_for_url(re.compile(re.escape(base_url) + r"/confirmation/[0-9A-HJKMNP-TV-Z]{8}$"))
     page.wait_for_selector(".reference")
     rows = summary(page)
-    assert rows[:6] == ["Sauna Rauha", f"Date {long_date(booking_day)}", "Session 14:30–16:00",
-                        "Total NOK 1850 incl. VAT", "Paid with voucher NOK 250", "Paid by card NOK 1600"], rows
+    assert rows[:6] == [
+        "Sauna Rauha",
+        f"Date {long_date(booking_day)}",
+        "Session 14:30–16:00",
+        "Total NOK 1850 incl. VAT",
+        "Paid with voucher NOK 250",
+        "Paid by card NOK 1600",
+    ], rows
     body = page.locator(".email-body").inner_text()
     assert "Total: NOK 1850 incl. VAT\nPaid with voucher: NOK 250\nPaid by card: NOK 1600\n" in body
 

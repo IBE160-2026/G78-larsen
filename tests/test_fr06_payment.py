@@ -26,9 +26,11 @@ REFERENCE = re.compile(r"[0-9A-HJKMNP-TV-Z]{8}")
 
 def counts(pg) -> dict:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
-                     "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
-                     "(SELECT count(*) FROM holds)").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
+        "(SELECT count(*) FROM holds)"
+    ).fetchone()
     pg.rollback()
     return dict(bookings=row[0], payments=row[1], emails=row[2], keys=row[3], holds=row[4])
 
@@ -44,27 +46,56 @@ def test_pay_creates_the_booking_one_charge_one_email_and_one_key(api, pg):
     body = r.json()
     assert set(body) == {"booking", "emails"}
     b = body["booking"]
-    assert set(b) == {"reference", "kind", "date", "start", "end", "seats", "price_per_seat_ore", "sauna", "total_ore",
-                      "name", "email", "status", "paid"}
+    assert set(b) == {
+        "reference",
+        "kind",
+        "date",
+        "start",
+        "end",
+        "seats",
+        "price_per_seat_ore",
+        "sauna",
+        "total_ore",
+        "name",
+        "email",
+        "status",
+        "paid",
+    }
     assert (b["kind"], b["sauna"]) == ("seats", None)  # the one serializer (AD-23); no Sauna for Seats (AD-25)
     assert b["paid"] == {"voucher_ore": 0, "card_ore": 50000}  # Story 4.4: summed from the charge rows
     assert REFERENCE.fullmatch(b["reference"]), b["reference"]
-    assert (b["date"], b["start"], b["end"]) == ("2026-12-01", "2026-12-01T10:00:00+01:00",
-                                                 "2026-12-01T11:30:00+01:00")
+    assert (b["date"], b["start"], b["end"]) == ("2026-12-01", "2026-12-01T10:00:00+01:00", "2026-12-01T11:30:00+01:00")
     assert (b["seats"], b["price_per_seat_ore"], b["total_ore"]) == (2, 25000, 50000)
     assert (b["name"], b["email"], b["status"]) == ("Test Guest", "guest@example.com", "active")
     assert [e["subject"] for e in body["emails"]] == [f"Booking confirmed: {b['reference']}"]
     assert counts(pg) == ONE
     assert left(api) == 42  # Seats left drops by exactly the Seats booked
 
-    row = pg.execute("SELECT b.window_id, b.session_id, b.reference, b.status, b.entry_time = b.created_at, "
-                     "p.direction, p.method, p.amount_ore, o.recipient, o.subject, k.key::text, k.endpoint, "
-                     "k.session_id, k.booking_id = b.id, o.booking_id = b.id "
-                     "FROM bookings b JOIN payments p ON p.booking_id = b.id JOIN outbox_emails o ON o.booking_id = b.id "
-                     "JOIN idempotency_keys k ON k.booking_id = b.id").fetchone()
+    row = pg.execute(
+        "SELECT b.window_id, b.session_id, b.reference, b.status, b.entry_time = b.created_at, "
+        "p.direction, p.method, p.amount_ore, o.recipient, o.subject, k.key::text, k.endpoint, "
+        "k.session_id, k.booking_id = b.id, o.booking_id = b.id "
+        "FROM bookings b JOIN payments p ON p.booking_id = b.id JOIN outbox_emails o ON o.booking_id = b.id "
+        "JOIN idempotency_keys k ON k.booking_id = b.id"
+    ).fetchone()
     pg.rollback()
-    assert row == (1, api.session_id, b["reference"], "active", True, "charge", "card", 50000, "guest@example.com",
-                   f"Booking confirmed: {b['reference']}", key, "POST /api/bookings", api.session_id, True, True)
+    assert row == (
+        1,
+        api.session_id,
+        b["reference"],
+        "active",
+        True,
+        "charge",
+        "card",
+        50000,
+        "guest@example.com",
+        f"Booking confirmed: {b['reference']}",
+        key,
+        "POST /api/bookings",
+        api.session_id,
+        True,
+        True,
+    )
 
 
 def test_the_paying_sessions_hold_on_the_window_is_used_up(api, pg):
@@ -113,8 +144,9 @@ def test_a_key_known_from_another_session_is_invalid_key(api, world, pg):
     assert counts(pg) == ONE
 
 
-@pytest.mark.parametrize("headers", [{}, {"Idempotency-Key": "not-a-uuid"}, {"Idempotency-Key": ""}],
-                         ids=["missing", "malformed", "empty"])
+@pytest.mark.parametrize(
+    "headers", [{}, {"Idempotency-Key": "not-a-uuid"}, {"Idempotency-Key": ""}], ids=["missing", "malformed", "empty"]
+)
 def test_a_missing_or_malformed_key_is_422_and_writes_nothing(api, pg, headers):
     r = api.post("/api/bookings", json=booking_body(1, 2), headers=headers)
     assert r.status_code == 422, r.text
@@ -139,14 +171,27 @@ def test_the_request_hash_covers_the_window_and_seats_and_never_the_name_or_emai
     key = str(uuid.uuid4())
     assert api.book(1, 2, key=key, name="Ada Lovelace", email="ada@example.com").status_code == 201
     stored = pg.execute("SELECT request_hash FROM idempotency_keys WHERE key = %s", (key,)).fetchone()[0]
-    columns = [r[0] for r in pg.execute("SELECT column_name FROM information_schema.columns "
-                                        "WHERE table_name = 'idempotency_keys'").fetchall()]
+    columns = [
+        r[0]
+        for r in pg.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'idempotency_keys'"
+        ).fetchall()
+    ]
     pg.rollback()
-    canonical = json.dumps({"endpoint": "POST /api/bookings", "seats": 2, "window_id": 1}, sort_keys=True,
-                           separators=(",", ":"))
+    canonical = json.dumps(
+        {"endpoint": "POST /api/bookings", "seats": 2, "window_id": 1}, sort_keys=True, separators=(",", ":")
+    )
     assert bytes(stored) == hashlib.sha256(canonical.encode()).digest()
-    assert sorted(columns) == ["booking_id", "change_id", "created_at", "endpoint", "id", "key", "request_hash",
-                               "session_id"]  # change_id: Story 4.2 (AD-9)
+    assert sorted(columns) == [
+        "booking_id",
+        "change_id",
+        "created_at",
+        "endpoint",
+        "id",
+        "key",
+        "request_hash",
+        "session_id",
+    ]  # change_id: Story 4.2 (AD-9)
 
 
 def test_the_stored_price_is_what_the_booking_keeps(api, pg):
@@ -157,8 +202,11 @@ def test_the_stored_price_is_what_the_booking_keeps(api, pg):
     pg.commit()
     try:
         again = api.book(1, 2, key=key).json()["booking"]
-        assert (again["price_per_seat_ore"], again["total_ore"]) == (25000, 50000) == (
-            first["price_per_seat_ore"], first["total_ore"])
+        assert (
+            (again["price_per_seat_ore"], again["total_ore"])
+            == (25000, 50000)
+            == (first["price_per_seat_ore"], first["total_ore"])
+        )
         assert api.book(2, 2).json()["booking"]["total_ore"] == 60000  # a new Booking pays the new price
     finally:
         pg.rollback()

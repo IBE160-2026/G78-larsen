@@ -201,6 +201,7 @@ def apply_bookings(directory: Path | None = None) -> int:
     session_id = db.run(lambda c: sq.ensure_seed_session(c, SEED_TOKEN_HASH))
     created = 0
     for i, entry in enumerate(seed.bookings):
+
         def find(c, entry=entry):
             if bq.key_exists(c, entry.key):
                 return None, True
@@ -225,8 +226,9 @@ def apply_bookings(directory: Path | None = None) -> int:
     return created
 
 
-def manage_email(facts: tuple, link: str, paid: tuple[int, int] = (0, 0),
-                 voucher_until: dt.date | None = None) -> tuple[str, str]:
+def manage_email(
+    facts: tuple, link: str, paid: tuple[int, int] = (0, 0), voucher_until: dt.date | None = None
+) -> tuple[str, str]:
     """(subject, body) of the email that brings an existing sample Booking its Manage link: the reference, the date,
     the session, the Seats, how it was paid, the link and the change statement. No Sauna (FR-4).
 
@@ -243,8 +245,14 @@ def manage_email(facts: tuple, link: str, paid: tuple[int, int] = (0, 0),
         f"Date: {booking.long_date(date)}",
         f"Session: {start.astimezone(tz):%H:%M}–{end.astimezone(tz):%H:%M}",
         f"Seats: {seats}",
-        *([f"Paid with voucher: {booking.nok(paid[0])}"
-           + (f", valid until {booking.long_date(voucher_until)}" if voucher_until else "")] if paid[0] > 0 else []),
+        *(
+            [
+                f"Paid with voucher: {booking.nok(paid[0])}"
+                + (f", valid until {booking.long_date(voucher_until)}" if voucher_until else "")
+            ]
+            if paid[0] > 0
+            else []
+        ),
         *([f"Paid by card: {booking.nok(paid[1])}"] if paid[1] > 0 else []),
         "",
         manage.change_statement(),
@@ -261,6 +269,7 @@ def issue_sample_links(keys: list[uuid.UUID]) -> int:
         return 0
     issued = 0
     for booking_id in db.run(lambda c: mq.samples_without_token(c, keys)):
+
         def work(c, booking_id=booking_id):
             token = manage.issue(c, booking_id)
             facts = mq.booking(c, booking_id)

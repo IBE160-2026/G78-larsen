@@ -66,8 +66,10 @@ def migrate(url: str | None = None, directory: Path | None = None) -> list[str]:
             if not has_log:
                 legacy = c.execute("SELECT to_regclass('public.windows') IS NOT NULL").fetchone()[0]
                 with c.transaction():
-                    c.execute("CREATE TABLE schema_migrations ("
-                              "name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())")
+                    c.execute(
+                        "CREATE TABLE schema_migrations ("
+                        "name text PRIMARY KEY, applied_at timestamptz NOT NULL DEFAULT now())"
+                    )
                     first = next((p.name for p in files if p.name.startswith("0001_")), None)
                     if legacy and first:
                         c.execute("INSERT INTO schema_migrations (name) VALUES (%s)", (first,))

@@ -38,8 +38,9 @@ def db(stack):
 
 
 def today(base_url: str) -> dt.date:
-    return dt.date.fromisoformat(httpx.get(base_url + "/api/windows", timeout=30,
-                                           verify=trust.context()).json()["today"])
+    return dt.date.fromisoformat(
+        httpx.get(base_url + "/api/windows", timeout=30, verify=trust.context()).json()["today"]
+    )
 
 
 def dotted(d: dt.date) -> str:
@@ -56,6 +57,7 @@ def test_the_only_known_gap_is_reflow():
 
 
 # --- Guest pages ----------------------------------------------------------------------------------------------------
+
 
 def _landing(page: Page, base_url: str, _db) -> None:
     page.goto(base_url + "/")
@@ -144,6 +146,7 @@ def _not_available(page: Page, base_url: str, _db) -> None:
 
 
 # --- Administrator pages --------------------------------------------------------------------------------------------
+
 
 def _sign_in(page: Page, base_url: str, _db) -> None:
     open_sign_in(page, base_url)

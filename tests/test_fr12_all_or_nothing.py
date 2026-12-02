@@ -20,13 +20,13 @@ from test_fr10_through_the_api import fill, left
 def everything(pg) -> dict:
     """Every table a booking writes, and the Window's Seats left."""
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
-                     "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
-                     "(SELECT count(*) FROM holds), seats_left(1), (SELECT booked FROM windows WHERE id = 1)"
-                     ).fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
+        "(SELECT count(*) FROM holds), seats_left(1), (SELECT booked FROM windows WHERE id = 1)"
+    ).fetchone()
     pg.rollback()
-    return dict(bookings=row[0], payments=row[1], emails=row[2], keys=row[3], holds=row[4], left=row[5],
-                booked=row[6])
+    return dict(bookings=row[0], payments=row[1], emails=row[2], keys=row[3], holds=row[4], left=row[5], booked=row[6])
 
 
 def test_a6_a_request_for_more_than_is_left_is_refused_as_a_whole(api, pg):

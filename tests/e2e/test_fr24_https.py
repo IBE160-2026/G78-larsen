@@ -42,8 +42,9 @@ def open_session(client: httpx.Client, base_url: str) -> str:
 
 def sign_in(client: httpx.Client, base_url: str) -> str:
     """Sign the client's session in as the seeded Administrator; returns the rotated token."""
-    r = client.post("/api/admin/sign-in", headers=unsafe(base_url),
-                    json={"email": LOGIN["email"], "password": LOGIN["password"]})
+    r = client.post(
+        "/api/admin/sign-in", headers=unsafe(base_url), json={"email": LOGIN["email"], "password": LOGIN["password"]}
+    )
     assert r.status_code == 200, r.text
     return assert_secure_cookie(r)
 
@@ -56,9 +57,13 @@ def unsafe(base_url: str) -> dict:
 def snapshot(stack) -> dict:
     """Every table's row count and every session row (id, token hash, expiry): what a request could change."""
     with psycopg.connect(db_url(stack)) as c:
-        tables = [r[0] for r in c.execute(
-            "SELECT table_name FROM information_schema.tables "
-            "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name")]
+        tables = [
+            r[0]
+            for r in c.execute(
+                "SELECT table_name FROM information_schema.tables "
+                "WHERE table_schema = 'public' AND table_type = 'BASE TABLE' ORDER BY table_name"
+            )
+        ]
         counts = {t: c.execute(f'SELECT count(*) FROM "{t}"').fetchone()[0] for t in tables}
         rows = c.execute("SELECT id, token_hash, expires_at::text FROM sessions ORDER BY id").fetchall()
     return {"counts": counts, "sessions": rows}
@@ -66,8 +71,10 @@ def snapshot(stack) -> dict:
 
 def session_row(stack, token: str):
     with psycopg.connect(db_url(stack)) as c:
-        return c.execute("SELECT id, token_hash, expires_at::text FROM sessions WHERE token_hash = %s",
-                         (hashlib.sha256(token.encode("utf-8")).digest(),)).fetchone()
+        return c.execute(
+            "SELECT id, token_hash, expires_at::text FROM sessions WHERE token_hash = %s",
+            (hashlib.sha256(token.encode("utf-8")).digest(),),
+        ).fetchone()
 
 
 def cookie_attributes(set_cookie: str) -> tuple[str, str, dict[str, str]]:
@@ -210,9 +217,11 @@ def test_every_outbox_link_starts_with_the_https_base_url(base_url, tls):
     window = free_windows(base_url)[3]
     with https_client(base_url, tls) as guest:
         open_session(guest, base_url)
-        booked = guest.post("/api/bookings", headers={**unsafe(base_url), "Idempotency-Key": str(uuid.uuid4())},
-                            json={"window_id": window["id"], "seats": 1, "name": "Ingrid Hansen",
-                                  "email": "ingrid@example.com"})
+        booked = guest.post(
+            "/api/bookings",
+            headers={**unsafe(base_url), "Idempotency-Key": str(uuid.uuid4())},
+            json={"window_id": window["id"], "seats": 1, "name": "Ingrid Hansen", "email": "ingrid@example.com"},
+        )
         assert booked.status_code == 201, booked.text
     with https_client(base_url, tls) as admin:
         open_session(admin, base_url)

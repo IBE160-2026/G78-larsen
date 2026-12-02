@@ -22,8 +22,15 @@ def link(path: str) -> str:
     return config.settings().base_url + path
 
 
-def send(c: psycopg.Connection, to: str, subject: str, body: str, *, booking_id: int | None = None,
-         change_id: int | None = None) -> int:
+def send(
+    c: psycopg.Connection,
+    to: str,
+    subject: str,
+    body: str,
+    *,
+    booking_id: int | None = None,
+    change_id: int | None = None,
+) -> int:
     """Store the email in the Outbox; returns its id. An email a Change sends carries the Change's id (AD-29)."""
     return q.insert_email(c, to, subject, body, booking_id, change_id)
 
@@ -43,9 +50,17 @@ def listing() -> dict:
     `subject` and `body` exactly as stored, or masked when its Booking is due for retention."""
 
     def work(c):
-        return {"emails": [
-            {"id": eid, "created_at": created_at.astimezone(ZoneInfo(tz)).isoformat(), "recipient": recipient,
-             "subject": subject, "body": body}
-            for eid, created_at, recipient, subject, body, tz in oq.all_emails(c)]}
+        return {
+            "emails": [
+                {
+                    "id": eid,
+                    "created_at": created_at.astimezone(ZoneInfo(tz)).isoformat(),
+                    "recipient": recipient,
+                    "subject": subject,
+                    "body": body,
+                }
+                for eid, created_at, recipient, subject, body, tz in oq.all_emails(c)
+            ]
+        }
 
     return db.run(work)

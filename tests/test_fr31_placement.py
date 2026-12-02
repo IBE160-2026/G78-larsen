@@ -42,8 +42,14 @@ def check(pg, admin, expect: list, left: int | None = None, wid: int = 1) -> lis
     [w] = [w for w in windows if w["id"] == wid]
     assert [(p["sauna"]["id"], p["state"], p["seats"]) for p in w["placement"]] == got
     assert sum(p["seats"] for p in w["placement"] if p["state"] == OPEN) == w["seats_booked"]
-    whole = dict(rows(pg, "SELECT wb.sauna_id, b.reference FROM whole_bookings wb JOIN bookings b "
-                          "ON b.id = wb.booking_id WHERE wb.window_id = %s", (wid,)))
+    whole = dict(
+        rows(
+            pg,
+            "SELECT wb.sauna_id, b.reference FROM whole_bookings wb JOIN bookings b "
+            "ON b.id = wb.booking_id WHERE wb.window_id = %s",
+            (wid,),
+        )
+    )
     for p in w["placement"]:
         sid = p["sauna"]["id"]
         assert (p["sauna"]["name"], p["capacity"]) == (NAMES[sid], CAPACITY[sid])
@@ -153,8 +159,12 @@ def test_a8(far, group, admin, pg):
 def test_b4(far, group, admin, pg):
     assert book_whole(group, 1, RAUHA).status_code == 201
     check(pg, admin, [None, 0, 0, 0], 37)
-    for n, expect in ((10, [None, 10, 0, 0]), (10, [None, 10, 10, 0]), (10, [None, 10, 12, 8]),
-                      (7, [None, 10, 12, 15])):
+    for n, expect in (
+        (10, [None, 10, 0, 0]),
+        (10, [None, 10, 10, 0]),
+        (10, [None, 10, 12, 8]),
+        (7, [None, 10, 12, 15]),
+    ):
         seats(group, n)
         check(pg, admin, expect)
     assert state(pg)["left"] == 0
@@ -191,7 +201,7 @@ def test_blocked_and_marked_saunas_count_none_and_a_released_mark_is_open(admin,
     pg.commit()
     got = check(pg, admin, [7, 5, 0, 0], 5)
     assert [s for _, s, _ in got] == [OPEN, OPEN, BLOCKED, MARKED]
-    set_clock(pg, dt.datetime(2026, 12, 1, 5, 30, tzinfo=dt.timezone.utc))  # 06:30 Oslo: the mark is released
+    set_clock(pg, dt.datetime(2026, 12, 1, 5, 30, tzinfo=dt.UTC))  # 06:30 Oslo: the mark is released
     got = check(pg, admin, [7, 5, 0, 0], 20)
     assert [s for _, s, _ in got] == [OPEN, OPEN, BLOCKED, OPEN]
 

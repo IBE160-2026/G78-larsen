@@ -43,31 +43,44 @@ def generate(c: psycopg.Connection) -> int:
         "  interval '1 day') AS g(day) "
         "CROSS JOIN window_schedule s "
         "ORDER BY g.day, s.start_time "
-        "ON CONFLICT DO NOTHING", {"today": today, "end": end}).rowcount
-    c.execute("UPDATE settings SET windows_generated_through = %(end)s "
-              "WHERE (windows_generated_through IS NULL OR windows_generated_through < %(end)s) "
-              "AND EXISTS (SELECT 1 FROM window_schedule)", {"end": end})
+        "ON CONFLICT DO NOTHING",
+        {"today": today, "end": end},
+    ).rowcount
+    c.execute(
+        "UPDATE settings SET windows_generated_through = %(end)s "
+        "WHERE (windows_generated_through IS NULL OR windows_generated_through < %(end)s) "
+        "AND EXISTS (SELECT 1 FROM window_schedule)",
+        {"end": end},
+    )
     return inserted
 
 
 def bookable_dates(c: psycopg.Connection) -> list[dt.date]:
     """The Venue dates with at least one Window inside the Booking horizon and before its Booking deadline."""
-    return [r[0] for r in c.execute(
-        f"SELECT DISTINCT venue_date(w.id) AS d FROM windows w WHERE {_BOOKABLE} ORDER BY d").fetchall()]
+    return [
+        r[0]
+        for r in c.execute(
+            f"SELECT DISTINCT venue_date(w.id) AS d FROM windows w WHERE {_BOOKABLE} ORDER BY d"
+        ).fetchall()
+    ]
 
 
 def windows_on(c: psycopg.Connection, date: dt.date) -> list[tuple]:
     """(id, start, end, seats_left, already_started, venue_date) of every bookable Window of a Venue date, in time
     order. Windows past their Booking deadline are left out."""
-    return c.execute(f"SELECT {_ROW} FROM windows w WHERE venue_date(w.id) = %s AND {_BOOKABLE} "
-                     "ORDER BY lower(w.during)", (date,)).fetchall()
+    return c.execute(
+        f"SELECT {_ROW} FROM windows w WHERE venue_date(w.id) = %s AND {_BOOKABLE} ORDER BY lower(w.during)", (date,)
+    ).fetchall()
 
 
 def nearest(c: psycopg.Connection, date: dt.date, seats: int, limit: int = 3) -> list[tuple]:
     """Up to `limit` bookable Windows with room for `seats`, from `date` on: the same day first, then the following
     days inside the Booking horizon, in time order."""
-    return c.execute(f"SELECT {_ROW} FROM windows w WHERE venue_date(w.id) >= %s AND {_BOOKABLE} "
-                     "AND seats_left(w.id) >= %s ORDER BY lower(w.during) LIMIT %s", (date, seats, limit)).fetchall()
+    return c.execute(
+        f"SELECT {_ROW} FROM windows w WHERE venue_date(w.id) >= %s AND {_BOOKABLE} "
+        "AND seats_left(w.id) >= %s ORDER BY lower(w.during) LIMIT %s",
+        (date, seats, limit),
+    ).fetchall()
 
 
 def schedule(c: psycopg.Connection) -> list[tuple[dt.time, dt.time]]:

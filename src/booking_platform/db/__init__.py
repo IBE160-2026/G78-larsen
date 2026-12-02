@@ -9,7 +9,7 @@ from __future__ import annotations
 
 import logging
 import time
-from typing import Callable, TypeVar
+from collections.abc import Callable
 
 import psycopg
 from psycopg import errors
@@ -20,7 +20,6 @@ from .refusals import Refused, StoreError, code_for
 
 RETRIES = 5  # FR-14: "a bounded number of times"
 log = logging.getLogger("booking_platform.db")
-T = TypeVar("T")
 
 _pool: ConnectionPool | None = None
 
@@ -42,8 +41,15 @@ def _configure(c: psycopg.Connection) -> None:
 
 def open_pool(url: str | None = None, max_size: int = 24) -> ConnectionPool:
     global _pool
-    _pool = ConnectionPool(url or config.settings().database_url, min_size=2, max_size=max_size, open=True,
-                           timeout=30, kwargs={"options": "-c TimeZone=UTC"}, configure=_configure)
+    _pool = ConnectionPool(
+        url or config.settings().database_url,
+        min_size=2,
+        max_size=max_size,
+        open=True,
+        timeout=30,
+        kwargs={"options": "-c TimeZone=UTC"},
+        configure=_configure,
+    )
     return _pool
 
 
@@ -76,11 +82,11 @@ def _force_conflict(c: psycopg.Connection) -> None:
         c.execute("DO $$ BEGIN RAISE EXCEPTION 'forced conflict (test switch)' USING ERRCODE = '40001'; END $$")
 
 
-def run(work: Callable[[psycopg.Connection], T], *, refusals: dict[str, str] | None = None) -> T:
-    """Run one unit of work in one READ COMMITTED transaction, retrying temporary conflicts a bounded number of
-    times (`Retry` counts as one). Anything the work wrote is rolled back on every failed attempt (FR-14). Store refusals, at any
-    statement or at COMMIT, are translated by constraint name: first by the action's `refusals` override, then by the
-    global `MAP`. Retries used up is `Refused('try_again')`."""
+def run[T](work: Callable[[psycopg.Connection], T], *, refusals: dict[str, str] | None = None) -> T:
+    """Run one unit of work in one READ COMMITTED transaction, retrying temporary conflicts a bounded number of times
+    (`Retry` counts as one). Anything the work wrote is rolled back on every failed attempt (FR-14). Store refusals, at
+    any statement or at COMMIT, are translated by constraint name: first by the action's `refusals` override, then by
+    the global `MAP`. Retries used up is `Refused('try_again')`."""
     assert _pool is not None, "pool is not open"
     last: str | None = None
     for attempt in range(RETRIES):
@@ -98,7 +104,7 @@ def run(work: Callable[[psycopg.Connection], T], *, refusals: dict[str, str] | N
     raise Refused("try_again")
 
 
-def statement(work: Callable[[psycopg.Connection], T]) -> T:
+def statement[T](work: Callable[[psycopg.Connection], T]) -> T:
     """One autocommit statement outside every action transaction (the sliding session touch, startup purges)."""
     assert _pool is not None, "pool is not open"
     try:

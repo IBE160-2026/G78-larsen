@@ -119,8 +119,11 @@ def test_a_hold_expires_without_any_cleanup(api, world, pg):
             with api_client(world) as h:
                 assert h.post("/api/holds", json=dict(window_id=1, seats=n)).status_code == 200
         else:  # above the API's 10 Seats: a raw Hold of the same length (AD-21)
-            pg.execute("INSERT INTO holds (window_id, seats, session_id, created_at, expires_at) "
-                       "SELECT 1, %s, NULL, n, n + interval '10 minutes' FROM (SELECT app_now() AS n) x", (n,))
+            pg.execute(
+                "INSERT INTO holds (window_id, seats, session_id, created_at, expires_at) "
+                "SELECT 1, %s, NULL, n, n + interval '10 minutes' FROM (SELECT app_now() AS n) x",
+                (n,),
+            )
             pg.commit()
     assert left(api) == 0
     assert api.book(1, 1).status_code == 409
@@ -146,8 +149,12 @@ def _raw_whole_status(dsn: str, wid: int, sid: int) -> int:
         try:
             raw_whole(c, wid, sid)
             return 201
-        except (psycopg.errors.CheckViolation, psycopg.errors.UniqueViolation, psycopg.errors.DeadlockDetected,
-                psycopg.errors.SerializationFailure):
+        except (
+            psycopg.errors.CheckViolation,
+            psycopg.errors.UniqueViolation,
+            psycopg.errors.DeadlockDetected,
+            psycopg.errors.SerializationFailure,
+        ):
             return 409
 
 
@@ -168,7 +175,8 @@ def test_mixed_load_keeps_every_window_consistent(api, world, pg, database):
                 mc.isolation_level = psycopg.IsolationLevel.REPEATABLE_READ
                 while not stop.is_set():
                     rows = mc.execute(
-                        "SELECT id, window_booked_seats(id), window_open_capacity(id) FROM windows").fetchall()
+                        "SELECT id, window_booked_seats(id), window_open_capacity(id) FROM windows"
+                    ).fetchall()
                     mc.rollback()
                     looks[0] += 1
                     bad_snapshots.extend((wid, bk, cap) for wid, bk, cap in rows if bk > cap)
@@ -204,8 +212,12 @@ def test_mixed_load_keeps_every_window_consistent(api, world, pg, database):
                 x = _Raw(_raw_whole_status(dsn, w, r.randint(1, 4)))
             elif kind == "block":
                 st = win_start(r.randint(0, 2))
-                x = a.post("/api/admin/blocks", json=dict(sauna_id=r.randint(1, 4), start=st.isoformat(),
-                                                          end=(st + dt.timedelta(minutes=90)).isoformat()))
+                x = a.post(
+                    "/api/admin/blocks",
+                    json=dict(
+                        sauna_id=r.randint(1, 4), start=st.isoformat(), end=(st + dt.timedelta(minutes=90)).isoformat()
+                    ),
+                )
             elif kind == "lift":
                 x = a.delete(f"/api/admin/blocks/{r.randint(1, 30)}")
             elif kind == "mark":

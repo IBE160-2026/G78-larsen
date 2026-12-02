@@ -56,9 +56,9 @@ def bookings(query: Annotated[BookingListQuery, Query()]):
 
 @router.get("/outbox")
 def outbox_emails(query: Annotated[OutboxQuery, Query()]):
-    """Every simulated email, newest first (FR-17, AD-12), with time, recipient, subject and body exactly as stored.
-    One SELECT (the Venue time zone included): no lock, no write. Recipient and body of an email whose Booking is due for retention
-    read as '' (FR-21). Any query field is `422 invalid_input`."""
+    """Every simulated email, newest first (FR-17, AD-12), with time, recipient, subject and body exactly as stored. One
+    SELECT (the Venue time zone included): no lock, no write. Recipient and body of an email whose Booking is due for
+    retention read as '' (FR-21). Any query field is `422 invalid_input`."""
     return outbox.listing()
 
 

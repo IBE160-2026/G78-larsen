@@ -58,8 +58,10 @@ def dotted_time(stamp: str) -> str:
 
 
 def route_outbox(page: Page, status: int, body: dict) -> None:
-    page.route("**/api/admin/outbox*", lambda route: route.fulfill(
-        status=status, content_type="application/json", body=json.dumps(body)))
+    page.route(
+        "**/api/admin/outbox*",
+        lambda route: route.fulfill(status=status, content_type="application/json", body=json.dumps(body)),
+    )
 
 
 def test_the_confirmation_of_a_browser_booking_from_the_bar_with_the_keyboard_alone(page: Page, base_url, browser):
@@ -111,8 +113,10 @@ def test_the_confirmation_of_a_browser_booking_from_the_bar_with_the_keyboard_al
 def test_a_hostile_body_is_shown_as_text(page: Page, base_url, stack):
     subject, body = "<img src=x onerror=alert(1)> Hostile raw row", "<script>alert(1)</script>\n<b>x</b>"
     with psycopg.connect(db_url(stack)) as c:
-        c.execute("INSERT INTO outbox_emails (recipient, subject, body) VALUES (%s, %s, %s)",
-                  ("<i>raw@example.com</i>", subject, body))
+        c.execute(
+            "INSERT INTO outbox_emails (recipient, subject, body) VALUES (%s, %s, %s)",
+            ("<i>raw@example.com</i>", subject, body),
+        )
     dialogs = []
     page.on("dialog", lambda d: (dialogs.append(d.message), d.dismiss()))
     sign_in(page, base_url)
@@ -148,13 +152,27 @@ def test_an_empty_outbox_says_no_emails(page: Page, base_url):
 
 def test_a_masked_entry_says_so(page: Page, base_url):
     sign_in(page, base_url)
-    route_outbox(page, 200, {"emails": [
-        {"id": 7, "created_at": "2025-12-01T11:30:00+01:00", "recipient": "", "subject": "Booking confirmed: ABCD1234",
-         "body": ""}]})
+    route_outbox(
+        page,
+        200,
+        {
+            "emails": [
+                {
+                    "id": 7,
+                    "created_at": "2025-12-01T11:30:00+01:00",
+                    "recipient": "",
+                    "subject": "Booking confirmed: ABCD1234",
+                    "body": "",
+                }
+            ]
+        },
+    )
     open_outbox(page, base_url)
     e = entry(page, "Booking confirmed: ABCD1234")
     assert [_norm(t) for t in e.locator("p.reference-label").all_inner_texts()] == [
-        "Sent 01.12.2025 11:30", "To Anonymised"]
+        "Sent 01.12.2025 11:30",
+        "To Anonymised",
+    ]
     assert _norm(e.locator(".email-body").inner_text()) == "Removed after 12 months."
     a11y.check_axe(page)
 

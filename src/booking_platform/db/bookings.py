@@ -15,29 +15,37 @@ import psycopg
 def key(c: psycopg.Connection, key: uuid.UUID) -> tuple[int, str, bytes, int | None, int | None] | None:
     """(session_id, endpoint, request_hash, booking_id, change_id) of a known key, or None. Exactly one of the last
     two is set: a Booking's key points at the Booking, a Change's at the Change (AD-9)."""
-    return c.execute("SELECT session_id, endpoint, request_hash, booking_id, change_id FROM idempotency_keys "
-                     "WHERE key = %s", (key,)).fetchone()
+    return c.execute(
+        "SELECT session_id, endpoint, request_hash, booking_id, change_id FROM idempotency_keys WHERE key = %s", (key,)
+    ).fetchone()
 
 
 def key_exists(c: psycopg.Connection, key: uuid.UUID) -> bool:
     return c.execute("SELECT EXISTS (SELECT 1 FROM idempotency_keys WHERE key = %s)", (key,)).fetchone()[0]
 
 
-def insert_key(c: psycopg.Connection, key: uuid.UUID, session_id: int, endpoint: str, request_hash: bytes,
-               booking_id: int) -> None:
-    c.execute("INSERT INTO idempotency_keys (key, session_id, endpoint, request_hash, booking_id) "
-              "VALUES (%s, %s, %s, %s, %s)", (key, session_id, endpoint, request_hash, booking_id))
+def insert_key(
+    c: psycopg.Connection, key: uuid.UUID, session_id: int, endpoint: str, request_hash: bytes, booking_id: int
+) -> None:
+    c.execute(
+        "INSERT INTO idempotency_keys (key, session_id, endpoint, request_hash, booking_id) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (key, session_id, endpoint, request_hash, booking_id),
+    )
 
 
 # ------------------------------------------------------------------ payments (AD-13)
 
 
-def insert_payment(c: psycopg.Connection, booking_id: int, direction: str, method: str, amount_ore: int,
-                   voucher_id: int | None = None) -> int:
+def insert_payment(
+    c: psycopg.Connection, booking_id: int, direction: str, method: str, amount_ore: int, voucher_id: int | None = None
+) -> int:
     """One `payments` row; `voucher_id` is set exactly when the method is `voucher` (the store checks it)."""
-    return c.execute("INSERT INTO payments (booking_id, direction, method, amount_ore, voucher_id) "
-                     "VALUES (%s, %s, %s, %s, %s) RETURNING id",
-                     (booking_id, direction, method, amount_ore, voucher_id)).fetchone()[0]
+    return c.execute(
+        "INSERT INTO payments (booking_id, direction, method, amount_ore, voucher_id) "
+        "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+        (booking_id, direction, method, amount_ore, voucher_id),
+    ).fetchone()[0]
 
 
 def charges(c: psycopg.Connection, booking_id: int) -> tuple[int, int]:
@@ -45,17 +53,22 @@ def charges(c: psycopg.Connection, booking_id: int) -> tuple[int, int]:
     return c.execute(
         "SELECT COALESCE(SUM(amount_ore) FILTER (WHERE method = 'voucher'), 0)::bigint, "
         "COALESCE(SUM(amount_ore) FILTER (WHERE method = 'card'), 0)::bigint "
-        "FROM payments WHERE booking_id = %s AND direction = 'charge'", (booking_id,)).fetchone()
+        "FROM payments WHERE booking_id = %s AND direction = 'charge'",
+        (booking_id,),
+    ).fetchone()
 
 
 # ------------------------------------------------------------------ the Outbox (AD-12)
 
 
-def insert_email(c: psycopg.Connection, recipient: str, subject: str, body: str, booking_id: int | None,
-                 change_id: int | None = None) -> int:
-    return c.execute("INSERT INTO outbox_emails (recipient, subject, body, booking_id, change_id) "
-                     "VALUES (%s, %s, %s, %s, %s) RETURNING id",
-                     (recipient, subject, body, booking_id, change_id)).fetchone()[0]
+def insert_email(
+    c: psycopg.Connection, recipient: str, subject: str, body: str, booking_id: int | None, change_id: int | None = None
+) -> int:
+    return c.execute(
+        "INSERT INTO outbox_emails (recipient, subject, body, booking_id, change_id) "
+        "VALUES (%s, %s, %s, %s, %s) RETURNING id",
+        (recipient, subject, body, booking_id, change_id),
+    ).fetchone()[0]
 
 
 def emails_of_booking(c: psycopg.Connection, booking_id: int) -> list[tuple[str, str]]:
@@ -64,13 +77,15 @@ def emails_of_booking(c: psycopg.Connection, booking_id: int) -> list[tuple[str,
     return c.execute(
         "SELECT subject, body FROM outbox_emails o WHERE o.booking_id = %(b)s AND (o.change_id IS NULL OR "
         "o.change_id IN (SELECT h.id FROM booking_changes h WHERE h.new_booking_id = %(b)s)) ORDER BY o.id",
-        {"b": booking_id}).fetchall()
+        {"b": booking_id},
+    ).fetchall()
 
 
 def emails_by_change(c: psycopg.Connection, change_id: int) -> list[tuple[int, str, str]]:
     """(id, subject, body) of the emails a Change sent, oldest first."""
-    return c.execute("SELECT id, subject, body FROM outbox_emails WHERE change_id = %s ORDER BY id",
-                     (change_id,)).fetchall()
+    return c.execute(
+        "SELECT id, subject, body FROM outbox_emails WHERE change_id = %s ORDER BY id", (change_id,)
+    ).fetchall()
 
 
 # ------------------------------------------------------------------ Booking facts
@@ -85,13 +100,15 @@ def booking(c: psycopg.Connection, booking_id: int) -> tuple | None:
         "b.total_ore, b.name, b.email, b.status, st.venue_tz, b.kind, s.id, s.name "
         "FROM bookings b JOIN windows w ON w.id = b.window_id CROSS JOIN settings st "
         "LEFT JOIN saunas s ON s.id = b.sauna_id WHERE b.id = %s",
-        (booking_id,)).fetchone()
+        (booking_id,),
+    ).fetchone()
 
 
 def paid_by_session(c: psycopg.Connection, reference: str, session_id: int) -> int | None:
     """The id of the Booking with this reference paid by this session, or None (unknown, or another session's)."""
-    row = c.execute("SELECT id FROM bookings WHERE reference = %s AND session_id = %s",
-                    (reference, session_id)).fetchone()
+    row = c.execute(
+        "SELECT id FROM bookings WHERE reference = %s AND session_id = %s", (reference, session_id)
+    ).fetchone()
     return None if row is None else row[0]
 
 
@@ -99,7 +116,9 @@ def window_at(c: psycopg.Connection, date: dt.date, start: dt.time) -> int | Non
     """The Window that starts at `start` Venue time on the Venue date `date`, or None."""
     row = c.execute(
         "SELECT w.id FROM windows w, settings st WHERE venue_date(w.id) = %s "
-        "AND (lower(w.during) AT TIME ZONE st.venue_tz)::time = %s", (date, start)).fetchone()
+        "AND (lower(w.during) AT TIME ZONE st.venue_tz)::time = %s",
+        (date, start),
+    ).fetchone()
     return None if row is None else row[0]
 
 

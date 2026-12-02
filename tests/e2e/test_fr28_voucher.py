@@ -47,15 +47,24 @@ def _voucher(page: Page, base_url: str, window: dict, seats: int) -> str:
                body: JSON.stringify({seats, version: 0})});
              return [r.status, await r.json()];
            }""",
-        {"ref": reference, "seats": seats, "key": str(uuid.uuid4())})
+        {"ref": reference, "seats": seats, "key": str(uuid.uuid4())},
+    )
     assert status == 200, body
     return CODE.search(body["emails"][0]["body"]).group(1)
 
 
 def _review(page: Page, base_url: str, window: dict, seats: int) -> None:
     """Open Review for `seats` Seats in `window` with a fresh draft (a new key)."""
-    set_draft(page, {"date": window["date"], "seats": seats, "window_id": window["id"], "name": "Ingrid Hansen",
-                     "email": "ingrid@example.com"})
+    set_draft(
+        page,
+        {
+            "date": window["date"],
+            "seats": seats,
+            "window_id": window["id"],
+            "name": "Ingrid Hansen",
+            "email": "ingrid@example.com",
+        },
+    )
     page.goto(base_url + "/book-seats/review")
     page.get_by_role("heading", level=1, name="Review").wait_for()
     page.locator("#voucher-code").wait_for()
@@ -63,8 +72,13 @@ def _review(page: Page, base_url: str, window: dict, seats: int) -> None:
 
 
 def _rows(page: Page) -> dict[str, str]:
-    return dict(zip([_norm(t) for t in page.locator(".summary-row dt").all_inner_texts()],
-                    [_norm(t) for t in page.locator(".summary-row dd").all_inner_texts()]))
+    return dict(
+        zip(
+            [_norm(t) for t in page.locator(".summary-row dt").all_inner_texts()],
+            [_norm(t) for t in page.locator(".summary-row dd").all_inner_texts()],
+            strict=True,
+        )
+    )
 
 
 def _type_code(page: Page, text: str) -> None:
@@ -116,8 +130,12 @@ def test_a_guest_pays_partly_with_a_voucher_with_the_keyboard_alone(page: Page, 
     page.wait_for_selector(".reference")
     reference = page.url.rsplit("/", 1)[1]
     summary = [_norm(t) for t in page.locator(".summary-row").all_inner_texts()]
-    assert summary[2:6] == ["Seats 2 seats", "Total NOK 500 incl. VAT", "Paid with voucher NOK 250",
-                            "Paid by card NOK 250"], summary
+    assert summary[2:6] == [
+        "Seats 2 seats",
+        "Total NOK 500 incl. VAT",
+        "Paid with voucher NOK 250",
+        "Paid by card NOK 250",
+    ], summary
     body = page.locator(".email-body").inner_text()
     assert "Total: NOK 500 incl. VAT\nPaid with voucher: NOK 250\nPaid by card: NOK 250\n" in body
     assert body.rstrip().endswith("Simulated payment: no money moves")
@@ -201,7 +219,8 @@ def test_invalid_codes_whole_vouchers_and_a_code_used_up_before_pay(page: Page, 
                                      voucher_code: code, voucher_part_ore: 25000})});
              return [r.status, await r.json()];
            }""",
-        {"code": small, "window": windows[6]["id"], "key": str(uuid.uuid4())})
+        {"code": small, "window": windows[6]["id"], "key": str(uuid.uuid4())},
+    )
     assert status == 201, body
     a11y.tab_to(page, page.locator("#terms"))
     a11y.press(page, "Space")
@@ -232,7 +251,8 @@ def test_the_quote_needs_a_session(page: Page, base_url, windows):
                headers: {'Content-Type': 'application/json'},
                body: JSON.stringify({code: 'ABCD-EFGH-JKMN-PQRS', kind: 'seats', window_id: 1, seats: 1})});
              return [r.status, await r.json()];
-           }""")
+           }"""
+    )
     assert status == 401 and body == {"detail": {"error": "no_session"}}, body
 
 
@@ -272,8 +292,9 @@ def test_a_stored_code_is_quoted_again_and_a_failed_check_keeps_the_input(page: 
     a11y.tab_to(page, page.get_by_role("button", name="Apply voucher"))
     a11y.press(page, "Enter")
     page.locator("#voucher-code-error").wait_for()
-    assert _norm(page.locator("#voucher-code-error").inner_text()) == \
-        "The voucher could not be checked, please try again."
+    assert (
+        _norm(page.locator("#voucher-code-error").inner_text()) == "The voucher could not be checked, please try again."
+    )
     assert page.locator("#voucher-code").input_value() == code
     assert page.locator(".error-summary").count() == 0
     assert "Voucher" not in _rows(page)

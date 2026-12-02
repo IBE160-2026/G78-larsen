@@ -67,11 +67,23 @@ def listing(date: dt.date, ignore_booking: int | None = None) -> dict:
     horizon_end, days, tz, rows = db.run(work)
     saunas = []
     for (sid, name, capacity, price), pairs in groupby(rows, key=lambda r: r[:4]):
-        saunas.append({
-            "id": sid, "name": name, "capacity": capacity, "whole_price_ore": price,
-            "windows": [{"id": wid, "start": start.astimezone(tz).isoformat(), "end": end.astimezone(tz).isoformat(),
-                         "already_started": started} for *_, wid, start, end, started in pairs],
-        })
+        saunas.append(
+            {
+                "id": sid,
+                "name": name,
+                "capacity": capacity,
+                "whole_price_ore": price,
+                "windows": [
+                    {
+                        "id": wid,
+                        "start": start.astimezone(tz).isoformat(),
+                        "end": end.astimezone(tz).isoformat(),
+                        "already_started": started,
+                    }
+                    for *_, wid, start, end, started in pairs
+                ],
+            }
+        )
     return {"saunas": saunas, "horizon_end": horizon_end.isoformat(), "horizon_days": days}
 
 
@@ -100,8 +112,16 @@ def total(c: psycopg.Connection, sauna_id: int) -> int:
     return row[0]
 
 
-def create(session_id: int, window_id: int, sauna_id: int, name: str, email: str, key: uuid.UUID,
-           voucher_code: str | None = None, voucher_part: int | None = None) -> dict:
+def create(
+    session_id: int,
+    window_id: int,
+    sauna_id: int,
+    name: str,
+    email: str,
+    key: uuid.UUID,
+    voucher_code: str | None = None,
+    voucher_part: int | None = None,
+) -> dict:
     """Pay for the Sauna `sauna_id` whole in the Window `window_id` and create the Booking. Returns `{booking,
     emails}` in the shape of `services.booking.create`; a repeat of a known key from the same session with the same
     request returns the first outcome and writes nothing, any other known key is `409 invalid_key`. Refusals after the
@@ -129,7 +149,8 @@ def create(session_id: int, window_id: int, sauna_id: int, name: str, email: str
         ensure_open_for_booking(c, window_id)  # not_found, outside_horizon, then deadline_passed
         price = total(c, sauna_id)  # read again after the lock: NULL is sauna_unavailable
         booking_id, _ = reference.claim(
-            lambda ref: q.insert_booking(c, ref, window_id, sauna_id, name, email, price, session_id))
+            lambda ref: q.insert_booking(c, ref, window_id, sauna_id, name, email, price, session_id)
+        )
         q.insert_capacity(c, booking_id, window_id, sauna_id)  # FR-29 judged by the store (AD-24)
         if with_voucher:
             if voucher_part > price or card_part is None or price - voucher_part != card_part:

@@ -2,15 +2,15 @@
 link.
 
 `POST /api/manage/{reference}/whole/cancel {remedy, version}` with an `Idempotency-Key` runs
-`services.change.whole_cancel` in one `db.run`, in AD-23's write order: the Booking becomes `cancelled` (`guest`, the remedy, `version + 1`), its
-capacity row is deleted (Seats left rises by the Sauna's Capacity at once), one `cancel` history row, the `payments`
-rows and one cancellation email. Remedy `refund` calls `services.payment.refund`: the card part is one `refund`/`card`
-row, a Voucher part one new Voucher of that sum (valid through the earliest last valid date of the Vouchers used, never
-less than 30 days ahead) with a `refund`/`voucher` row; the history row has no Voucher. Remedy `voucher`: one Voucher of
-the full total, valid one year, a `refund`/`voucher` row and no card row; the history row points to the Voucher.
-Refusals in AD-29's order: `booking_cancelled`, `booking_changed`, `cutoff_passed` (72 hours, tested on both sides).
-A repeat returns the first outcome; the routes of the other kind of Booking are `404 not_found`. The ledger (charges
-minus returns) is the total while active and 0 once cancelled.
+`services.change.whole_cancel` in one `db.run`, in AD-23's write order: the Booking becomes `cancelled` (`guest`, the
+remedy, `version + 1`), its capacity row is deleted (Seats left rises by the Sauna's Capacity at once), one `cancel`
+history row, the `payments` rows and one cancellation email. Remedy `refund` calls `services.payment.refund`: the card
+part is one `refund`/`card` row, a Voucher part one new Voucher of that sum (valid through the earliest last valid date
+of the Vouchers used, never less than 30 days ahead) with a `refund`/`voucher` row; the history row has no Voucher.
+Remedy `voucher`: one Voucher of the full total, valid one year, a `refund`/`voucher` row and no card row; the history
+row points to the Voucher. Refusals in AD-29's order: `booking_cancelled`, `booking_changed`, `cutoff_passed` (72 hours,
+tested on both sides). A repeat returns the first outcome; the routes of the other kind of Booking are `404 not_found`.
+The ledger (charges minus returns) is the total while active and 0 once cancelled.
 
 Part 2 (move): `POST /api/manage/{reference}/whole/move {window_id, sauna_id, version}` runs
 `services.change.whole_move`: the Booking's UPDATE (reference, total and `entry_time` kept), then its capacity row's,
@@ -55,8 +55,11 @@ RAUHA_ORE = 185000
 
 
 def cancel(client, ref: str, remedy: str = "refund", version: int = 0, key: str | None = None):
-    return client.post(f"/api/manage/{ref}/whole/cancel", json={"remedy": remedy, "version": version},
-                       headers={"Idempotency-Key": key or str(uuid.uuid4())})
+    return client.post(
+        f"/api/manage/{ref}/whole/cancel",
+        json={"remedy": remedy, "version": version},
+        headers={"Idempotency-Key": key or str(uuid.uuid4())},
+    )
 
 
 @pytest.fixture
@@ -91,23 +94,35 @@ def seat_voucher(client, seats: int = 1) -> str:
 
 
 def booking_row(pg, ref: str) -> tuple:
-    return rows(pg, "SELECT id, status, cancel_cause, cancel_remedy, version, cancelled_at IS NOT NULL, sauna_id, "
-                    "total_ore FROM bookings WHERE reference = %s", (ref,))[0]
+    return rows(
+        pg,
+        "SELECT id, status, cancel_cause, cancel_remedy, version, cancelled_at IS NOT NULL, sauna_id, "
+        "total_ore FROM bookings WHERE reference = %s",
+        (ref,),
+    )[0]
 
 
 def history_rows(pg, bid: int) -> list:
-    return rows(pg, "SELECT action, seats, from_window_id, to_window_id, from_sauna_id, to_sauna_id, new_booking_id, "
-                    "voucher_id FROM booking_changes WHERE booking_id = %s ORDER BY id", (bid,))
+    return rows(
+        pg,
+        "SELECT action, seats, from_window_id, to_window_id, from_sauna_id, to_sauna_id, new_booking_id, "
+        "voucher_id FROM booking_changes WHERE booking_id = %s ORDER BY id",
+        (bid,),
+    )
 
 
 def returned_vouchers(pg, bid: int) -> list:
-    return rows(pg, "SELECT id, value_ore, balance_ore, (expires_at AT TIME ZONE 'Europe/Oslo')::date - 1 "
-                    "FROM vouchers WHERE booking_id = %s ORDER BY id", (bid,))
+    return rows(
+        pg,
+        "SELECT id, value_ore, balance_ore, (expires_at AT TIME ZONE 'Europe/Oslo')::date - 1 "
+        "FROM vouchers WHERE booking_id = %s ORDER BY id",
+        (bid,),
+    )
 
 
 def body_from_reference(body: str, ref: str) -> list[str]:
     lines = body.split("\n")
-    return lines[lines.index(f"Booking reference: {ref}"):]
+    return lines[lines.index(f"Booking reference: {ref}") :]
 
 
 # ------------------------------------------------------------------ the store (migration 0014)
@@ -118,18 +133,31 @@ def test_the_cancel_history_shape_is_in_the_store(far, pg):
     pg.commit()
     bid = rows(pg, "SELECT id FROM bookings")[0][0]
     other = pg.execute(raw_booking(1, 1) + " RETURNING id").fetchone()[0]
-    vid = pg.execute("INSERT INTO vouchers (code_hash, value_ore, balance_ore, expires_at, booking_id) "
-                     "VALUES (%s, 100, 100, app_now() + interval '1 year', %s) RETURNING id",
-                     (b"c" * 32, bid)).fetchone()[0]
+    vid = pg.execute(
+        "INSERT INTO vouchers (code_hash, value_ore, balance_ore, expires_at, booking_id) "
+        "VALUES (%s, 100, 100, app_now() + interval '1 year', %s) RETURNING id",
+        (b"c" * 32, bid),
+    ).fetchone()[0]
     pg.commit()
-    ins = ("INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id, from_sauna_id, "
-           "to_sauna_id, new_booking_id, voucher_id) VALUES (%s, 'cancel', %s, %s, %s, %s, %s, %s, %s)")
-    for shape in ((1, None, None, None, None, None, None), (None, 1, None, None, None, None, None),
-                  (None, None, 2, None, None, None, None), (None, None, None, 1, None, None, None),
-                  (None, None, None, None, 1, None, None), (None, None, None, None, None, other, vid)):
+    ins = (
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id, from_sauna_id, "
+        "to_sauna_id, new_booking_id, voucher_id) VALUES (%s, 'cancel', %s, %s, %s, %s, %s, %s, %s)"
+    )
+    for shape in (
+        (1, None, None, None, None, None, None),
+        (None, 1, None, None, None, None, None),
+        (None, None, 2, None, None, None, None),
+        (None, None, None, 1, None, None, None),
+        (None, None, None, None, 1, None, None),
+        (None, None, None, None, None, other, vid),
+    ):
         _refused_by(pg, "booking_changes_cancel_shape", ins, (bid, *shape))
-    _refused_by(pg, "booking_changes_action_known",
-                ins.replace("'cancel'", "'refund'"), (bid, None, None, None, None, None, None, None))
+    _refused_by(
+        pg,
+        "booking_changes_action_known",
+        ins.replace("'cancel'", "'refund'"),
+        (bid, None, None, None, None, None, None, None),
+    )
     pg.execute(ins, (bid, None, None, None, None, None, None, None))  # a refund: no Voucher
     pg.execute(ins, (bid, None, None, None, None, None, None, vid))  # a Voucher remedy
     pg.commit()
@@ -140,9 +168,13 @@ def test_a_seat_booking_is_never_cancelled_for_a_refund(far, pg):
     pg.execute(raw_booking(1, 2))
     pg.commit()
     bid = rows(pg, "SELECT id FROM bookings")[0][0]
-    _refused_by(pg, "seat_guest_refund_forbidden",
-                "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
-                "cancel_remedy = 'refund' WHERE id = %s", (bid,))
+    _refused_by(
+        pg,
+        "seat_guest_refund_forbidden",
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
+        "cancel_remedy = 'refund' WHERE id = %s",
+        (bid,),
+    )
     assert rows(pg, "SELECT status FROM bookings WHERE id = %s", (bid,)) == [("active",)]
 
 
@@ -175,7 +207,12 @@ def test_the_read_offers_the_refund_split_and_no_code_or_email(group, pg):
     ref, token = whole_opened(group)
     read = group.get(f"/api/manage/{ref}").json()
     assert (read["kind"], read["sauna"], read["status"], read["change_allowed"], read["cutoff_at"]) == (
-        "whole", {"id": KAJO, "name": "Kajo"}, "active", True, CUTOFF_AT_1)
+        "whole",
+        {"id": KAJO, "name": "Kajo"},
+        "active",
+        True,
+        CUTOFF_AT_1,
+    )
     assert read["cancel_remedy"] is None
     assert read["refund_split"] == {"card_ore": KAJO_ORE, "voucher_ore": 0, "voucher_last_valid_date": None}
     assert read["voucher_last_valid_date"] == A_YEAR  # the Voucher remedy: one year
@@ -204,7 +241,12 @@ def test_cancel_for_a_refund_returns_the_card_payment(group, pg):
     assert body["refund"] == {"card_ore": KAJO_ORE}
     b = body["booking"]
     assert (b["status"], b["cancel_remedy"], b["version"], b["kind"], b["sauna"]) == (
-        "cancelled", "refund", 1, "whole", {"id": KAJO, "name": "Kajo"})
+        "cancelled",
+        "refund",
+        1,
+        "whole",
+        {"id": KAJO, "name": "Kajo"},
+    )
     assert b["cancelled_at"].startswith("2026-11-27T10:0") and "refund_split" not in b
     # AD-23's write order in one transaction: cancelled, no capacity row, one history row, the ledger rows
     assert booking_row(pg, ref)[1:] == ("cancelled", "guest", "refund", 1, True, KAJO, KAJO_ORE)
@@ -220,18 +262,39 @@ def test_cancel_for_a_refund_returns_the_card_payment(group, pg):
     lines = sent["body"].split("\n")
     assert lines[:3] == ["Booking cancelled", "", "Saunalöyly"]
     assert body_from_reference(sent["body"], ref) == [
-        f"Booking reference: {ref}", "Date: Tuesday 1 December 2026", "Session: 10:00–11:30", "Sauna: Kajo", "",
-        "Refunded to card: NOK 3150", SIMULATED, "", MANAGE_LINK_STILL_WORKS]
+        f"Booking reference: {ref}",
+        "Date: Tuesday 1 December 2026",
+        "Session: 10:00–11:30",
+        "Sauna: Kajo",
+        "",
+        "Refunded to card: NOK 3150",
+        SIMULATED,
+        "",
+        MANAGE_LINK_STILL_WORKS,
+    ]
     assert "http" not in sent["body"] and "Code:" not in sent["body"]
-    assert rows(pg, "SELECT count(*) FROM outbox_emails o JOIN booking_changes h ON h.id = o.change_id "
-                    "WHERE h.booking_id = %s", (bid,)) == [(1,)]
+    assert rows(
+        pg,
+        "SELECT count(*) FROM outbox_emails o JOIN booking_changes h ON h.id = o.change_id WHERE h.booking_id = %s",
+        (bid,),
+    ) == [(1,)]
     # the Manage link still opens it, cancelled
     assert open_link(group, token).json() == {"reference": ref}
     read = group.get(f"/api/manage/{ref}").json()
     assert (read["status"], read["cancel_remedy"], read["cancelled_at"]) == ("cancelled", "refund", b["cancelled_at"])
-    assert read["history"] == [{"action": "cancel", "at": read["history"][0]["at"], "seats": None,
-                                "from_window": None, "to_window": None, "new_reference": None,
-                                "voucher_value_ore": None, "from_sauna": None, "to_sauna": None}]
+    assert read["history"] == [
+        {
+            "action": "cancel",
+            "at": read["history"][0]["at"],
+            "seats": None,
+            "from_window": None,
+            "to_window": None,
+            "new_reference": None,
+            "voucher_value_ore": None,
+            "from_sauna": None,
+            "to_sauna": None,
+        }
+    ]
 
 
 def test_the_booking_list_shows_it_cancelled_and_does_not_count_it(group, far, pg):
@@ -242,9 +305,14 @@ def test_the_booking_list_shows_it_cancelled_and_does_not_count_it(group, far, p
         w1 = {w["id"]: w for w in admin.get("/api/admin/bookings", params={"date": DAY}).json()["windows"]}[1]
     listed = {x["reference"]: x for x in w1["bookings"]}
     row = listed[ref]
-    assert (row["kind"], row["sauna"], row["status"], row["cancelled_at"], row["cancel_cause"],
-            row["cancel_remedy"]) == ("whole", {"id": KAJO, "name": "Kajo"}, "cancelled", b["cancelled_at"], "guest",
-                                      "refund")
+    assert (
+        row["kind"],
+        row["sauna"],
+        row["status"],
+        row["cancelled_at"],
+        row["cancel_cause"],
+        row["cancel_remedy"],
+    ) == ("whole", {"id": KAJO, "name": "Kajo"}, "cancelled", b["cancelled_at"], "guest", "refund")
     assert [h["action"] for h in row["history"]] == ["cancel"] and row["history"][0]["voucher_value_ore"] is None
     assert listed[seat_ref]["status"] == "active"
     assert (w1["seat_capacity"], w1["seats_booked"], w1["seats_left"]) == (44, 2, 42)
@@ -259,7 +327,10 @@ def test_a_partial_voucher_comes_back_as_a_new_voucher_and_the_rest_to_the_card(
     ref, _ = whole_opened(group, voucher_code=code, voucher_part_ore=25000)
     bid = booking_row(pg, ref)[0]
     assert group.get(f"/api/manage/{ref}").json()["refund_split"] == {
-        "card_ore": 290000, "voucher_ore": 25000, "voucher_last_valid_date": A_YEAR}
+        "card_ore": 290000,
+        "voucher_ore": 25000,
+        "voucher_last_valid_date": A_YEAR,
+    }
     assert ledger(pg, ref) == KAJO_ORE
     r = cancel(group, ref, "refund")
     assert r.status_code == 200, r.text
@@ -270,18 +341,34 @@ def test_a_partial_voucher_comes_back_as_a_new_voucher_and_the_rest_to_the_card(
     [(new_id, value, bal, last)] = returned_vouchers(pg, bid)
     assert (value, bal, last.isoformat()) == (25000, 25000, A_YEAR) and new_id != used
     assert balance(pg, code) == 0  # the spent Voucher is not refilled
-    assert payments_of(pg, ref) == [("charge", "voucher", 25000, used), ("charge", "card", 290000, None),
-                                    ("refund", "card", 290000, None), ("refund", "voucher", 25000, new_id)]
+    assert payments_of(pg, ref) == [
+        ("charge", "voucher", 25000, used),
+        ("charge", "card", 290000, None),
+        ("refund", "card", 290000, None),
+        ("refund", "voucher", 25000, new_id),
+    ]
     assert history_rows(pg, bid) == [("cancel", None, None, None, None, None, None, None)]  # a refund: no Voucher
     assert ledger(pg, ref) == 0
     [sent] = body["emails"]
     new_code = code_of(sent["body"])
     assert new_code != code
     assert body_from_reference(sent["body"], ref) == [
-        f"Booking reference: {ref}", "Date: Tuesday 1 December 2026", "Session: 10:00–11:30", "Sauna: Kajo", "",
-        "Refunded to card: NOK 2900", SIMULATED, "",
-        "Voucher", f"Code: {new_code}", "Value: NOK 250", "Valid until: Saturday 27 November 2027", NEVER_PAID_OUT, "",
-        MANAGE_LINK_STILL_WORKS]
+        f"Booking reference: {ref}",
+        "Date: Tuesday 1 December 2026",
+        "Session: 10:00–11:30",
+        "Sauna: Kajo",
+        "",
+        "Refunded to card: NOK 2900",
+        SIMULATED,
+        "",
+        "Voucher",
+        f"Code: {new_code}",
+        "Value: NOK 250",
+        "Valid until: Saturday 27 November 2027",
+        NEVER_PAID_OUT,
+        "",
+        MANAGE_LINK_STILL_WORKS,
+    ]
     # the code is only in the email: never in the response or another table
     assert new_code not in json.dumps(body["booking"]) and new_code not in json.dumps(body.get("voucher"))
     not_in_store(pg, new_code, new_code.replace("-", ""))
@@ -341,9 +428,19 @@ def test_cancel_for_a_voucher_issues_one_voucher_of_the_full_total(group, pg, pa
     [sent] = body["emails"]
     new_code = code_of(sent["body"])
     assert body_from_reference(sent["body"], ref) == [
-        f"Booking reference: {ref}", "Date: Tuesday 1 December 2026", "Session: 10:00–11:30", "Sauna: Kajo", "",
-        "Voucher", f"Code: {new_code}", "Value: NOK 3150", "Valid until: Saturday 27 November 2027", NEVER_PAID_OUT,
-        "", MANAGE_LINK_STILL_WORKS]
+        f"Booking reference: {ref}",
+        "Date: Tuesday 1 December 2026",
+        "Session: 10:00–11:30",
+        "Sauna: Kajo",
+        "",
+        "Voucher",
+        f"Code: {new_code}",
+        "Value: NOK 3150",
+        "Valid until: Saturday 27 November 2027",
+        NEVER_PAID_OUT,
+        "",
+        MANAGE_LINK_STILL_WORKS,
+    ]
     assert SIMULATED not in sent["body"]
     assert all(new_code not in s for s in walk({k: v for k, v in body.items() if k != "emails"}))
     read = group.get(f"/api/manage/{ref}").json()
@@ -391,8 +488,11 @@ def test_the_refusal_order(group, pg):
     assert open_link(group, token).status_code == 200
     refused(cancel(group, ref, version=3), "booking_changed", booking=group.get(f"/api/manage/{ref}").json())
     refused(cancel(group, ref), "cutoff_passed", cutoff_at=CUTOFF_AT_1)
-    pg.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'block' "
-               "WHERE reference = %s", (ref,))
+    pg.execute(
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'block' "
+        "WHERE reference = %s",
+        (ref,),
+    )
     pg.execute("DELETE FROM whole_bookings")
     pg.commit()
     refused(cancel(group, ref, version=3), "booking_cancelled")
@@ -451,8 +551,11 @@ def test_the_routes_of_the_other_kind_are_404(group, pg):
     seat_ref, _ = opened_seats(group, 2, 2)
     before = everything(pg)
     answers = [
-        group.post(f"/api/manage/{whole_ref}/seats/move", json={"window_id": 3, "seats": 1, "version": 0},
-                   headers={"Idempotency-Key": str(uuid.uuid4())}),
+        group.post(
+            f"/api/manage/{whole_ref}/seats/move",
+            json={"window_id": 3, "seats": 1, "version": 0},
+            headers={"Idempotency-Key": str(uuid.uuid4())},
+        ),
         give_up(group, whole_ref, 1),
         cancel(group, seat_ref, "refund"),
         cancel(group, seat_ref, "voucher"),
@@ -476,13 +579,15 @@ def test_a_body_or_key_of_the_wrong_shape_is_422(group, pg):
     before = everything(pg)
     url = f"/api/manage/{ref}/whole/cancel"
     key = {"Idempotency-Key": str(uuid.uuid4())}
-    for kwargs in ({"json": {"remedy": "refund", "version": 0}},  # no key
-                   {"json": {"remedy": "refund", "version": 0}, "headers": {"Idempotency-Key": "x"}},
-                   {"json": {"version": 0}, "headers": key},
-                   {"json": {"remedy": "cash", "version": 0}, "headers": key},
-                   {"json": {"remedy": None, "version": 0}, "headers": key},
-                   {"json": {"remedy": "refund"}, "headers": key},
-                   {"json": {"remedy": "refund", "version": 0, "sauna_id": 3}, "headers": key}):
+    for kwargs in (
+        {"json": {"remedy": "refund", "version": 0}},  # no key
+        {"json": {"remedy": "refund", "version": 0}, "headers": {"Idempotency-Key": "x"}},
+        {"json": {"version": 0}, "headers": key},
+        {"json": {"remedy": "cash", "version": 0}, "headers": key},
+        {"json": {"remedy": None, "version": 0}, "headers": key},
+        {"json": {"remedy": "refund"}, "headers": key},
+        {"json": {"remedy": "refund", "version": 0, "sauna_id": 3}, "headers": key},
+    ):
         r = group.post(url, **kwargs)
         assert r.status_code == 422 and r.json()["detail"]["error"] == "invalid_input", (kwargs, r.text)
     assert everything(pg)[:7] == before[:7]
@@ -490,8 +595,11 @@ def test_a_body_or_key_of_the_wrong_shape_is_422(group, pg):
 
 def test_another_origin_is_403(group, pg):
     ref, _ = whole_opened(group)
-    r = group.post(f"/api/manage/{ref}/whole/cancel", json={"remedy": "refund", "version": 0},
-                   headers={"Idempotency-Key": str(uuid.uuid4()), "Origin": "https://evil.example"})
+    r = group.post(
+        f"/api/manage/{ref}/whole/cancel",
+        json={"remedy": "refund", "version": 0},
+        headers={"Idempotency-Key": str(uuid.uuid4()), "Origin": "https://evil.example"},
+    )
     assert r.status_code == 403
     assert booking_row(pg, ref)[1] == "active"
 
@@ -501,18 +609,23 @@ def test_another_origin_is_403(group, pg):
 
 def test_the_ledger_holds_for_every_whole_sauna_booking(group, pg):
     code = seat_voucher(group, 4)  # NOK 1000
-    paid = [whole_opened(group, 1, KAJO)[0], whole_opened(group, 2, KAJO, voucher_code=code,
-                                                           voucher_part_ore=100000)[0], whole_opened(group, 3, 1)[0]]
-    for ref, total in zip(paid, (KAJO_ORE, KAJO_ORE, 185000)):
+    paid = [
+        whole_opened(group, 1, KAJO)[0],
+        whole_opened(group, 2, KAJO, voucher_code=code, voucher_part_ore=100000)[0],
+        whole_opened(group, 3, 1)[0],
+    ]
+    for ref, total in zip(paid, (KAJO_ORE, KAJO_ORE, 185000), strict=True):
         assert ledger(pg, ref) == total
-    for ref, remedy in zip(paid, ("refund", "refund", "voucher")):
+    for ref, remedy in zip(paid, ("refund", "refund", "voucher"), strict=True):
         assert cancel(group, ref, remedy).status_code == 200
         assert ledger(pg, ref) == 0
     assert rows(pg, "SELECT count(*) FROM whole_bookings") == [(0,)]
     assert rows(pg, "SELECT bool_and(status = 'cancelled') FROM bookings WHERE kind = 'whole'") == [(True,)]
     with pytest.raises(psycopg.errors.CheckViolation):  # the store still refuses a refund of Seats
-        pg.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
-                   "cancel_remedy = 'refund' WHERE kind = 'seats'")
+        pg.execute(
+            "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
+            "cancel_remedy = 'refund' WHERE kind = 'seats'"
+        )
     pg.rollback()
 
 
@@ -520,9 +633,11 @@ def test_the_ledger_holds_for_every_whole_sauna_booking(group, pg):
 
 
 def whole_move(client, ref: str, window_id: int, sauna_id: int = KAJO, version: int = 0, key: str | None = None):
-    return client.post(f"/api/manage/{ref}/whole/move",
-                       json={"window_id": window_id, "sauna_id": sauna_id, "version": version},
-                       headers={"Idempotency-Key": key or str(uuid.uuid4())})
+    return client.post(
+        f"/api/manage/{ref}/whole/move",
+        json={"window_id": window_id, "sauna_id": sauna_id, "version": version},
+        headers={"Idempotency-Key": key or str(uuid.uuid4())},
+    )
 
 
 def move_list(client, ref: str, date: str = DAY):
@@ -551,17 +666,26 @@ def test_the_whole_move_history_shape_is_in_the_store(far, pg):
     pg.commit()
     bid = rows(pg, "SELECT id FROM bookings")[0][0]
     other = pg.execute(raw_booking(1, 1) + " RETURNING id").fetchone()[0]
-    vid = pg.execute("INSERT INTO vouchers (code_hash, value_ore, balance_ore, expires_at, booking_id) "
-                     "VALUES (%s, 100, 100, app_now() + interval '1 year', %s) RETURNING id",
-                     (b"c" * 32, bid)).fetchone()[0]
+    vid = pg.execute(
+        "INSERT INTO vouchers (code_hash, value_ore, balance_ore, expires_at, booking_id) "
+        "VALUES (%s, 100, 100, app_now() + interval '1 year', %s) RETURNING id",
+        (b"c" * 32, bid),
+    ).fetchone()[0]
     pg.commit()
-    ins = ("INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id, from_sauna_id, "
-           "to_sauna_id, new_booking_id, voucher_id) VALUES (%s, 'move', %s, %s, %s, %s, %s, %s, %s)")
-    for shape in ((None, 1, 1, KAJO, KAJO, None, None),  # nothing differs
-                  (None, 1, 2, KAJO, None, None, None), (None, 1, 2, None, KAJO, None, None),  # one Sauna only
-                  (None, None, 2, KAJO, KAJO, None, None), (None, 1, None, KAJO, KAJO, None, None),  # one Window only
-                  (1, 1, 2, KAJO, KAJO, None, None),  # Seats with Saunas
-                  (None, 1, 2, KAJO, KAJO, other, None), (None, 1, 2, KAJO, KAJO, None, vid)):
+    ins = (
+        "INSERT INTO booking_changes (booking_id, action, seats, from_window_id, to_window_id, from_sauna_id, "
+        "to_sauna_id, new_booking_id, voucher_id) VALUES (%s, 'move', %s, %s, %s, %s, %s, %s, %s)"
+    )
+    for shape in (
+        (None, 1, 1, KAJO, KAJO, None, None),  # nothing differs
+        (None, 1, 2, KAJO, None, None, None),
+        (None, 1, 2, None, KAJO, None, None),  # one Sauna only
+        (None, None, 2, KAJO, KAJO, None, None),
+        (None, 1, None, KAJO, KAJO, None, None),  # one Window only
+        (1, 1, 2, KAJO, KAJO, None, None),  # Seats with Saunas
+        (None, 1, 2, KAJO, KAJO, other, None),
+        (None, 1, 2, KAJO, KAJO, None, vid),
+    ):
         _refused_by(pg, "booking_changes_move_shape", ins, (bid, *shape))
     pg.execute(ins, (bid, None, 1, 2, KAJO, KAJO, None, None))  # another Window, the same Sauna
     pg.execute(ins, (bid, None, 1, 1, RAUHA, LOYLY, None, None))  # the same Window, another Sauna
@@ -577,10 +701,14 @@ def test_the_room_ahead_honours_ignore_booking(far, pg):
     still closes its Sauna (the 0013 rule)."""
     rauha = raw_whole(pg, 1, RAUHA)
     assert rows(pg, "SELECT whole_bookable(1, %s), whole_bookable(1, %s, %s)", (RAUHA, RAUHA, rauha)) == [
-        (False, True)]  # its own pair, judged as if its row did not exist
+        (False, True)
+    ]  # its own pair, judged as if its row did not exist
     fill(pg, 1, 5)  # 5 Seats: they fit Loyly's Room ahead only while Rauha is open
-    assert rows(pg, "SELECT whole_bookable(1, %s), whole_bookable(1, %s, %s), whole_bookable(1, %s, %s)",
-                (LOYLY, LOYLY, rauha, LOYLY, rauha + 1000)) == [(False, True, False)]
+    assert rows(
+        pg,
+        "SELECT whole_bookable(1, %s), whole_bookable(1, %s, %s), whole_bookable(1, %s, %s)",
+        (LOYLY, LOYLY, rauha, LOYLY, rauha + 1000),
+    ) == [(False, True, False)]
 
 
 # ------------------------------------------------------------------ the move
@@ -597,8 +725,16 @@ def test_a_move_to_another_session_keeps_the_sauna_reference_price_and_entry_tim
     body = r.json()
     assert set(body) == {"booking", "emails"}
     b = body["booking"]
-    assert (b["reference"], b["kind"], b["sauna"], b["window"]["id"], b["total_ore"], b["status"], b["version"],
-            b["change_allowed"]) == (ref, "whole", {"id": KAJO, "name": "Kajo"}, 2, KAJO_ORE, "active", 1, True)
+    assert (
+        b["reference"],
+        b["kind"],
+        b["sauna"],
+        b["window"]["id"],
+        b["total_ore"],
+        b["status"],
+        b["version"],
+        b["change_allowed"],
+    ) == (ref, "whole", {"id": KAJO, "name": "Kajo"}, 2, KAJO_ORE, "active", 1, True)
     # AD-23's write order in one transaction: the Booking and its capacity row moved together
     assert booking_row(pg, ref)[1:] == ("active", None, None, 1, False, KAJO, KAJO_ORE)
     assert rows(pg, "SELECT entry_time, created_at FROM bookings WHERE id = %s", (bid,)) == entry
@@ -613,19 +749,35 @@ def test_a_move_to_another_session_keeps_the_sauna_reference_price_and_entry_tim
     assert sent["subject"] == f"Booking changed: {ref}"
     assert sent["body"].split("\n")[:3] == ["Booking changed", "", "Saunalöyly"]
     assert body_from_reference(sent["body"], ref) == [
-        f"Booking reference: {ref}", "Date: Tuesday 1 December 2026", "Session: 11:30–13:00", "Sauna: Kajo",
-        "Total: NOK 3150", "", MANAGE_LINK_STILL_WORKS]
+        f"Booking reference: {ref}",
+        "Date: Tuesday 1 December 2026",
+        "Session: 11:30–13:00",
+        "Sauna: Kajo",
+        "Total: NOK 3150",
+        "",
+        MANAGE_LINK_STILL_WORKS,
+    ]
     assert "http" not in sent["body"]
-    assert rows(pg, "SELECT count(*) FROM outbox_emails o JOIN booking_changes h ON h.id = o.change_id "
-                    "WHERE h.booking_id = %s", (bid,)) == [(1,)]
+    assert rows(
+        pg,
+        "SELECT count(*) FROM outbox_emails o JOIN booking_changes h ON h.id = o.change_id WHERE h.booking_id = %s",
+        (bid,),
+    ) == [(1,)]
     # the Manage read: the history entry names both Windows and both Saunas
     read = group.get(f"/api/manage/{ref}").json()
-    assert read["history"] == [{
-        "action": "move", "at": read["history"][0]["at"], "seats": None,
-        "from_window": {"id": 1, "start": "2026-12-01T10:00:00+01:00", "end": "2026-12-01T11:30:00+01:00"},
-        "to_window": {"id": 2, "start": "2026-12-01T11:30:00+01:00", "end": "2026-12-01T13:00:00+01:00"},
-        "new_reference": None, "voucher_value_ore": None,
-        "from_sauna": {"id": KAJO, "name": "Kajo"}, "to_sauna": {"id": KAJO, "name": "Kajo"}}]
+    assert read["history"] == [
+        {
+            "action": "move",
+            "at": read["history"][0]["at"],
+            "seats": None,
+            "from_window": {"id": 1, "start": "2026-12-01T10:00:00+01:00", "end": "2026-12-01T11:30:00+01:00"},
+            "to_window": {"id": 2, "start": "2026-12-01T11:30:00+01:00", "end": "2026-12-01T13:00:00+01:00"},
+            "new_reference": None,
+            "voucher_value_ore": None,
+            "from_sauna": {"id": KAJO, "name": "Kajo"},
+            "to_sauna": {"id": KAJO, "name": "Kajo"},
+        }
+    ]
     # a moved Booking can still be cancelled; the ledger then returns to 0
     assert cancel(group, ref, "refund", version=1).status_code == 200
     assert ledger(pg, ref) == 0 and left_in(group, 2) == 44
@@ -745,8 +897,10 @@ def test_a_target_the_sauna_cannot_take_is_sauna_unavailable(group, pg, taken):
     elif taken == "room_ahead":
         fill(pg, 2, 18)  # Kajo's Room ahead is 17
     elif taken == "held":
-        pg.execute("INSERT INTO holds (window_id, seats, session_id, expires_at) "
-                   "VALUES (2, 18, NULL, app_now() + interval '5 minutes')")
+        pg.execute(
+            "INSERT INTO holds (window_id, seats, session_id, expires_at) "
+            "VALUES (2, 18, NULL, app_now() + interval '5 minutes')"
+        )
         pg.commit()
     elif taken == "unknown":
         sid = 99
@@ -769,14 +923,20 @@ def test_the_same_window_and_sauna_is_same_target(group, pg):
 
 def test_move_targets_outside_the_horizon_or_past_their_deadline_are_refused(group, pg):
     ref, _ = whole_opened(group)
-    late = pg.execute("INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) "
-                      "RETURNING id").fetchone()[0]
-    started = pg.execute("INSERT INTO windows (during) VALUES (tstzrange(%s, %s)) RETURNING id",
-                         (FAR - dt.timedelta(minutes=30), FAR + dt.timedelta(minutes=60))).fetchone()[0]
+    late = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) RETURNING id"
+    ).fetchone()[0]
+    started = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange(%s, %s)) RETURNING id",
+        (FAR - dt.timedelta(minutes=30), FAR + dt.timedelta(minutes=60)),
+    ).fetchone()[0]
     pg.commit()
     before = everything(pg)
-    refused(whole_move(group, ref, late), "outside_horizon",
-            message="the Window starts after the end of the Booking horizon")
+    refused(
+        whole_move(group, ref, late),
+        "outside_horizon",
+        message="the Window starts after the end of the Booking horizon",
+    )
     refused(whole_move(group, ref, started), "deadline_passed", message="the Booking deadline has passed")
     assert whole_move(group, ref, 999999).json() == NOT_FOUND  # an unknown Window
     assert everything(pg) == before
@@ -796,8 +956,9 @@ def test_the_move_cutoff_edge_on_both_sides(group, pg):
 
 def test_the_move_refusal_order(group, pg):
     ref, token = whole_opened(group)
-    late = pg.execute("INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) "
-                      "RETURNING id").fetchone()[0]
+    late = pg.execute(
+        "INSERT INTO windows (during) VALUES (tstzrange('2027-03-01 09:00Z', '2027-03-01 10:30Z')) RETURNING id"
+    ).fetchone()[0]
     pg.execute("INSERT INTO blocks (sauna_id, during) SELECT %s, during FROM windows WHERE id = 2", (LUMO,))
     pg.commit()
     set_clock(pg, CUTOFF_1 + dt.timedelta(hours=1))
@@ -805,8 +966,11 @@ def test_the_move_refusal_order(group, pg):
     now = group.get(f"/api/manage/{ref}").json()
     refused(whole_move(group, ref, 1, KAJO, version=3), "booking_changed", booking=now)
     refused(whole_move(group, ref, 1, KAJO), "change_invalid", reason="same_target")
-    refused(whole_move(group, ref, late, LUMO), "outside_horizon",
-            message="the Window starts after the end of the Booking horizon")
+    refused(
+        whole_move(group, ref, late, LUMO),
+        "outside_horizon",
+        message="the Window starts after the end of the Booking horizon",
+    )
     refused(whole_move(group, ref, 2, LUMO), "cutoff_passed", cutoff_at=CUTOFF_AT_1)
     set_clock(pg, FAR)
     assert open_link(group, token).status_code == 200
@@ -878,14 +1042,16 @@ def test_a_move_body_or_key_of_the_wrong_shape_is_422(group, pg):
     url = f"/api/manage/{ref}/whole/move"
     key = {"Idempotency-Key": str(uuid.uuid4())}
     good = {"window_id": 2, "sauna_id": KAJO, "version": 0}
-    for kwargs in ({"json": good},  # no key
-                   {"json": good, "headers": {"Idempotency-Key": "x"}},
-                   {"json": {"sauna_id": KAJO, "version": 0}, "headers": key},
-                   {"json": {"window_id": 2, "version": 0}, "headers": key},
-                   {"json": {"window_id": 2, "sauna_id": KAJO}, "headers": key},
-                   {"json": {**good, "sauna_id": "Kajo"}, "headers": key},
-                   {"json": {**good, "window_id": 2 ** 31}, "headers": key},
-                   {"json": {**good, "seats": 1}, "headers": key}):
+    for kwargs in (
+        {"json": good},  # no key
+        {"json": good, "headers": {"Idempotency-Key": "x"}},
+        {"json": {"sauna_id": KAJO, "version": 0}, "headers": key},
+        {"json": {"window_id": 2, "version": 0}, "headers": key},
+        {"json": {"window_id": 2, "sauna_id": KAJO}, "headers": key},
+        {"json": {**good, "sauna_id": "Kajo"}, "headers": key},
+        {"json": {**good, "window_id": 2**31}, "headers": key},
+        {"json": {**good, "seats": 1}, "headers": key},
+    ):
         r = group.post(url, **kwargs)
         assert r.status_code == 422 and r.json()["detail"]["error"] == "invalid_input", (kwargs, r.text)
     assert everything(pg)[:7] == before[:7]
@@ -907,8 +1073,13 @@ def test_the_booking_list_shows_the_move_with_both_saunas_and_seat_entries_name_
         ws = {w["id"]: w for w in admin.get("/api/admin/bookings", params={"date": DAY}).json()["windows"]}
     row = {x["reference"]: x for x in ws[2]["bookings"]}[ref]
     [entry] = row["history"]
-    assert (entry["action"], entry["from_window"]["id"], entry["to_window"]["id"], entry["from_sauna"],
-            entry["to_sauna"]) == ("move", 1, 2, {"id": KAJO, "name": "Kajo"}, {"id": LOYLY, "name": "Loyly"})
+    assert (
+        entry["action"],
+        entry["from_window"]["id"],
+        entry["to_window"]["id"],
+        entry["from_sauna"],
+        entry["to_sauna"],
+    ) == ("move", 1, 2, {"id": KAJO, "name": "Kajo"}, {"id": LOYLY, "name": "Loyly"})
     assert ref not in {x["reference"] for x in ws[1]["bookings"]}
     seat_row = {x["reference"]: x for x in ws[3]["bookings"]}[seat_ref]
     assert all("from_sauna" not in h for h in seat_row["history"])
