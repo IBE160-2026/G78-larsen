@@ -85,6 +85,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (`203632c..7842c99`, 11 commits): alkoholregelen, pristekstene, tegnsettingen og per-sete-linjen under Continue booking, med loggene.
 - Etter ønske (commit `5bf0961`): logoen midtstilt over navnet i stedet for i kolonnen (`.wordmark` er `width: fit-content`; navnet står fortsatt til venstre). Målt på Landing: midten av logo og navn er like (177,8 px). DESIGN.md oppdatert. E2e fr01, fr02, fr22, fr23, fr30: 81 bestått. Ikke pushet.
 - Pushet `main` til origin etter ønske (fra `4c54f92`, 3 commits med denne loggen): logoen midtstilt over navnet.
+- Etterpå, på lerretet: 5 design for faktadelen av landingskolonnen (åpningstider, øktlengde, merknad, pris), Fakta A–E: etiketter i små versaler over verdiene; tabell med tynne linjer; åpningstiden stor i Finlandica; lys boks med merknaden ved en knappeblå kant; prisen stor over knappene. Også side om side i `rail-preview.html` i scratchpad. Bare forslag; nettsiden er uendret.
 
 ### Åpne punkter
 Ingen.
