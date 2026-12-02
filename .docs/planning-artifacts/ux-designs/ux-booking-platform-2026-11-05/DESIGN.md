@@ -404,7 +404,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 
 - **Primary button.** `{colors.primary}` fill, `{colors.on-primary}` text, 1.5 px `{colors.button-edge}` edge, `{typography.button}`, at least `{spacing.button-height}` high, `{spacing.5}` side padding, no wrapping. Full width of its column in the rail. One per page. While processing, the fill stays and only the label changes, so it does not read as unavailable.
 - **Text link.** `{colors.link}`, underlined always. Never distinguished by colour alone.
-- **Wordmark.** The 176 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" set in `{typography.wordmark}` in `{colors.text}`, the logo centred over the name, no underline, at the top of the rail. The proportion follows the sketch (option 24: logo 200 over the name at 52 px).
+- **Wordmark.** The 117 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" set in `{typography.wordmark}` in `{colors.text}`, the logo centred over the name, no underline, at the top of the rail. First 176 px, as in the sketch (option 24); a third smaller since (Lisa, 2026-12-02).
 - **Rail.** `{colors.page}`, no fill or border of its own, stacked in one column: Wordmark, then the page's facts or total, the action, then notes.
 - **Rail note.** `{typography.body-sm}` in `{colors.muted}`, `{spacing.4}` apart.
 - **Text field.** Label in `{typography.label}` above, `{spacing.1}` gap. Input `{spacing.control-height}` high, `{colors.surface}`, 1 px `{colors.border}`, square. Hint in `{typography.hint}` and `{colors.muted}` below.

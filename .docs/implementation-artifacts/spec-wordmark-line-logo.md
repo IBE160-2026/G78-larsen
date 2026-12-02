@@ -26,6 +26,7 @@ context: []
 - The visually hidden name and the outlined lettering of the emblem are gone; the h1 text is the visible name again.
 - Docs: DESIGN.md (Shapes, Wordmark component, type table back to in use), EXPERIENCE.md (open item 9, Wordmark row), ASSETS.md (Logo).
 - Verified: full e2e suite, 224 passed. Live stack at 1366 × 768: the Book seats rail content is 695 px high before a total is shown; screenshots of Landing and Book seats show the logo centred over the name, everything in the rail in the first view.
+- Follow-up (Lisa, 2026-12-02): the logo a third smaller, `--wordmark-logo-size: 117px` (176 × 2/3). The Book seats rail content is now 636 px high; strokes unchanged, still visible at 117 px (screenshot).
 
 ## Review Triage Log
 

@@ -124,7 +124,7 @@
 
   /* layout sizes: laptop values that yield on narrow screens (no fixed widths, FR-51) */
   --rail-width: 320px;
-  --wordmark-logo-size: 176px;
+  --wordmark-logo-size: 117px;
   --date-column: 348px;
   --before-image-height: 300px;
   --page-max: 1320px;
