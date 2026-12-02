@@ -293,6 +293,8 @@ pyproject.toml, uv.lock Avhengigheter (eneste kilde), låste versjoner og ruff-o
 
 Planleggingen er gjort med BMAD-skills i Claude Code. Hver økt logges i `.logs/` med oppgave, plan og resultat, og beslutninger føres inn i PRD-en med dato. Under implementeringen arbeides det på én gren per story, med pull request som viser hvilke krav (FR-nummer) som er dekket, hvordan KI ble brukt, og hvilke tester og funn kvalitetssikringen ga. Se [PR-malen](.github/pull_request_template.md). Avhengigheter legges til med `uv` (`pyproject.toml` og `uv.lock`), aldri med pip eller `requirements.txt`. Hver PR kjøres gjennom CI (ruff og API-testene, se «Lint, formatering og CI») før den flettes.
 
+Ingen endring går rett på `main`, heller ikke sesjonslogger: alt skjer på en gren og flettes gjennom en pull request. Etter en klone slås sperren på med `git config core.hooksPath .githooks`; da nekter `.githooks/pre-commit` commit på `main`, og `.githooks/pre-push` nekter push til `main`.
+
 Prosjektet bruker ikke GitHub-issues. Det som gjenstår, spores i to filer i repoet:
 
 - [`.logs/lisa-larsen/issues.md`](.logs/lisa-larsen/issues.md): alle åpne punkter fra arbeidsøktene, hvert med dato og lenke til sesjonsloggen det oppstod i. Et løst punkt blir stående, avkrysset med løsningsdato, så historikken er synlig.
