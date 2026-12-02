@@ -457,11 +457,7 @@ export default function PrivateSauna() {
       <dl className="rail-facts">
         <div>
           <dt>{PRIVATE.railPrice}</dt>
-          <dd>
-            {PRIVATE.railPriceLines[0]}
-            <br />
-            {PRIVATE.railPriceLines[1]}
-          </dd>
+          <dd>{PRIVATE.railPriceText}</dd>
         </div>
         {venueSaunas.length > 0 && (
           <div>

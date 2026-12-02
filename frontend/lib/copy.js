@@ -383,7 +383,7 @@ export const PRIVATE = Object.freeze({
   chooseAnother: 'Choose another sauna or session',
   // The rail facts (Lisa, 2026-12-02): a label over each value, as on Landing and Book seats.
   railPrice: 'Price',
-  railPriceLines: ['Per sauna, for one session', 'The same however many you are'],
+  railPriceText: 'Per sauna, for one session',
   railSaunas: 'Saunas',
   railSauna: (name, capacity, price) => `${name}, up to ${capacity} · ${price}`,
   railChanges: 'Changes',
