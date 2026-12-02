@@ -95,6 +95,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (fra `d0943bf`, med denne loggen): Seter A2 i Book seats-kolonnen.
 - Landingssiden etter ønske, forslag 2 av 5 (commit `ecf1d84`): under «PRICE» står også «Private sauna from NOK 1850», laveste `whole_price_ore` fra `/api/venue` (utelates når ingen badstue tilbys hel). test_fr01 og EXPERIENCE.md oppdatert; fr01 + fr23: 19 bestått. Ikke pushet.
 - Pushet `main` til origin etter ønske (fra `444549d`, med denne loggen): fra-prisen for privat badstue på landingssiden.
+- Private sauna-kolonnen etter ønske, det første tekstforslaget (commit `ab9a8f8`): under «Continue booking» etiketter over verdiene: «Price» / «Per sauna, for one session», «The same however many you are»; «Saunas» / «Rauha, up to 7 · NOK 1850» osv. fra `/api/venue`; «Your group» / «Yours alone for the session»; «Changes» / «Move or cancel up to 72 hours before the session starts»; så «Want a seat instead? Book seats» (lenke). Gruppelinjen er forkortet fra forslaget («The sauna is yours alone for the session. Changing time is part of it.») fordi kolonnen ellers ble 806 px og Terms/Privacy havnet under 768 px; nå 757 px. Ny test for første visning i test_fr30; tab-rekkefølgen i testen har fått lenken. EXPERIENCE.md oppdatert. fr30 + fr23: 16 bestått, fr30 + fr02: 30 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
