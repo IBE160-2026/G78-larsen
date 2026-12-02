@@ -24,7 +24,22 @@ Publisert som et privat artifact: https://claude.ai/artifact/3k8uExLPGLLW9DvWaxb
 21. Nr. 14 (ren, to ringer) på lyseblå skive #B5D2E1 med mørk #1E2D35 strek.
 22. Som nr. 21, men det blå fyllet stopper ved ytterste ring (fyll på r130-ringen, ingen kant utenfor).
 Alle logoene er også samlet på en scrollbar HTML-side i scratchpad (`saunaloyly-logoer.html`) og åpnet i nettleseren.
-Ingen endringer i kodebasen.
+Ingen endringer i kodebasen i denne delen.
+
+## 2026-12-02 kl. 06:59 — Lisa Larsen
+
+### Oppgave
+Lisa valgte logo nr. 22 og ba om at den legges inn på nettsiden som lenke til landingssiden, slik at den samsvarer med ordmerket «Saunalöyly».
+
+### Plan
+- bmad-build, oneshot-rute: [spec-wordmark-logo.md](../../.docs/implementation-artifacts/spec-wordmark-logo.md).
+- Tegne logoen som dekorativ inline-SVG i `Wordmark`-komponenten, over navnet, inne i samme h1 (Landing) eller lenke til `/` (alle andre gjestesider).
+
+### Resultat
+- Commit `8f98b42`: `frontend/components/Wordmark.js` (logo-SVG, `aria-hidden`), `frontend/app/styles.css` (64 px, farger fra `--color-primary`/`--color-on-primary`), DESIGN.md og EXPERIENCE.md (beslutning 9 gjenåpnet 2026-12-02), ASSETS.md (ny Logo-seksjon).
+- Logoen står over navnet, ikke ved siden av, fordi navnet alene fyller railens 240 px. Strekene er omtrent doblet for å synes i 64 px.
+- Verifisert: frontend-bygg ok; skjermbilde av /terms (1366 og 400 px) viser logoen over navnet, og én lenke «Saunalöyly» til `/`.
+- Adminlinjen er uendret (viser bare navnet, som test_fr15 krever). Ingen favicon.
 
 ### Åpne punkter
-Ingen.
+- E2e-testene er ikke kjørt etter logoendringen (Docker kjørte ikke); kjør `uv run pytest tests/e2e` før levering.
