@@ -73,8 +73,9 @@ def assert_focus_visible(page: Page) -> dict:
     state = _focus_state(page)
     assert state.get("focused"), "no element has focus after the key press"
     where = f"<{state['tag']}> {state['text']!r}"
-    assert state["outlineStyle"] != "none" and state["outlineWidth"] == FOCUS_WIDTH, \
+    assert state["outlineStyle"] != "none" and state["outlineWidth"] == FOCUS_WIDTH, (
         f"{where} shows no 3 px focus ring (outline {state['outlineStyle']} {state['outlineWidth']})"
+    )
     assert state["outlineColor"] == FOCUS_COLOR, f"{where} focus ring is {state['outlineColor']}, not the focus token"
     assert state["inside"], f"{where} is outside the viewport"
     assert state["topmost"], f"{where} is covered by another element"
@@ -137,7 +138,8 @@ def check_axe(page: Page) -> None:
     result = page.evaluate("tags => axe.run(document, {runOnly: {type: 'tag', values: tags}})", AXE_TAGS)
     failures = [v for v in result["violations"] if not set(v["tags"]) & set(KNOWN_GAPS)]
     assert not failures, "axe: " + "; ".join(
-        f"{v['id']} ({v['impact']}): {[n['target'] for n in v['nodes']][:5]}" for v in failures)
+        f"{v['id']} ({v['impact']}): {[n['target'] for n in v['nodes']][:5]}" for v in failures
+    )
 
 
 def no_horizontal_scroll(page: Page) -> None:
@@ -147,7 +149,8 @@ def no_horizontal_scroll(page: Page) -> None:
         for width, height in WIDTHS.items():
             page.set_viewport_size({"width": width, "height": height})
             scroll, client = page.evaluate(
-                "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]")
+                "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
+            )
             assert scroll <= client, f"horizontal scroll at {width} px: content is {scroll} px wide, view {client} px"
     finally:
         if original:
@@ -158,8 +161,9 @@ def no_horizontal_scroll(page: Page) -> None:
 def zoomed(browser: Browser, width: int, height: int):
     """A page in its own context, laid out as at 200 % browser zoom on a `width` x `height` screen: a viewport of
     half the width and height with `deviceScaleFactor` 2 (WCAG 1.4.4)."""
-    context = browser.new_context(viewport={"width": width // 2, "height": height // 2}, device_scale_factor=2,
-                                  ignore_https_errors=True)
+    context = browser.new_context(
+        viewport={"width": width // 2, "height": height // 2}, device_scale_factor=2, ignore_https_errors=True
+    )
     try:
         yield context.new_page()
     finally:

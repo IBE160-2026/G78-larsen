@@ -52,7 +52,8 @@ def written(pg) -> tuple:
         "(SELECT array_agg(xmin::text ORDER BY id) FROM windows), "
         "(SELECT array_agg(xmin::text ORDER BY id) FROM bookings), "
         "(SELECT array_agg(xmin::text ORDER BY id) FROM outbox_emails), "
-        "(SELECT xmin::text || windows_generated_through::text FROM settings)").fetchone()
+        "(SELECT xmin::text || windows_generated_through::text FROM settings)"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
@@ -83,8 +84,21 @@ def test_a_day_with_bookings_lists_every_window_in_order_and_bookings_oldest_fir
     assert (w2["seat_capacity"], w2["seats_booked"], w2["seats_left"]) == (44, 6, 38)
     assert [b["reference"] for b in w2["bookings"]] == [first, raw, second]
     b = w2["bookings"][0]
-    assert set(b) == {"reference", "kind", "name", "email", "seats", "sauna", "total_ore", "created_at", "status",
-                      "cancelled_at", "cancel_cause", "cancel_remedy", "history"}  # Story 4.3: the cancellation columns
+    assert set(b) == {
+        "reference",
+        "kind",
+        "name",
+        "email",
+        "seats",
+        "sauna",
+        "total_ore",
+        "created_at",
+        "status",
+        "cancelled_at",
+        "cancel_cause",
+        "cancel_remedy",
+        "history",
+    }  # Story 4.3: the cancellation columns
     assert (b["kind"], b["sauna"]) == ("seats", None)  # Story 5.2: a Whole-sauna booking names its Sauna instead
     assert (b["name"], b["email"], b["seats"], b["total_ore"]) == ("Test Guest", "guest@example.com", 3, 75000)
     assert (b["status"], b["history"]) == ("active", [])  # Story 4.2: status and Change history (FR-16)
@@ -108,7 +122,11 @@ def test_cancelled_bookings_are_listed_with_their_status_outside_the_seats_booke
     """Story 4.2 (Lisa, 2026-11-24): a cancelled Booking stays in the list with its status; it takes no Seats."""
     ref = book_seats(api, 1, 2)[0]
     other = book_seats(api, 1, 3)[0]
-    pg.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', cancel_remedy = 'voucher' WHERE reference = %s", (ref,))
+    pg.execute(
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', cancel_remedy = "
+        "'voucher' WHERE reference = %s",
+        (ref,),
+    )
     pg.commit()
     w = booking_list(admin, date=DAY)["windows"][0]
     assert [(b["reference"], b["status"]) for b in w["bookings"]] == [(ref, "cancelled"), (other, "active")]
@@ -154,8 +172,11 @@ def test_a_booking_made_between_two_reads_is_on_the_second(admin, api):
 
 def test_stored_text_comes_back_as_given(admin, pg):
     name, email = "<script>alert(1)</script>", "x'); DROP TABLE bookings; --"
-    pg.execute("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-               "VALUES (1, 1, 'HHHHHHHH', %s, %s, 25000, 25000)", (name, email))
+    pg.execute(
+        "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+        "VALUES (1, 1, 'HHHHHHHH', %s, %s, 25000, 25000)",
+        (name, email),
+    )
     pg.commit()
     b = booking_list(admin, date=DAY)["windows"][0]["bookings"][0]
     assert (b["name"], b["email"]) == (name, email)
@@ -177,9 +198,11 @@ def test_a_read_writes_nothing_but_generation(admin, api, pg):
 # ------------------------------------------------------------------ refused requests (FR-18, RB-1)
 
 
-@pytest.mark.parametrize("params", [{"date": "2026-1-1"}, {"date": "x"}, {"date": "2026-02-30"}, {"foo": "1"},
-                                    {"date": DAY, "seats": "2"}],
-                         ids=["short", "word", "no-such-day", "unknown", "seats"])
+@pytest.mark.parametrize(
+    "params",
+    [{"date": "2026-1-1"}, {"date": "x"}, {"date": "2026-02-30"}, {"foo": "1"}, {"date": DAY, "seats": "2"}],
+    ids=["short", "word", "no-such-day", "unknown", "seats"],
+)
 def test_a_malformed_query_is_422_and_writes_nothing(admin, pg, params):
     before = written(pg)
     r = admin.get("/api/admin/bookings", params=params)

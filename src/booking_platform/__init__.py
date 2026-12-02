@@ -44,8 +44,14 @@ def main(argv: list[str] | None = None) -> None:
     log_config["loggers"]["booking_platform"] = {"handlers": ["default"], "level": "INFO", "propagate": False}
 
     if args.command == "dev":
-        uvicorn.run("booking_platform.app:app", host=settings.host, port=settings.port, reload=True,
-                    reload_dirs=[str(Path(__file__).resolve().parent)], log_config=log_config)
+        uvicorn.run(
+            "booking_platform.app:app",
+            host=settings.host,
+            port=settings.port,
+            reload=True,
+            reload_dirs=[str(Path(__file__).resolve().parent)],
+            log_config=log_config,
+        )
     else:
         uvicorn.run("booking_platform.app:app", host=settings.host, port=settings.port, log_config=log_config)
 

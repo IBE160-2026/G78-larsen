@@ -37,21 +37,28 @@ def test_the_good_example_is_64_characters():
     assert len(GOOD_64) == 64
 
 
-@pytest.mark.parametrize("password,reason", [
-    ("a" * 14, "too_short"),
-    ("é" * 8, "too_short"),  # 16 code points, 8 characters after NFC
-    ("CristianoRonaldo", "common"),  # on the list, in another case
-    ("californication", "common"),
-    ("Admin@SaunaLoyly.Example", "equals_email"),
-], ids=["14", "nfc", "common-case", "common", "email"])
+@pytest.mark.parametrize(
+    "password,reason",
+    [
+        ("a" * 14, "too_short"),
+        ("é" * 8, "too_short"),  # 16 code points, 8 characters after NFC
+        ("CristianoRonaldo", "common"),  # on the list, in another case
+        ("californication", "common"),
+        ("Admin@SaunaLoyly.Example", "equals_email"),
+    ],
+    ids=["14", "nfc", "common-case", "common", "email"],
+)
 def test_a_password_that_breaks_a_rule_is_refused(password, reason):
     with pytest.raises(auth.PasswordRuleError) as e:
         auth.check_password_rules(password, EMAIL)
     assert e.value.reason == reason
 
 
-@pytest.mark.parametrize("password", ["fifteen chars!!", GOOD_64, "x" * 1024, "        " * 2, PASSWORD],
-                         ids=["15", "64-spaces-and-oslash", "1024", "spaces-only", "the-seed"])
+@pytest.mark.parametrize(
+    "password",
+    ["fifteen chars!!", GOOD_64, "x" * 1024, "        " * 2, PASSWORD],
+    ids=["15", "64-spaces-and-oslash", "1024", "spaces-only", "the-seed"],
+)
 def test_any_characters_of_15_or_more_are_accepted(password):
     auth.check_password_rules(password, EMAIL)
 
@@ -88,11 +95,20 @@ def test_the_same_password_for_two_accounts_gives_two_argon2id_hashes(database, 
 def test_the_seeded_administrator_has_a_phc_hash_and_no_column_holds_a_readable_password(admin, pg):
     rows = pg.execute("SELECT email, role, password_hash FROM accounts WHERE email = %s", (EMAIL,)).fetchall()
     assert len(rows) == 1 and rows[0][:2] == (EMAIL, "admin") and rows[0][2].startswith(PHC)
-    cols = [r[0] for r in pg.execute("SELECT column_name FROM information_schema.columns "
-                                     "WHERE table_name = 'accounts' ORDER BY ordinal_position")]
+    cols = [
+        r[0]
+        for r in pg.execute(
+            "SELECT column_name FROM information_schema.columns WHERE table_name = 'accounts' ORDER BY ordinal_position"
+        )
+    ]
     assert cols == ["id", "email", "password_hash", "role"]
-    tables = [r[0] for r in pg.execute("SELECT table_name FROM information_schema.tables "
-                                       "WHERE table_schema = 'public' AND table_type = 'BASE TABLE'")]
+    tables = [
+        r[0]
+        for r in pg.execute(
+            "SELECT table_name FROM information_schema.tables "
+            "WHERE table_schema = 'public' AND table_type = 'BASE TABLE'"
+        )
+    ]
     for t in tables:  # after a real sign-in (the `admin` fixture), no row of any table holds the password
         (n,) = pg.execute(f'SELECT count(*) FROM "{t}" x WHERE strpos(x::text, %s) > 0', (PASSWORD,)).fetchone()
         assert n == 0, t
@@ -110,8 +126,9 @@ def test_a_restart_keeps_the_seeded_hash_and_creates_no_second_account(database,
     assert after == before
 
 
-@pytest.mark.parametrize("password,reason", [("short password", "too_short"), ("californication", "common"),
-                                             (EMAIL.upper(), "equals_email")])
+@pytest.mark.parametrize(
+    "password,reason", [("short password", "too_short"), ("californication", "common"), (EMAIL.upper(), "equals_email")]
+)
 def test_a_seed_password_that_breaks_a_rule_is_one_line_without_the_password(tmp_path, password, reason):
     (tmp_path / "admin.json").write_text(json.dumps({"email": EMAIL, "password": password}), encoding="utf-8")
     with pytest.raises(seed.SeedError) as e:
@@ -188,15 +205,19 @@ def test_create_admin_creates_then_changes_the_password(cli, pg, capsys):
     assert second != first and PasswordHasher().verify(second, "another long password for staff")
 
 
-@pytest.mark.parametrize("email,first,second,words", [
-    (CLI_EMAIL, "fourteen chars", None, "too_short"),
-    (CLI_EMAIL, "californication", None, "common"),
-    (CLI_EMAIL, CLI_EMAIL.upper(), None, "equals_email"),
-    (CLI_EMAIL, GOOD_64, GOOD_64 + "!", "differ"),
-    ("staff.cli at saunaloyly", GOOD_64, None, "not an email"),
-    (CLI_EMAIL, "p" * 1025, None, "longer than 1024"),
-    (None, GOOD_64, None, "cancelled"),
-], ids=["short", "common", "email", "mismatch", "bad-email", "too-long", "eof"])
+@pytest.mark.parametrize(
+    "email,first,second,words",
+    [
+        (CLI_EMAIL, "fourteen chars", None, "too_short"),
+        (CLI_EMAIL, "californication", None, "common"),
+        (CLI_EMAIL, CLI_EMAIL.upper(), None, "equals_email"),
+        (CLI_EMAIL, GOOD_64, GOOD_64 + "!", "differ"),
+        ("staff.cli at saunaloyly", GOOD_64, None, "not an email"),
+        (CLI_EMAIL, "p" * 1025, None, "longer than 1024"),
+        (None, GOOD_64, None, "cancelled"),
+    ],
+    ids=["short", "common", "email", "mismatch", "bad-email", "too-long", "eof"],
+)
 def test_create_admin_refuses_with_one_line_exit_2_and_writes_nothing(cli, pg, capsys, email, first, second, words):
     with pytest.raises(SystemExit) as e:
         cli(email, first, second)

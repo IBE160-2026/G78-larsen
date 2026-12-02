@@ -18,9 +18,11 @@ from client import GUEST, booking_body, new_key
 
 def written(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
-                     "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
-                     "(SELECT count(*) FROM holds)").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
+        "(SELECT count(*) FROM holds)"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
@@ -107,11 +109,15 @@ def test_the_edges_are_accepted(api, pg):
     assert (r.json()["booking"]["name"], r.json()["booking"]["email"]) == ("Ingrid Hansen", "ingrid@example.com")
 
 
-@pytest.mark.parametrize("name", [
-    "<script>alert(1)</script>",
-    "Robert'); DROP TABLE bookings;--",
-    '<img src=x onerror="alert(1)"> & <b>bold</b>',
-], ids=["script", "sql", "html"])
+@pytest.mark.parametrize(
+    "name",
+    [
+        "<script>alert(1)</script>",
+        "Robert'); DROP TABLE bookings;--",
+        '<img src=x onerror="alert(1)"> & <b>bold</b>',
+    ],
+    ids=["script", "sql", "html"],
+)
 def test_stored_text_is_data_never_markup_or_sql(api, pg, name):
     r = api.book(1, 2, name=name)
     assert r.status_code == 201, r.text

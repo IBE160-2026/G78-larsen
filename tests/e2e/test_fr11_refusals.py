@@ -35,10 +35,12 @@ REFERENCE = re.compile(r"/confirmation/[0-9A-HJKMNP-TV-Z]{8}$")
 
 # Seats taken around the API (AD-21), in rows of at most 10 (a Seat booking holds 1 to 10, Story 5.1); "F" + the row's
 # number + "F" + the Window id is unique among these rows, removed by the fixture.
-RAW_FILL = ("INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
-            "SELECT v.w, LEAST(10, v.s - 10 * g.i), 'F' || g.i || 'F' || lpad(v.w::text, 5, '0'), 'E2E fill', "
-            "'e2e@example.com', 25000, LEAST(10, v.s - 10 * g.i) * 25000 "
-            "FROM (VALUES (%s, %s)) AS v(w, s) CROSS JOIN LATERAL generate_series(0, (v.s - 1) / 10) AS g(i)")
+RAW_FILL = (
+    "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+    "SELECT v.w, LEAST(10, v.s - 10 * g.i), 'F' || g.i || 'F' || lpad(v.w::text, 5, '0'), 'E2E fill', "
+    "'e2e@example.com', 25000, LEAST(10, v.s - 10 * g.i) * 25000 "
+    "FROM (VALUES (%s, %s)) AS v(w, s) CROSS JOIN LATERAL generate_series(0, (v.s - 1) / 10) AS g(i)"
+)
 
 
 @pytest.fixture
@@ -61,9 +63,12 @@ def windows(base_url) -> list[dict]:
 def mine(db, window: dict) -> tuple[int, int]:
     """(Bookings, Outbox emails) of this Guest in the Window."""
     db.rollback()
-    row = db.execute("SELECT (SELECT count(*) FROM bookings WHERE window_id = %(w)s AND name = %(n)s), "
-                     "(SELECT count(*) FROM outbox_emails o JOIN bookings b ON b.id = o.booking_id "
-                     " WHERE b.window_id = %(w)s AND b.name = %(n)s)", {"w": window["id"], "n": NAME}).fetchone()
+    row = db.execute(
+        "SELECT (SELECT count(*) FROM bookings WHERE window_id = %(w)s AND name = %(n)s), "
+        "(SELECT count(*) FROM outbox_emails o JOIN bookings b ON b.id = o.booking_id "
+        " WHERE b.window_id = %(w)s AND b.name = %(n)s)",
+        {"w": window["id"], "n": NAME},
+    ).fetchone()
     db.rollback()
     return row
 
@@ -116,8 +121,10 @@ def test_seats_taken_shows_the_true_seats_left_and_the_nearest_sessions(page: Pa
     pay(page)
     notice = refusal_notice(page)
     paragraphs = [_norm(t) for t in notice.locator("p").all_inner_texts()]
-    assert paragraphs == ["Only 1 seat left in this session. You have not been charged.",
-                          "The nearest sessions with room:"], paragraphs
+    assert paragraphs == [
+        "Only 1 seat left in this session. You have not been charged.",
+        "The nearest sessions with room:",
+    ], paragraphs
     links = notice.locator(".nearest a")
     assert links.count() == 3
     assert all(re.search(r", \d{2}:\d{2}–\d{2}:\d{2}, 44 seats left$", _norm(t)) for t in links.all_inner_texts())
@@ -125,10 +132,10 @@ def test_seats_taken_shows_the_true_seats_left_and_the_nearest_sessions(page: Pa
     at = dt.datetime.fromisoformat(window["start"])
     others = [w for w in windows if w["id"] != window["id"]]
     near = sorted(others, key=lambda w: abs(dt.datetime.fromisoformat(w["start"]) - at))[:3]
-    expected = [f'{w["start"][11:16]}–{w["end"][11:16]}' for w in sorted(near, key=lambda w: w["start"])]
+    expected = [f"{w['start'][11:16]}–{w['end'][11:16]}" for w in sorted(near, key=lambda w: w["start"])]
     shown = [re.search(r"(\d{2}:\d{2}–\d{2}:\d{2})", _norm(t)).group(1) for t in links.all_inner_texts()]
     assert shown == expected, (shown, expected)
-    assert f'{window["start"][11:16]}–{window["end"][11:16]}' not in shown
+    assert f"{window['start'][11:16]}–{window['end'][11:16]}" not in shown
     pay_gone(page)
     kept(page)
     assert mine(db, window) == (0, 0)
@@ -183,7 +190,8 @@ def test_a_passed_deadline_says_the_session_can_no_longer_be_booked(page: Page, 
         pay(page)
         notice = refusal_notice(page)
         assert _norm(notice.locator("p").first.inner_text()) == (
-            "This session can no longer be booked. You have not been charged.")
+            "This session can no longer be booked. You have not been charged."
+        )
         pay_gone(page)
         kept(page)
         assert mine(db, window) == (0, 0)
@@ -203,14 +211,15 @@ def test_a_window_beyond_the_horizon_says_the_session_can_no_longer_be_booked(pa
     Book seats instead."""
     window = windows[1]
     to_review(page, base_url, window)
-    refused = {"status": 409, "content_type": "application/json",
-               "body": '{"detail": {"error": "outside_horizon"}}'}
+    refused = {"status": 409, "content_type": "application/json", "body": '{"detail": {"error": "outside_horizon"}}'}
     page.route("**/api/bookings", lambda route: route.fulfill(**refused))
     page.route(re.compile(r".*/api/windows\?date=.*&seats=.*"), lambda route: route.fulfill(**refused))
     pay(page)
     notice = refusal_notice(page)
     assert [_norm(t) for t in notice.locator("p").all_inner_texts()] == [
-        "This session can no longer be booked. You have not been charged.", "Book seats"]
+        "This session can no longer be booked. You have not been charged.",
+        "Book seats",
+    ]
     assert notice.locator(".nearest").count() == 0
     pay_gone(page)
     kept(page)
@@ -229,8 +238,7 @@ def _switch(stack, text: str | None) -> None:
     stack.wait()
 
 
-def test_a_failed_payment_shows_the_error_summary_and_the_same_key_books_once(page: Page, base_url, db, stack,
-                                                                              windows):
+def test_a_failed_payment_shows_the_error_summary_and_the_same_key_books_once(page: Page, base_url, db, stack, windows):
     window = windows[5]
     before = seats_left(base_url, window)
     to_review(page, base_url, window)
@@ -257,8 +265,7 @@ def test_a_failed_payment_shows_the_error_summary_and_the_same_key_books_once(pa
     assert mine(db, window) == (1, 1) and seats_left(base_url, window) == before - 2
 
 
-def test_a_key_known_from_another_session_removes_pay_and_offers_book_seats(page: Page, browser, base_url, db,
-                                                                            windows):
+def test_a_key_known_from_another_session_removes_pay_and_offers_book_seats(page: Page, browser, base_url, db, windows):
     window = windows[6]
     key = str(uuid.uuid4())
     other = browser.new_context(ignore_https_errors=True)
@@ -269,8 +276,11 @@ def test_a_key_known_from_another_session_removes_pay_and_offers_book_seats(page
             """async ({body, key}) => (await fetch('/api/bookings', {method: 'POST', credentials: 'same-origin',
                  headers: {'Content-Type': 'application/json', 'Idempotency-Key': key},
                  body: JSON.stringify(body)})).status""",
-            {"body": {"window_id": window["id"], "seats": 2, "name": "First Payer", "email": "first@example.com"},
-             "key": key})
+            {
+                "body": {"window_id": window["id"], "seats": 2, "name": "First Payer", "email": "first@example.com"},
+                "key": key,
+            },
+        )
         assert status == 201
     finally:
         other.close()
@@ -278,7 +288,8 @@ def test_a_key_known_from_another_session_removes_pay_and_offers_book_seats(page
     pay(page)
     notice = refusal_notice(page)
     assert _norm(notice.locator("p").first.inner_text()) == (
-        "This booking may already be paid. Check your email for a confirmation before you book again.")
+        "This booking may already be paid. Check your email for a confirmation before you book again."
+    )
     pay_gone(page)
     kept(page)
     assert mine(db, window) == (0, 0)

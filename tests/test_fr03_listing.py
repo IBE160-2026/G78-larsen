@@ -16,7 +16,7 @@ import pytest
 from client import api_client
 from conftest import raw_booking, set_clock
 
-UTC = dt.timezone.utc
+UTC = dt.UTC
 SLOTS = ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30"]
 ALL_SAUNAS = (1, 2, 3, 4)
 
@@ -36,8 +36,11 @@ def listing(c, **params):
 
 def wid(pg, date: str, hhmm: str) -> int:
     pg.rollback()
-    row = pg.execute("SELECT id FROM windows WHERE venue_date(id) = %s "
-                     "AND to_char(lower(during) AT TIME ZONE 'Europe/Oslo', 'HH24:MI') = %s", (date, hhmm)).fetchone()
+    row = pg.execute(
+        "SELECT id FROM windows WHERE venue_date(id) = %s "
+        "AND to_char(lower(during) AT TIME ZONE 'Europe/Oslo', 'HH24:MI') = %s",
+        (date, hhmm),
+    ).fetchone()
     pg.rollback()
     return row[0]
 
@@ -46,9 +49,12 @@ def block_day(pg, date: str, saunas=ALL_SAUNAS) -> None:
     """Block Saunas for a whole Venue date (the triggers recompute every overlapping Window)."""
     start = dt.datetime.fromisoformat(date).replace(hour=0)
     for s in saunas:
-        pg.execute("INSERT INTO blocks (sauna_id, during) VALUES (%s, tstzrange("
-                   "(%s::timestamp) AT TIME ZONE 'Europe/Oslo', (%s::timestamp + interval '1 day') AT TIME ZONE "
-                   "'Europe/Oslo', '[)'))", (s, start, start))
+        pg.execute(
+            "INSERT INTO blocks (sauna_id, during) VALUES (%s, tstzrange("
+            "(%s::timestamp) AT TIME ZONE 'Europe/Oslo', (%s::timestamp + interval '1 day') AT TIME ZONE "
+            "'Europe/Oslo', '[)'))",
+            (s, start, start),
+        )
     pg.commit()
 
 
@@ -59,8 +65,10 @@ def book(pg, window_id: int, seats: int) -> None:
 
 def written(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM windows), (SELECT windows_generated_through FROM settings), "
-                     "(SELECT count(*) FROM sessions), (SELECT count(*) FROM bookings)").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM windows), (SELECT windows_generated_through FROM settings), "
+        "(SELECT count(*) FROM sessions), (SELECT count(*) FROM bookings)"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
@@ -138,15 +146,20 @@ def test_no_room_on_the_date_returns_up_to_three_nearest_with_room_in_time_order
     block_day(pg, "2026-12-02")
     # on 12-03, 10:00 keeps 1 Seat: the three Saunas after Rauha are Blocked and 6 of Rauha's 7 are booked
     early = wid(pg, "2026-12-03", "10:00")
-    pg.execute("INSERT INTO blocks (sauna_id, during) SELECT s, during FROM windows, unnest(ARRAY[2, 3, 4]) s "
-               "WHERE id = %s", (early,))
+    pg.execute(
+        "INSERT INTO blocks (sauna_id, during) SELECT s, during FROM windows, unnest(ARRAY[2, 3, 4]) s WHERE id = %s",
+        (early,),
+    )
     pg.commit()
     book(pg, early, 6)
     body = listing(anon, date="2026-12-02", seats=2)
     assert [w["seats_left"] for w in body["windows"]] == [0] * 8
     near = body["nearest"]
-    assert [(n["date"], n["start"][11:16]) for n in near] == [("2026-12-03", "11:30"), ("2026-12-03", "13:00"),
-                                                              ("2026-12-03", "14:30")]
+    assert [(n["date"], n["start"][11:16]) for n in near] == [
+        ("2026-12-03", "11:30"),
+        ("2026-12-03", "13:00"),
+        ("2026-12-03", "14:30"),
+    ]
     for n in near:
         assert set(n) == {"id", "date", "start", "end", "seats_left", "already_started"}
         assert n["seats_left"] == 44
@@ -178,22 +191,39 @@ def test_no_room_anywhere_in_the_horizon_returns_no_nearest(anon, pg):
 # ------------------------------------------------------------------ refusals write nothing
 
 
-@pytest.mark.parametrize("params,fields", [
-    (dict(date="2026-13-01"), ["date"]),
-    (dict(date="2026-12-32"), ["date"]),
-    (dict(date="2026-12-1"), ["date"]),
-    (dict(date="01.12.2026"), ["date"]),
-    (dict(date=""), ["date"]),
-    (dict(date="2026-12-01T00:00:00"), ["date"]),
-    (dict(date="2026-12-01\n"), ["date"]),
-    (dict(date="٢٠٢٦-١٢-٠١"), ["date"]),  # digits, but not ASCII ones
-    (dict(date="2026-12-01", seats=0), ["seats"]),
-    (dict(date="2026-12-01", seats=11), ["seats"]),
-    (dict(date="2026-12-01", seats="2.5"), ["seats"]),
-    (dict(seats=""), ["seats"]),
-    (dict(date="2026-12-01", sauna=1), ["sauna"]),
-], ids=["month-13", "day-32", "short", "dotted", "empty", "datetime", "newline", "non-ascii", "seats-0", "seats-11",
-        "seats-fraction", "seats-empty", "unknown"])
+@pytest.mark.parametrize(
+    "params,fields",
+    [
+        (dict(date="2026-13-01"), ["date"]),
+        (dict(date="2026-12-32"), ["date"]),
+        (dict(date="2026-12-1"), ["date"]),
+        (dict(date="01.12.2026"), ["date"]),
+        (dict(date=""), ["date"]),
+        (dict(date="2026-12-01T00:00:00"), ["date"]),
+        (dict(date="2026-12-01\n"), ["date"]),
+        (dict(date="٢٠٢٦-١٢-٠١"), ["date"]),  # digits, but not ASCII ones
+        (dict(date="2026-12-01", seats=0), ["seats"]),
+        (dict(date="2026-12-01", seats=11), ["seats"]),
+        (dict(date="2026-12-01", seats="2.5"), ["seats"]),
+        (dict(seats=""), ["seats"]),
+        (dict(date="2026-12-01", sauna=1), ["sauna"]),
+    ],
+    ids=[
+        "month-13",
+        "day-32",
+        "short",
+        "dotted",
+        "empty",
+        "datetime",
+        "newline",
+        "non-ascii",
+        "seats-0",
+        "seats-11",
+        "seats-fraction",
+        "seats-empty",
+        "unknown",
+    ],
+)
 def test_a_malformed_value_is_422_and_nothing_is_written(anon, pg, params, fields):
     before = written(pg)
     r = anon.get("/api/windows", params=params)

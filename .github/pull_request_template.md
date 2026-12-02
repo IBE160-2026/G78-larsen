@@ -17,6 +17,7 @@
 ## Kvalitetssikring
 
 - [ ] Tester skrevet og kjørt (`uv run pytest`):
+- [ ] `uv run ruff check .` og `uv run ruff format --check .` er grønne (CI kjører dem også)
 - [ ] Input validert på serveren, ingen hemmeligheter i koden
 - [ ] Gjennomgått av meg selv (diff lest linje for linje)
 - Feil funnet i KI-generert kode og hvordan de ble rettet:

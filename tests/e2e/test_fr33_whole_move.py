@@ -66,9 +66,12 @@ def _slot(page: Page, reference: str):
 
 
 def _state(db, reference: str) -> tuple:
-    row = db.execute("SELECT b.status, b.version, b.window_id, b.sauna_id, "
-                     "(SELECT (wb.window_id, wb.sauna_id)::text FROM whole_bookings wb WHERE wb.booking_id = b.id) "
-                     "FROM bookings b WHERE b.reference = %s", (reference,)).fetchone()
+    row = db.execute(
+        "SELECT b.status, b.version, b.window_id, b.sauna_id, "
+        "(SELECT (wb.window_id, wb.sauna_id)::text FROM whole_bookings wb WHERE wb.booking_id = b.id) "
+        "FROM bookings b WHERE b.reference = %s",
+        (reference,),
+    ).fetchone()
     db.rollback()
     return row
 
@@ -183,8 +186,9 @@ def test_a_guest_moves_a_private_sauna_with_the_keyboard_alone(page: Page, brows
         group = _group(admin, target)
         group.locator("tr.booking-row").filter(has_text=reference).wait_for()
         history = _norm(group.locator("tr.booking-history").inner_text())
-        assert re.fullmatch(rf"Moved on \d\d\.\d\d\.\d{{4}} \d\d:\d\d from Kajo {SESSION} to Kajo {SESSION}",
-                            history), history
+        assert re.fullmatch(
+            rf"Moved on \d\d\.\d\d\.\d{{4}} \d\d:\d\d from Kajo {SESSION} to Kajo {SESSION}", history
+        ), history
         assert f"{target['start'][11:16]}–{target['end'][11:16]}" in history.split(" to Kajo ")[1]
         assert _group(admin, current).locator("tr.booking-row").filter(has_text=reference).count() == 0
         a11y.check_axe(admin)
@@ -193,13 +197,14 @@ def test_a_guest_moves_a_private_sauna_with_the_keyboard_alone(page: Page, brows
 
     # Caddy marks the step and the move list noindex and no referrer
     with httpx.Client(base_url=base_url, verify=trust.context(), timeout=30) as c:
-        for path in (f"/manage/{reference}/move-sauna",
-                     f"/api/manage/{reference}/whole/move-list?date={current['date']}"):
+        for path in (
+            f"/manage/{reference}/move-sauna",
+            f"/api/manage/{reference}/whole/move-list?date={current['date']}",
+        ):
             r = c.get(path)
             assert r.headers.get("x-robots-tag") == "noindex", path
             assert r.headers.get("referrer-policy") == "no-referrer", path
     assert link not in stack.compose("logs", "--no-color").stdout
-
 
 
 def test_a_refusal_price_differs_gives_the_reason_and_changes_nothing(page: Page, base_url, db, made):
@@ -253,15 +258,17 @@ def test_a_refusal_sauna_unavailable_gives_the_reason_and_drops_the_pair(page: P
     try:
         _open_step_by_keyboard(page, base_url, reference)
         _choose(page, current["date"], kajo["id"], target["id"])
-        db.execute("INSERT INTO blocks (sauna_id, during) SELECT %s, during FROM windows WHERE id = %s",
-                   (kajo["id"], target["id"]))
+        db.execute(
+            "INSERT INTO blocks (sauna_id, during) SELECT %s, during FROM windows WHERE id = %s",
+            (kajo["id"], target["id"]),
+        )
         db.commit()
         before = _state(db, reference)
         a11y.tab_to(page, page.get_by_role("button", name="Move booking"))
         a11y.press(page, "Enter")
         notice = page.locator(".move-notice .notice", has_text="can no longer be booked")
         notice.wait_for()
-        assert _norm(notice.inner_text()) ==             "This sauna can no longer be booked for this session. Nothing has changed."
+        assert _norm(notice.inner_text()) == "This sauna can no longer be booked for this session. Nothing has changed."
         # the date's list is read again: the pair is gone, nothing is chosen, no confirming step
         page.locator("section.confirming-step").wait_for(state="detached")
         page.locator(f"#pair-{kajo['id']}-{current['id']}").wait_for()  # the list is shown again
@@ -271,8 +278,10 @@ def test_a_refusal_sauna_unavailable_gives_the_reason_and_drops_the_pair(page: P
         a11y.check_axe(page)
     finally:
         db.rollback()
-        db.execute("DELETE FROM blocks WHERE sauna_id = %s AND during = (SELECT during FROM windows WHERE id = %s)",
-                   (kajo["id"], target["id"]))
+        db.execute(
+            "DELETE FROM blocks WHERE sauna_id = %s AND during = (SELECT during FROM windows WHERE id = %s)",
+            (kajo["id"], target["id"]),
+        )
         db.commit()
 
 
@@ -297,7 +306,8 @@ def test_a_stale_version_renews_the_move_step_with_a_new_key(page: Page, base_ur
     assert _norm(changed.inner_text()) == "This booking was changed in the meantime. Check it and choose again."
     page.wait_for_function(
         f"(old) => {{ const k = sessionStorage.getItem('draft:change:{reference}:move'); return !!k && k !== old; }}",
-        arg=first_key)
+        arg=first_key,
+    )
     assert page.locator("input[name=pair]:checked").count() == 0
     assert page.locator("#saunas").count() == 0  # the date is asked again
     assert page.locator("section.confirming-step").count() == 0
@@ -323,10 +333,13 @@ def test_after_the_72_hour_cutoff_the_move_step_gives_the_reason(page: Page, bas
     reference = paid["booking"]["reference"]
     made.append(reference)
     with psycopg.connect(db_url(stack)) as c:
-        start = c.execute("SELECT lower(w.during) FROM bookings b JOIN windows w ON w.id = b.window_id "
-                          "WHERE b.reference = %s", (reference,)).fetchone()[0]
-        shift = c.execute("SELECT %s::timestamptz - interval '72 hours' + interval '1 minute' - app_now()",
-                          (start,)).fetchone()[0]
+        start = c.execute(
+            "SELECT lower(w.during) FROM bookings b JOIN windows w ON w.id = b.window_id WHERE b.reference = %s",
+            (reference,),
+        ).fetchone()[0]
+        shift = c.execute(
+            "SELECT %s::timestamptz - interval '72 hours' + interval '1 minute' - app_now()", (start,)
+        ).fetchone()[0]
         c.execute("UPDATE clock SET off = off + %s", (shift,))
         c.execute("UPDATE sessions SET expires_at = expires_at + %s WHERE expires_at <> 'infinity'", (shift,))
         c.commit()

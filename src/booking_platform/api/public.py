@@ -10,8 +10,19 @@ from fastapi import APIRouter, Depends, Header, Query, Request, Response
 
 from ..services import booking, holds, sessions, venue, voucher, whole, windows
 from .deps import COOKIE, current_session, require_session, set_session_cookie
-from .schemas import (BookingIn, BookingResult, HoldIn, PrivateSaunasQuery, SessionIn, VenueOut, VoucherQuoteIn,
-                      VoucherQuoteOut, WholeBookingIn, WholeQuoteIn, WindowsQuery)
+from .schemas import (
+    BookingIn,
+    BookingResult,
+    HoldIn,
+    PrivateSaunasQuery,
+    SessionIn,
+    VenueOut,
+    VoucherQuoteIn,
+    VoucherQuoteOut,
+    WholeBookingIn,
+    WholeQuoteIn,
+    WindowsQuery,
+)
 
 router = APIRouter(prefix="/api", redirect_slashes=False)
 
@@ -67,16 +78,35 @@ def release_hold(window_id: int, s: sessions.Session = Depends(require_session))
 
 
 @router.post("/bookings", status_code=201, response_model=BookingResult)
-def book(body: BookingIn, idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
-         s: sessions.Session = Depends(require_session)):
+def book(
+    body: BookingIn,
+    idempotency_key: Annotated[uuid.UUID, Header(alias="Idempotency-Key")],
+    s: sessions.Session = Depends(require_session),
+):
     """Pay and create a Booking (FR-5, FR-6, FR-9): a Seat booking (`kind` `seats` or left out), or a Whole-sauna
     booking (`kind: 'whole'` with `sauna_id`, FR-29, Story 5.2). The `Idempotency-Key` UUID is required (AD-9): a
     repeat from the same session with the same request returns the first outcome (201 again) and writes nothing."""
     if isinstance(body, WholeBookingIn):
-        return whole.create(s.id, body.window_id, body.sauna_id, body.name, body.email, idempotency_key,
-                            voucher_code=body.voucher_code, voucher_part=body.voucher_part_ore)
-    return booking.create(s.id, body.window_id, body.seats, body.name, body.email, idempotency_key,
-                          voucher_code=body.voucher_code, voucher_part=body.voucher_part_ore)
+        return whole.create(
+            s.id,
+            body.window_id,
+            body.sauna_id,
+            body.name,
+            body.email,
+            idempotency_key,
+            voucher_code=body.voucher_code,
+            voucher_part=body.voucher_part_ore,
+        )
+    return booking.create(
+        s.id,
+        body.window_id,
+        body.seats,
+        body.name,
+        body.email,
+        idempotency_key,
+        voucher_code=body.voucher_code,
+        voucher_part=body.voucher_part_ore,
+    )
 
 
 @router.post("/vouchers/quote", response_model=VoucherQuoteOut)
@@ -95,4 +125,3 @@ def confirmation(reference: str, s: sessions.Session | None = Depends(current_se
     """The Booking and the email as sent, for the paying session only (FR-8, AD-12). Any other session, no session,
     and an unknown or malformed reference get the same `404 not_found` (FR-20 RB-4)."""
     return booking.confirmation(s.id if s else None, reference)
-

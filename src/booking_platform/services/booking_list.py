@@ -35,24 +35,64 @@ def day(date: dt.date | None = None) -> dict:
         rows = q.bookings_on(c, chosen)
         changes = history.of_bookings(c, [r[0] for r in rows], tz)
         per_window: dict[int, list[dict]] = {}
-        for (bid, wid, reference, name, email, seats, total_ore, created_at, status, cancelled_at, cause,
-             remedy, kind, sauna_id, sauna_name) in rows:
+        for (
+            bid,
+            wid,
+            reference,
+            name,
+            email,
+            seats,
+            total_ore,
+            created_at,
+            status,
+            cancelled_at,
+            cause,
+            remedy,
+            kind,
+            sauna_id,
+            sauna_name,
+        ) in rows:
             per_window.setdefault(wid, []).append(
-                {"reference": reference, "kind": kind, "name": name, "email": email, "seats": seats,
-                 "sauna": None if sauna_id is None else {"id": sauna_id, "name": sauna_name}, "total_ore": total_ore,
-                 "created_at": created_at.astimezone(tz).isoformat(), "status": status,
-                 "cancelled_at": None if cancelled_at is None else cancelled_at.astimezone(tz).isoformat(),
-                 "cancel_cause": cause, "cancel_remedy": remedy, "history": changes[bid]})
+                {
+                    "reference": reference,
+                    "kind": kind,
+                    "name": name,
+                    "email": email,
+                    "seats": seats,
+                    "sauna": None if sauna_id is None else {"id": sauna_id, "name": sauna_name},
+                    "total_ore": total_ore,
+                    "created_at": created_at.astimezone(tz).isoformat(),
+                    "status": status,
+                    "cancelled_at": None if cancelled_at is None else cancelled_at.astimezone(tz).isoformat(),
+                    "cancel_cause": cause,
+                    "cancel_remedy": remedy,
+                    "history": changes[bid],
+                }
+            )
         placement: dict[int, list[dict]] = {}
         for wid, sauna_id, sauna_name, capacity, state, seats, reference in q.placement_on(c, chosen):
             placement.setdefault(wid, []).append(
-                {"sauna": {"id": sauna_id, "name": sauna_name}, "capacity": capacity, "state": state,
-                 "seats": seats, "reference": reference})
+                {
+                    "sauna": {"id": sauna_id, "name": sauna_name},
+                    "capacity": capacity,
+                    "state": state,
+                    "seats": seats,
+                    "reference": reference,
+                }
+            )
         windows = [
-            {"id": wid, "start": start.astimezone(tz).isoformat(), "end": end.astimezone(tz).isoformat(),
-             "seat_capacity": capacity, "seats_booked": booked, "seats_left": left,
-             "bookings": per_window.get(wid, []), "placement": placement.get(wid, [])}
-            for wid, start, end, capacity, booked, left in q.windows_on(c, chosen)]
+            {
+                "id": wid,
+                "start": start.astimezone(tz).isoformat(),
+                "end": end.astimezone(tz).isoformat(),
+                "seat_capacity": capacity,
+                "seats_booked": booked,
+                "seats_left": left,
+                "bookings": per_window.get(wid, []),
+                "placement": placement.get(wid, []),
+            }
+            for wid, start, end, capacity, booked, left in q.windows_on(c, chosen)
+        ]
         return {"today": today.isoformat(), "date": chosen.isoformat(), "windows": windows}
 
     return db.run(work)

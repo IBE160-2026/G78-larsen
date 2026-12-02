@@ -43,8 +43,16 @@ class VenueFacts(_Strict):
 
     def row(self) -> tuple:
         """The values in `db.venue.VENUE_COLUMNS` order."""
-        return (self.name, self.address_lines, self.phone, self.email, self.opening_time, self.closing_time,
-                self.session_minutes, self.price_per_seat_ore)
+        return (
+            self.name,
+            self.address_lines,
+            self.phone,
+            self.email,
+            self.opening_time,
+            self.closing_time,
+            self.session_minutes,
+            self.price_per_seat_ore,
+        )
 
 
 class Sauna(_Strict):

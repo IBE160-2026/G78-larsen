@@ -1,5 +1,5 @@
-"""FR-31 / AD-26 / AD-31 (Story 5.5 part 1): Placement holds under any sequence of booking actions — the Hypothesis model
-test.
+"""FR-31 / AD-26 / AD-31 (Story 5.5 part 1): Placement holds under any sequence of booking actions — the Hypothesis
+model test.
 
 One `RuleBasedStateMachine` calls `services` in-process against the real PostgreSQL test database (no HTTP, no threads,
 no test-only endpoint). Its rules are every action that changes Placement: the Seat booking, the Whole-sauna booking,
@@ -19,8 +19,8 @@ Each example draws its starting clock from `STARTS`: before both Cutoffs, betwee
 or past both, each far from every time edge of the Windows (start, Booking deadline, both Cutoffs, horizon, Release
 time), so every `default` run meets `cutoff_passed`. Only the clock rule moves it afterwards, in whole hours, so it may
 cross a Cutoff (every Change on that Window then is `cutoff_passed`) but never a Window start, a Booking deadline or the
-Windows' Release time (it stops at `LAST`). Every Cutoff lies on :00 or :30 and the clock on :50, so the few seconds of real time that pass never decide a
-Cutoff.
+Windows' Release time (it stops at `LAST`). Every Cutoff lies on :00 or :30 and the clock on :50, so the few seconds of
+real time that pass never decide a Cutoff.
 
 Settings come from the Hypothesis profile (`tests/conftest.py`: `default`, or `thorough` with `HYPOTHESIS_PROFILE`).
 """
@@ -35,8 +35,14 @@ import psycopg
 import pytest
 from hypothesis import settings
 from hypothesis import strategies as st
-from hypothesis.stateful import RuleBasedStateMachine, initialize, invariant, precondition, rule, \
-    run_state_machine_as_test
+from hypothesis.stateful import (
+    RuleBasedStateMachine,
+    initialize,
+    invariant,
+    precondition,
+    rule,
+    run_state_machine_as_test,
+)
 
 from booking_platform import config, db
 from booking_platform.db import changes as cq
@@ -51,7 +57,8 @@ FILL = sorted(CAPACITY.items())  # (sauna_id, capacity) in Fill order (= Sauna i
 CUTOFF = {"seats": dt.timedelta(hours=12), "whole": dt.timedelta(hours=72)}  # the seeded Settings
 STARTS = [
     win_start(0) - dt.timedelta(days=4, minutes=10),  # 2026-11-27 08:50Z: 24 h before the first 72-hour Cutoff
-    win_start(0) - dt.timedelta(hours=24, minutes=10),  # 2026-11-30 08:50Z: past both 72-hour, 12 h before a 12-hour one
+    win_start(0)
+    - dt.timedelta(hours=24, minutes=10),  # 2026-11-30 08:50Z: past both 72-hour, 12 h before a 12-hour one
     win_start(0) - dt.timedelta(hours=8, minutes=10),  # 2026-12-01 00:50Z: past every Cutoff of both Windows
 ]
 LAST = win_start(0) - dt.timedelta(hours=5, minutes=10)  # 2026-12-01 03:50Z: before 06:00 Oslo Release and every start
@@ -63,6 +70,7 @@ _pg: psycopg.Connection | None = None  # the machine's raw connection, opened in
 @dataclass
 class Shadow:
     """One Booking as the model sees it."""
+
     kind: str  # "seats" or "whole"
     window: int
     seats: int | None  # a Seat booking's Seats
@@ -126,7 +134,9 @@ class PlacementModel(RuleBasedStateMachine):
         return b.window if other == 0 else next(w for w in WINDOWS if w != b.window)
 
     def pick(self, kind: str, i: int, min_seats: int = 1) -> tuple[int, Shadow]:
-        ids = sorted(bid for bid, b in self.active.items() if b.kind == kind and (kind == "whole" or b.seats >= min_seats))
+        ids = sorted(
+            bid for bid, b in self.active.items() if b.kind == kind and (kind == "whole" or b.seats >= min_seats)
+        )
         bid = ids[i % len(ids)]
         return bid, self.active[bid]
 
@@ -163,8 +173,10 @@ class PlacementModel(RuleBasedStateMachine):
     @rule(wid=st.sampled_from(WINDOWS), seats=st.integers(1, 10))
     def book_seats(self, wid, seats):
         expected = "no_seat_free" if self.seats_left(wid) < seats else None
-        out = self.call(expected, lambda: booking.create(self.session_id, wid, seats, "Model Guest", "model@example.com",
-                                                         uuid.uuid4()))
+        out = self.call(
+            expected,
+            lambda: booking.create(self.session_id, wid, seats, "Model Guest", "model@example.com", uuid.uuid4()),
+        )
         if out is not None:
             ref = out["booking"]["reference"]
             self.active[self.id_of(ref)] = Shadow("seats", wid, seats, None, ref)
@@ -172,8 +184,9 @@ class PlacementModel(RuleBasedStateMachine):
     @rule(wid=st.sampled_from(WINDOWS), sid=st.sampled_from(sorted(CAPACITY)))
     def book_whole(self, wid, sid):
         expected = None if self.bookable(wid, sid) else "sauna_unavailable"
-        out = self.call(expected, lambda: whole.create(self.session_id, wid, sid, "Model Group", "group@example.com",
-                                                       uuid.uuid4()))
+        out = self.call(
+            expected, lambda: whole.create(self.session_id, wid, sid, "Model Group", "group@example.com", uuid.uuid4())
+        )
         if out is not None:
             ref = out["booking"]["reference"]
             self.active[self.id_of(ref)] = Shadow("whole", wid, None, sid, ref)
@@ -190,8 +203,9 @@ class PlacementModel(RuleBasedStateMachine):
         else:
             expected = None
         self.grant(bid)
-        out = self.call(expected, lambda: change.move(self.session_id, bid, b.reference, wid, seats, b.version,
-                                                      uuid.uuid4()))
+        out = self.call(
+            expected, lambda: change.move(self.session_id, bid, b.reference, wid, seats, b.version, uuid.uuid4())
+        )
         if out is None:
             return
         b.version += 1
@@ -219,8 +233,9 @@ class PlacementModel(RuleBasedStateMachine):
     def _voucher(self, bid: int, b: Shadow, seats: int):
         expected = None if self.change_allowed(b) else "cutoff_passed"
         self.grant(bid)
-        out = self.call(expected, lambda: change.voucher(self.session_id, bid, b.reference, seats, b.version,
-                                                         uuid.uuid4()))
+        out = self.call(
+            expected, lambda: change.voucher(self.session_id, bid, b.reference, seats, b.version, uuid.uuid4())
+        )
         if out is None:
             return
         b.version += 1
@@ -246,8 +261,9 @@ class PlacementModel(RuleBasedStateMachine):
     # ------------------------------------------------------------------ rules: Whole-sauna Changes (FR-33)
 
     @precondition(lambda self: self.has("whole"))
-    @rule(i=st.integers(0, 1000), other=st.integers(0, 3), own_sauna=st.booleans(),
-          sid=st.sampled_from(sorted(CAPACITY)))
+    @rule(
+        i=st.integers(0, 1000), other=st.integers(0, 3), own_sauna=st.booleans(), sid=st.sampled_from(sorted(CAPACITY))
+    )
     def whole_move(self, i, other, own_sauna, sid):
         bid, b = self.pick("whole", i)
         wid = self.target(b, other)
@@ -264,8 +280,9 @@ class PlacementModel(RuleBasedStateMachine):
         else:
             expected = None
         self.grant(bid)
-        out = self.call(expected, lambda: change.whole_move(self.session_id, bid, b.reference, wid, sid, b.version,
-                                                            uuid.uuid4()))
+        out = self.call(
+            expected, lambda: change.whole_move(self.session_id, bid, b.reference, wid, sid, b.version, uuid.uuid4())
+        )
         if out is None:
             return
         b.version += 1
@@ -278,8 +295,9 @@ class PlacementModel(RuleBasedStateMachine):
         bid, b = self.pick("whole", i)
         expected = None if self.change_allowed(b) else "cutoff_passed"
         self.grant(bid)
-        out = self.call(expected, lambda: change.whole_cancel(self.session_id, bid, b.reference, remedy, b.version,
-                                                              uuid.uuid4()))
+        out = self.call(
+            expected, lambda: change.whole_cancel(self.session_id, bid, b.reference, remedy, b.version, uuid.uuid4())
+        )
         if out is None:
             return
         del self.active[bid]
@@ -305,20 +323,31 @@ class PlacementModel(RuleBasedStateMachine):
     def store_equals_model(self):
         _pg.rollback()
         try:
-            rows = _pg.execute("SELECT id, kind, window_id, seats, sauna_id, version FROM bookings "
-                               "WHERE status = 'active'").fetchall()
+            rows = _pg.execute(
+                "SELECT id, kind, window_id, seats, sauna_id, version FROM bookings WHERE status = 'active'"
+            ).fetchall()
             capacity_rows = _pg.execute("SELECT booking_id, window_id, sauna_id FROM whole_bookings").fetchall()
-            seats_per_window = dict(_pg.execute("SELECT window_id, SUM(seats)::int FROM bookings WHERE kind = 'seats' "
-                                                "AND status = 'active' GROUP BY window_id").fetchall())
+            seats_per_window = dict(
+                _pg.execute(
+                    "SELECT window_id, SUM(seats)::int FROM bookings WHERE kind = 'seats' "
+                    "AND status = 'active' GROUP BY window_id"
+                ).fetchall()
+            )
             # the Window row's stored counters, kept by the store's triggers (AD-2)
-            counters = {w: (booked, cap) for w, booked, cap in _pg.execute(
-                "SELECT id, booked, seat_capacity FROM windows WHERE id = ANY(%s)", (WINDOWS,))}
+            counters = {
+                w: (booked, cap)
+                for w, booked, cap in _pg.execute(
+                    "SELECT id, booked, seat_capacity FROM windows WHERE id = ANY(%s)", (WINDOWS,)
+                )
+            }
         finally:
             _pg.rollback()
         assert {r[0]: r[1:] for r in rows} == {
-            bid: (b.kind, b.window, b.seats, b.sauna, b.version) for bid, b in self.active.items()}
+            bid: (b.kind, b.window, b.seats, b.sauna, b.version) for bid, b in self.active.items()
+        }
         assert sorted(capacity_rows) == sorted(
-            (bid, b.window, b.sauna) for bid, b in self.active.items() if b.kind == "whole")
+            (bid, b.window, b.sauna) for bid, b in self.active.items() if b.kind == "whole"
+        )
         for wid in WINDOWS:
             assert seats_per_window.get(wid, 0) == self.booked(wid)
             assert counters[wid] == (self.booked(wid), open_capacity(FILL, self.whole_in(wid))), (wid, counters[wid])
@@ -330,7 +359,8 @@ class PlacementModel(RuleBasedStateMachine):
             rows = _pg.execute(
                 "SELECT b.id, b.status, b.cancel_remedy, b.total_ore, COALESCE(SUM(CASE WHEN p.direction = 'charge' "
                 "THEN p.amount_ore ELSE -p.amount_ore END), 0)::bigint FROM bookings b "
-                "LEFT JOIN payments p ON p.booking_id = b.id GROUP BY b.id").fetchall()
+                "LEFT JOIN payments p ON p.booking_id = b.id GROUP BY b.id"
+            ).fetchall()
             split = {bid: cq.has_split(_pg, bid) for bid, *_ in rows}
         finally:
             _pg.rollback()

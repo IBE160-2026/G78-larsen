@@ -19,11 +19,13 @@ def anonymise_bookings(c: psycopg.Connection) -> int:
     return c.execute(
         "UPDATE bookings b SET name = %(name)s, email = %(email)s "
         "WHERE (b.name <> %(name)s OR b.email <> %(email)s) AND retention_due(b.id)",
-        {"name": ANONYMISED_NAME, "email": ANONYMISED_EMAIL}).rowcount
+        {"name": ANONYMISED_NAME, "email": ANONYMISED_EMAIL},
+    ).rowcount
 
 
 def clear_emails(c: psycopg.Connection) -> int:
     """Set the recipient and body of every Outbox email of a due Booking to ''. Returns the rows changed."""
     return c.execute(
         "UPDATE outbox_emails o SET recipient = '', body = '' "
-        "WHERE o.booking_id IS NOT NULL AND (o.recipient <> '' OR o.body <> '') AND retention_due(o.booking_id)").rowcount
+        "WHERE o.booking_id IS NOT NULL AND (o.recipient <> '' OR o.body <> '') AND retention_due(o.booking_id)"
+    ).rowcount

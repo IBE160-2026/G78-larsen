@@ -1,5 +1,5 @@
-"""Request shapes (Conventions: Input), the Venue facts response and the Booking response. Every request model forbids unknown fields;
-Seats are 1 to 10 (FR-2)."""
+"""Request shapes (Conventions: Input), the Venue facts response and the Booking response. Every request model forbids
+unknown fields; Seats are 1 to 10 (FR-2)."""
 
 from __future__ import annotations
 
@@ -7,8 +7,19 @@ import datetime as dt
 import re
 from typing import Annotated, Literal
 
-from pydantic import (AwareDatetime, BaseModel, ConfigDict, Discriminator, Field, StrictStr, StringConstraints, Tag,
-                      ValidationInfo, field_validator, model_validator)
+from pydantic import (
+    AwareDatetime,
+    BaseModel,
+    ConfigDict,
+    Discriminator,
+    Field,
+    StrictStr,
+    StringConstraints,
+    Tag,
+    ValidationInfo,
+    field_validator,
+    model_validator,
+)
 
 INT4_MAX = 2_147_483_647
 Seats = Annotated[int, Field(ge=1, le=10)]
@@ -157,8 +168,12 @@ class _BookingFields(Strict):
 
     window_id: Id
     name: Annotated[str, Field(min_length=1, max_length=100, pattern=r"^[^\x00-\x1f\x7f]+$")]
-    email: Annotated[str, Field(min_length=3, max_length=254,
-                                pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+\.[^@\s\x00-\x1f\x7f]+$")]
+    email: Annotated[
+        str,
+        Field(
+            min_length=3, max_length=254, pattern=r"^[^@\s\x00-\x1f\x7f]+@[^@\s\x00-\x1f\x7f]+\.[^@\s\x00-\x1f\x7f]+$"
+        ),
+    ]
     # A Voucher (FR-28, AD-30): one code and the quoted Voucher part, both or neither. Any string up to the shape cap is
     # accepted here; a code that is not usable is `409 voucher_invalid`, never a shape error.
     voucher_code: VoucherCode | None = None
@@ -188,8 +203,10 @@ class WholeBookingIn(_BookingFields):
     sauna_id: Id
 
 
-BookingIn = Annotated[Annotated[SeatBookingIn, Tag(KIND_TAG + "seats")] | Annotated[WholeBookingIn, Tag(KIND_TAG + "whole")],
-                      Discriminator(_kind_of)]
+BookingIn = Annotated[
+    Annotated[SeatBookingIn, Tag(KIND_TAG + "seats")] | Annotated[WholeBookingIn, Tag(KIND_TAG + "whole")],
+    Discriminator(_kind_of),
+]
 
 
 class SeatQuoteIn(Strict):
@@ -211,8 +228,10 @@ class WholeQuoteIn(Strict):
     sauna_id: Id
 
 
-VoucherQuoteIn = Annotated[Annotated[SeatQuoteIn, Tag(KIND_TAG + "seats")] | Annotated[WholeQuoteIn, Tag(KIND_TAG + "whole")],
-                           Discriminator(_kind_of)]
+VoucherQuoteIn = Annotated[
+    Annotated[SeatQuoteIn, Tag(KIND_TAG + "seats")] | Annotated[WholeQuoteIn, Tag(KIND_TAG + "whole")],
+    Discriminator(_kind_of),
+]
 
 
 class BlockIn(Strict):

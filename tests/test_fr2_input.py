@@ -21,22 +21,28 @@ def post(c, path: str, body: dict):
 
 def written(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM holds), (SELECT count(*) FROM bookings), "
-                     "(SELECT count(*) FROM blocks), (SELECT count(*) FROM marks)").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM holds), (SELECT count(*) FROM bookings), "
+        "(SELECT count(*) FROM blocks), (SELECT count(*) FROM marks)"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
 
 @pytest.mark.parametrize("path", ["/api/holds", "/api/bookings"])
-@pytest.mark.parametrize("body,fields", [
-    (dict(window_id=1, seats=0), ["seats"]),
-    (dict(window_id=1, seats=11), ["seats"]),
-    (dict(window_id=1, seats=-3), ["seats"]),
-    (dict(window_id=1, seats=2.5), ["seats"]),
-    (dict(window_id=1), ["seats"]),
-    (dict(window_id=1, seats=2, session_id="mine"), ["session_id"]),  # the slice's client-chosen id is gone
-    (dict(window_id=1, seats=2, extra=True), ["extra"]),
-], ids=["zero", "eleven", "negative", "fraction", "missing", "session_id", "extra"])
+@pytest.mark.parametrize(
+    "body,fields",
+    [
+        (dict(window_id=1, seats=0), ["seats"]),
+        (dict(window_id=1, seats=11), ["seats"]),
+        (dict(window_id=1, seats=-3), ["seats"]),
+        (dict(window_id=1, seats=2.5), ["seats"]),
+        (dict(window_id=1), ["seats"]),
+        (dict(window_id=1, seats=2, session_id="mine"), ["session_id"]),  # the slice's client-chosen id is gone
+        (dict(window_id=1, seats=2, extra=True), ["extra"]),
+    ],
+    ids=["zero", "eleven", "negative", "fraction", "missing", "session_id", "extra"],
+)
 def test_seats_outside_1_to_10_and_unknown_fields_are_422(api, pg, path, body, fields):
     r = post(api, path, body)
     assert r.status_code == 422, r.text
@@ -74,14 +80,17 @@ def test_a_query_parameter_of_the_wrong_type_is_422(api):
     assert r.status_code == 422 and r.json() == {"detail": {"error": "invalid_input", "fields": ["window_id"]}}
 
 
-@pytest.mark.parametrize("path,body,fields", [
-    ("/api/holds", dict(window_id=2**31, seats=1), ["window_id"]),
-    ("/api/bookings", dict(window_id=0, seats=1), ["window_id"]),
-    ("/api/admin/marks", dict(window_id=1, sauna_id=2**31), ["sauna_id"]),
-    # the slice's `/api/admin/whole-bookings` entry, reshaped as the Whole-sauna booking (Story 5.2, AD-21)
-    ("/api/bookings", dict(kind="whole", window_id=2**63, sauna_id=1), ["window_id"]),
-    ("/api/bookings", dict(kind="whole", window_id=1, sauna_id=2**31), ["sauna_id"]),
-])
+@pytest.mark.parametrize(
+    "path,body,fields",
+    [
+        ("/api/holds", dict(window_id=2**31, seats=1), ["window_id"]),
+        ("/api/bookings", dict(window_id=0, seats=1), ["window_id"]),
+        ("/api/admin/marks", dict(window_id=1, sauna_id=2**31), ["sauna_id"]),
+        # the slice's `/api/admin/whole-bookings` entry, reshaped as the Whole-sauna booking (Story 5.2, AD-21)
+        ("/api/bookings", dict(kind="whole", window_id=2**63, sauna_id=1), ["window_id"]),
+        ("/api/bookings", dict(kind="whole", window_id=1, sauna_id=2**31), ["sauna_id"]),
+    ],
+)
 def test_an_id_outside_int4_is_422(api, admin, pg, path, body, fields):
     c = admin if path.startswith("/api/admin/") else api
     r = post(c, path, body)
@@ -90,16 +99,20 @@ def test_an_id_outside_int4_is_422(api, admin, pg, path, body, fields):
 
 
 def test_a_booking_deadline_outside_int4_is_422(admin):
-    r = admin.put("/api/admin/settings", json=dict(release_on=True, release_time="06:00",
-                                                   booking_deadline_minutes=-2**31))
+    r = admin.put(
+        "/api/admin/settings", json=dict(release_on=True, release_time="06:00", booking_deadline_minutes=-(2**31))
+    )
     assert r.status_code == 422 and r.json()["detail"]["fields"] == ["booking_deadline_minutes"]
 
 
-@pytest.mark.parametrize("start,end,fields", [
-    ("2026-12-01T09:00:00", "2026-12-01T10:30:00+00:00", ["start"]),  # naive and aware mixed
-    ("2026-12-01T09:00:00+00:00", "2026-12-01T10:30:00", ["end"]),
-    ("2026-12-01T09:00:00", "2026-12-01T10:30:00", ["end", "start"]),  # both naive
-])
+@pytest.mark.parametrize(
+    "start,end,fields",
+    [
+        ("2026-12-01T09:00:00", "2026-12-01T10:30:00+00:00", ["start"]),  # naive and aware mixed
+        ("2026-12-01T09:00:00+00:00", "2026-12-01T10:30:00", ["end"]),
+        ("2026-12-01T09:00:00", "2026-12-01T10:30:00", ["end", "start"]),  # both naive
+    ],
+)
 def test_block_times_need_an_offset(admin, pg, start, end, fields):
     r = admin.post("/api/admin/blocks", json=dict(sauna_id=1, start=start, end=end))
     assert r.status_code == 422 and r.json() == {"detail": {"error": "invalid_input", "fields": fields}}, r.text

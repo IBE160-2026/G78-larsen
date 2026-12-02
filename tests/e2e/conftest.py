@@ -49,9 +49,15 @@ def compose(*args: str, check: bool = True, env: dict[str, str] | None = None) -
     with `compose_env()` unless the caller passes its own `env`."""
     if ENV_FILE is None:
         raise RuntimeError("compose() is called before the stack fixture wrote its env file")
-    return subprocess.run(["docker", "compose", "-p", PROJECT, "--env-file", str(ENV_FILE), *args],
-                          cwd=ROOT, capture_output=True, text=True, check=check, timeout=900,
-                          env=compose_env() if env is None else env)
+    return subprocess.run(
+        ["docker", "compose", "-p", PROJECT, "--env-file", str(ENV_FILE), *args],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=check,
+        timeout=900,
+        env=compose_env() if env is None else env,
+    )
 
 
 def _free_ports(n: int) -> list[int]:
@@ -97,8 +103,7 @@ class Stack:
         """The stack's own database (compose project `booking_e2e`)."""
         return f"postgresql://postgres:booking@127.0.0.1:{self.db_port}/booking"
 
-    def compose(self, *args: str, check: bool = True,
-                env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
+    def compose(self, *args: str, check: bool = True, env: dict[str, str] | None = None) -> subprocess.CompletedProcess:
         """For tests: the same one helper (test modules do not import conftest)."""
         return compose(*args, check=check, env=env)
 
@@ -120,8 +125,10 @@ def stack(tmp_path_factory) -> Stack:
     os.chmod(switches, 0o755)  # AD-14: the backend container reads it as another user
     http_port, https_port, db_port = _free_ports(3)
     env_file = work / "e2e.env"
-    env_file.write_text(f"HTTP_PORT={http_port}\nHTTPS_PORT={https_port}\nDB_PORT={db_port}\n"
-                        f"SWITCHES_DIR={switches.as_posix()}\n", encoding="utf-8")
+    env_file.write_text(
+        f"HTTP_PORT={http_port}\nHTTPS_PORT={https_port}\nDB_PORT={db_port}\nSWITCHES_DIR={switches.as_posix()}\n",
+        encoding="utf-8",
+    )
     ENV_FILE = env_file
     s = Stack(http_port, https_port, db_port, switches)
     try:
@@ -167,8 +174,12 @@ def browser_context_args(browser_context_args: dict) -> dict:
 
 # The rows a test module added, deleted in one transaction in an order the foreign keys allow (`%(b)s`: the new
 # Bookings; `%(ch)s`: the Changes of those Bookings, and those of older Bookings that split Seats off into a new one).
-_ADDED = ("SELECT max(id) FROM bookings", "SELECT max(id) FROM holds", "SELECT max(id) FROM blocks",
-          "SELECT max(id) FROM marks")
+_ADDED = (
+    "SELECT max(id) FROM bookings",
+    "SELECT max(id) FROM holds",
+    "SELECT max(id) FROM blocks",
+    "SELECT max(id) FROM marks",
+)
 _REMOVE = (
     "DELETE FROM idempotency_keys WHERE booking_id = ANY(%(b)s) OR change_id = ANY(%(ch)s)",
     "DELETE FROM outbox_emails WHERE booking_id = ANY(%(b)s) OR change_id = ANY(%(ch)s)",
@@ -196,7 +207,11 @@ def module_leaves_no_rows(stack: Stack):
     yield
     with psycopg.connect(url) as c:  # one transaction: the Booking/capacity-row pairing is checked at COMMIT
         ids = [r[0] for r in c.execute("SELECT id FROM bookings WHERE id > %s", (b,)).fetchall()]
-        ch = [r[0] for r in c.execute("SELECT id FROM booking_changes WHERE booking_id = ANY(%s) "
-                                      "OR new_booking_id = ANY(%s)", (ids, ids)).fetchall()]
+        ch = [
+            r[0]
+            for r in c.execute(
+                "SELECT id FROM booking_changes WHERE booking_id = ANY(%s) OR new_booking_id = ANY(%s)", (ids, ids)
+            ).fetchall()
+        ]
         for sql in _REMOVE:
             c.execute(sql, {"b": ids, "ch": ch, "h": h, "bl": bl, "m": m})

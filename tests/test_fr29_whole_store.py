@@ -22,9 +22,11 @@ from psycopg import errors
 from conftest import raw_booking, raw_whole, set_clock, state, win_start
 
 REF = "upper(substr(md5(random()::text || clock_timestamp()::text), 1, 8))"
-WHOLE_BOOKING = ("INSERT INTO bookings (window_id, kind, sauna_id, reference, name, email, total_ore, cutoff) "
-                 f"VALUES (%s, 'whole', %s, {REF}, 'Raw Group', 'raw@example.com', 395000, interval '72 hours') "
-                 "RETURNING id")
+WHOLE_BOOKING = (
+    "INSERT INTO bookings (window_id, kind, sauna_id, reference, name, email, total_ore, cutoff) "
+    f"VALUES (%s, 'whole', %s, {REF}, 'Raw Group', 'raw@example.com', 395000, interval '72 hours') "
+    "RETURNING id"
+)
 
 
 def refused_at_commit(pg, statements, constraint: str) -> None:
@@ -44,8 +46,9 @@ def book_raw(pg, wid: int, seats: int) -> None:
 
 def whole_rows(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM whole_bookings), "
-                     "(SELECT count(*) FROM bookings WHERE kind = 'whole')").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM whole_bookings), (SELECT count(*) FROM bookings WHERE kind = 'whole')"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
@@ -55,30 +58,49 @@ def whole_rows(pg) -> tuple:
 
 def test_raw_whole_writes_a_paired_whole_sauna_booking(world, pg):
     bid = raw_whole(pg, 1, 4)
-    row = pg.execute("SELECT b.kind, b.seats, b.sauna_id, b.price_per_seat_ore, b.total_ore, b.cutoff, b.status, "
-                     "wb.window_id, wb.sauna_id FROM bookings b JOIN whole_bookings wb ON wb.booking_id = b.id "
-                     "WHERE b.id = %s", (bid,)).fetchone()
+    row = pg.execute(
+        "SELECT b.kind, b.seats, b.sauna_id, b.price_per_seat_ore, b.total_ore, b.cutoff, b.status, "
+        "wb.window_id, wb.sauna_id FROM bookings b JOIN whole_bookings wb ON wb.booking_id = b.id "
+        "WHERE b.id = %s",
+        (bid,),
+    ).fetchone()
     pg.rollback()
     assert row == ("whole", None, 4, None, 395000, dt.timedelta(hours=72), "active", 1, 4)
     assert state(pg)["real_cap"] == 29 and state(pg)["real_booked"] == 0  # a Whole-sauna booking takes no Seats
 
 
-@pytest.mark.parametrize("columns", [
-    "seats = 2",  # a Whole-sauna booking has no Seats
-    "sauna_id = NULL",  # and always a Sauna
-    "price_per_seat_ore = 25000",  # and no price per Seat
-])
+@pytest.mark.parametrize(
+    "columns",
+    [
+        "seats = 2",  # a Whole-sauna booking has no Seats
+        "sauna_id = NULL",  # and always a Sauna
+        "price_per_seat_ore = 25000",  # and no price per Seat
+    ],
+)
 def test_one_check_ties_kind_seats_sauna_and_price(world, pg, columns):
     bid = raw_whole(pg, 2, 4)
     refused_at_commit(pg, [(f"UPDATE bookings SET {columns} WHERE id = %s", (bid,))], "bookings_kind_shape")
 
 
 def test_a_seat_booking_has_1_to_10_seats_and_no_sauna(world, pg):
-    for values in ("1, 'seats', 11, NULL, 25000, 275000", "1, 'seats', 2, 4, 25000, 50000",
-                   "1, 'seats', 2, NULL, NULL, 50000", "1, 'other', NULL, 4, NULL, 50000"):
-        refused_at_commit(pg, [(
-            "INSERT INTO bookings (window_id, kind, seats, sauna_id, price_per_seat_ore, total_ore, reference, name, "
-            f"email) VALUES ({values}, {REF}, 'Raw', 'raw@example.com')", ())], "bookings_kind_shape")
+    for values in (
+        "1, 'seats', 11, NULL, 25000, 275000",
+        "1, 'seats', 2, 4, 25000, 50000",
+        "1, 'seats', 2, NULL, NULL, 50000",
+        "1, 'other', NULL, 4, NULL, 50000",
+    ):
+        refused_at_commit(
+            pg,
+            [
+                (
+                    "INSERT INTO bookings (window_id, kind, seats, sauna_id, price_per_seat_ore, total_ore, reference, "
+                    "name, "
+                    f"email) VALUES ({values}, {REF}, 'Raw', 'raw@example.com')",
+                    (),
+                )
+            ],
+            "bookings_kind_shape",
+        )
 
 
 # ------------------------------------------------------------------ pairing (AD-23); mutations no_pairing_*
@@ -91,20 +113,22 @@ def test_an_active_whole_sauna_booking_without_its_capacity_row_is_refused_at_co
 
 def test_a_booking_moved_without_its_capacity_row_is_refused_at_commit(world, pg):
     bid = raw_whole(pg, 1, 4)
-    refused_at_commit(pg, [("UPDATE bookings SET window_id = 2 WHERE id = %s", (bid,))],
-                      "whole_pairing")  # no_pairing_bookings
+    refused_at_commit(
+        pg, [("UPDATE bookings SET window_id = 2 WHERE id = %s", (bid,))], "whole_pairing"
+    )  # no_pairing_bookings
     refused_at_commit(pg, [("UPDATE bookings SET sauna_id = 3 WHERE id = %s", (bid,))], "whole_pairing")
 
 
 def test_a_capacity_row_with_another_window_or_sauna_is_refused_at_commit(world, pg):
     bid = raw_whole(pg, 1, 4)
-    refused_at_commit(pg, [("UPDATE whole_bookings SET sauna_id = 3 WHERE booking_id = %s", (bid,))],
-                      "whole_pairing")  # no_pairing_whole
-    refused_at_commit(pg, [("UPDATE whole_bookings SET window_id = 2 WHERE booking_id = %s", (bid,))],
-                      "whole_pairing")
+    refused_at_commit(
+        pg, [("UPDATE whole_bookings SET sauna_id = 3 WHERE booking_id = %s", (bid,))], "whole_pairing"
+    )  # no_pairing_whole
+    refused_at_commit(pg, [("UPDATE whole_bookings SET window_id = 2 WHERE booking_id = %s", (bid,))], "whole_pairing")
     b2 = pg.execute(WHOLE_BOOKING, (2, 3)).fetchone()[0]  # a row for another Window and Sauna than its Booking's
-    refused_at_commit(pg, [("INSERT INTO whole_bookings (window_id, sauna_id, booking_id) VALUES (2, 4, %s)", (b2,))],
-                      "whole_pairing")
+    refused_at_commit(
+        pg, [("INSERT INTO whole_bookings (window_id, sauna_id, booking_id) VALUES (2, 4, %s)", (b2,))], "whole_pairing"
+    )
     assert whole_rows(pg) == (1, 1)
 
 
@@ -121,8 +145,7 @@ def test_a_move_of_booking_and_row_together_is_accepted(world, pg):
 
 def test_a_capacity_row_of_a_cancelled_booking_is_refused_at_commit(world, pg):
     bid = raw_whole(pg, 1, 4)
-    cancel = ("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'block' "
-              "WHERE id = %s")
+    cancel = "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'block' WHERE id = %s"
     refused_at_commit(pg, [(cancel, (bid,))], "whole_pairing")  # no_pairing_bookings
     # the order of AD-23: the status first, then the row goes; the Sauna opens for Seats again
     pg.execute(cancel, (bid,))
@@ -136,13 +159,18 @@ def test_a_whole_sauna_booking_may_be_cancelled_by_the_guest_with_a_refund(world
     the capacity row) a Guest's cancellation with remedy `refund` commits; a Seat booking with the same values is
     still refused."""
     bid = raw_whole(pg, 1, 4)
-    cancel = ("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
-              "cancel_remedy = 'refund' WHERE id = %s")
+    cancel = (
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
+        "cancel_remedy = 'refund' WHERE id = %s"
+    )
     pg.execute(cancel, (bid,))
     pg.execute("DELETE FROM whole_bookings WHERE booking_id = %s", (bid,))
     pg.commit()
     assert pg.execute("SELECT status, cancel_cause, cancel_remedy FROM bookings WHERE id = %s", (bid,)).fetchone() == (
-        "cancelled", "guest", "refund")
+        "cancelled",
+        "guest",
+        "refund",
+    )
     pg.rollback()
     assert whole_rows(pg) == (0, 1) and state(pg)["real_cap"] == 44
     seat = pg.execute(raw_booking(1, 2) + " RETURNING id").fetchone()[0]
@@ -154,8 +182,10 @@ def test_a_cancelled_whole_sauna_booking_keeps_its_sauna(world, pg):
     """AD-7: 0013 adds `sauna_id` to 0012's frozen columns, so a cancelled Whole-sauna booking keeps the Sauna it
     named."""
     bid = raw_whole(pg, 1, 4)
-    pg.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'block' "
-               "WHERE id = %s", (bid,))
+    pg.execute(
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'block' WHERE id = %s",
+        (bid,),
+    )
     pg.execute("DELETE FROM whole_bookings WHERE booking_id = %s", (bid,))
     pg.commit()
     refused_at_commit(pg, [("UPDATE bookings SET sauna_id = 1 WHERE id = %s", (bid,))], "booking_cancelled_frozen")
@@ -176,15 +206,19 @@ def test_a_sauna_with_no_price_cannot_be_marked_whole_booking_only(world, pg):
 def test_a_capacity_row_of_a_seat_booking_is_refused_at_commit(world, pg):
     sid = pg.execute(raw_booking(2, 1) + " RETURNING id").fetchone()[0]
     pg.commit()
-    refused_at_commit(pg, [("INSERT INTO whole_bookings (window_id, sauna_id, booking_id) VALUES (2, 4, %s)", (sid,))],
-                      "whole_pairing")  # no_pairing_whole
+    refused_at_commit(
+        pg,
+        [("INSERT INTO whole_bookings (window_id, sauna_id, booking_id) VALUES (2, 4, %s)", (sid,))],
+        "whole_pairing",
+    )  # no_pairing_whole
     assert whole_rows(pg) == (0, 0)
 
 
 def test_deleting_the_capacity_row_of_an_active_booking_is_refused_at_commit(world, pg):
     bid = raw_whole(pg, 1, 4)
-    refused_at_commit(pg, [("DELETE FROM whole_bookings WHERE booking_id = %s", (bid,))],
-                      "whole_pairing")  # no_pairing_whole
+    refused_at_commit(
+        pg, [("DELETE FROM whole_bookings WHERE booking_id = %s", (bid,))], "whole_pairing"
+    )  # no_pairing_whole
     assert whole_rows(pg) == (1, 1) and state(pg)["real_cap"] == 29
 
 
@@ -194,13 +228,31 @@ def test_deleting_the_capacity_row_of_an_active_booking_is_refused_at_commit(wor
 def test_a_booking_never_changes_its_kind(world, pg):
     seat = pg.execute(raw_booking(2, 2) + " RETURNING id").fetchone()[0]
     pg.commit()
-    refused_at_commit(pg, [("UPDATE bookings SET kind = 'whole', seats = NULL, price_per_seat_ore = NULL, "
-                            "sauna_id = 4 WHERE id = %s", (seat,))], "booking_kind_fixed")
+    refused_at_commit(
+        pg,
+        [
+            (
+                "UPDATE bookings SET kind = 'whole', seats = NULL, price_per_seat_ore = NULL, "
+                "sauna_id = 4 WHERE id = %s",
+                (seat,),
+            )
+        ],
+        "booking_kind_fixed",
+    )
     bid = raw_whole(pg, 1, 4)
     # the capacity row goes in the same transaction, so only the kind can be refused
-    refused_at_commit(pg, [("DELETE FROM whole_bookings WHERE booking_id = %s", (bid,)),
-                           ("UPDATE bookings SET kind = 'seats', seats = 2, price_per_seat_ore = 25000, "
-                            "sauna_id = NULL WHERE id = %s", (bid,))], "booking_kind_fixed")
+    refused_at_commit(
+        pg,
+        [
+            ("DELETE FROM whole_bookings WHERE booking_id = %s", (bid,)),
+            (
+                "UPDATE bookings SET kind = 'seats', seats = 2, price_per_seat_ore = 25000, "
+                "sauna_id = NULL WHERE id = %s",
+                (bid,),
+            ),
+        ],
+        "booking_kind_fixed",
+    )
     assert pg.execute("SELECT kind FROM bookings ORDER BY id").fetchall() == [("seats",), ("whole",)]
     pg.rollback()
 
@@ -225,7 +277,10 @@ def _b3(pg):
 
 
 def _held(pg):
-    pg.execute("INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 20, NULL, app_now() + interval '5 minutes')")
+    pg.execute(
+        "INSERT INTO holds (window_id, seats, session_id, expires_at) VALUES (1, 20, NULL, app_now() + interval "
+        "'5 minutes')"
+    )
     pg.commit()
     return 3  # Kajo would take 3 of the 20 held Seats
 
@@ -242,8 +297,9 @@ def _blocked(pg):
     return 4
 
 
-@pytest.mark.parametrize("setup", [_h12, _b2, _b3, _held, _no_price, _blocked],
-                         ids=["H12", "B2", "B3", "held", "no_price", "blocked"])
+@pytest.mark.parametrize(
+    "setup", [_h12, _b2, _b3, _held, _no_price, _blocked], ids=["H12", "B2", "B3", "held", "no_price", "blocked"]
+)
 def test_the_store_refuses_a_capacity_row_whole_bookable_refuses(world, pg, setup):
     sauna = setup(pg)
     before = state(pg)
@@ -293,13 +349,16 @@ def test_a_marked_unreleased_sauna_needs_no_room_ahead(api, pg):
     assert whole_rows(pg) == (1, 1)
 
 
-# ------------------------------------------------------------------ FR-29 on UPDATE (AD-24); mutation no_whole_check_update
+# ------------------------------------------------------------------ FR-29 on UPDATE (AD-24); mutation
+# no_whole_check_update
 
 
 def _move(pg, bid: int, wid: int, sid: int) -> list:
     """A move in AD-23's write order: the Booking, then its capacity row with Window and Sauna together."""
-    return [("UPDATE bookings SET window_id = %s, sauna_id = %s WHERE id = %s", (wid, sid, bid)),
-            ("UPDATE whole_bookings SET window_id = %s, sauna_id = %s WHERE booking_id = %s", (wid, sid, bid))]
+    return [
+        ("UPDATE bookings SET window_id = %s, sauna_id = %s WHERE id = %s", (wid, sid, bid)),
+        ("UPDATE whole_bookings SET window_id = %s, sauna_id = %s WHERE booking_id = %s", (wid, sid, bid)),
+    ]
 
 
 def test_the_store_refuses_a_move_into_a_started_window_with_seat_bookings_h12(world, pg):
@@ -316,9 +375,14 @@ def test_the_store_refuses_a_move_onto_a_sauna_holding_seats_b2_b3(world, pg):
     bid = raw_whole(pg, 1, 4)
     refused_at_commit(pg, _move(pg, bid, 1, 3), "whole_bookable")  # B2: Kajo holds Seats
     refused_at_commit(pg, _move(pg, bid, 1, 1), "whole_bookable")  # B3: Rauha holds Seats
-    refused_at_commit(pg, [("UPDATE bookings SET sauna_id = 2 WHERE id = %s", (bid,)),
-                           ("UPDATE whole_bookings SET sauna_id = 2 WHERE booking_id = %s", (bid,))],
-                      "whole_bookable")  # the Sauna alone
+    refused_at_commit(
+        pg,
+        [
+            ("UPDATE bookings SET sauna_id = 2 WHERE id = %s", (bid,)),
+            ("UPDATE whole_bookings SET sauna_id = 2 WHERE booking_id = %s", (bid,)),
+        ],
+        "whole_bookable",
+    )  # the Sauna alone
     assert pg.execute("SELECT window_id, sauna_id FROM whole_bookings").fetchall() == [(1, 4)]
     pg.rollback()
     assert state(pg)["real_cap"] == 29

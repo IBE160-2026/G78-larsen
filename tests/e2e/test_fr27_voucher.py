@@ -24,8 +24,20 @@ from .test_fr26_move import db  # noqa: F401 (fixture)
 LINK = re.compile(r"(?m)^(https://\S+/manage#t=[A-Za-z0-9_-]{43})$")
 CODE = re.compile(r"(?m)^Code: ([0-9A-HJKMNP-TV-Z]{4}(?:-[0-9A-HJKMNP-TV-Z]{4}){3})$")
 NBSP = "\u00a0"
-MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October",
-          "November", "December"]
+MONTHS = [
+    "January",
+    "February",
+    "March",
+    "April",
+    "May",
+    "June",
+    "July",
+    "August",
+    "September",
+    "October",
+    "November",
+    "December",
+]
 WEEKDAYS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"]
 
 
@@ -39,8 +51,13 @@ def _long(d: dt.date) -> str:
 
 def _summary(page: Page) -> dict[str, str]:
     step = page.locator("section.confirming-step")
-    return dict(zip([_norm(t) for t in step.locator(".summary-row dt").all_inner_texts()],
-                    [_norm(t) for t in step.locator(".summary-row dd").all_inner_texts()]))
+    return dict(
+        zip(
+            [_norm(t) for t in step.locator(".summary-row dt").all_inner_texts()],
+            [_norm(t) for t in step.locator(".summary-row dd").all_inner_texts()],
+            strict=True,
+        )
+    )
 
 
 def _open_manage(page: Page, base_url: str, window: dict, seats: int) -> tuple[str, str]:
@@ -77,8 +94,9 @@ def _booking_list(browser, base_url: str, date: str):
 
 
 def _group(admin: Page, w: dict):
-    return admin.locator("section.session-group").filter(has=admin.get_by_role(
-        "heading", level=2, name=f"Session {w['start'][11:16]} to {w['end'][11:16]}"))
+    return admin.locator("section.session-group").filter(
+        has=admin.get_by_role("heading", level=2, name=f"Session {w['start'][11:16]} to {w['end'][11:16]}")
+    )
 
 
 def test_a_guest_gives_up_seats_for_a_voucher_with_the_keyboard_alone(page: Page, browser, base_url, stack):
@@ -104,12 +122,17 @@ def test_a_guest_gives_up_seats_for_a_voucher_with_the_keyboard_alone(page: Page
     step = page.locator("section.confirming-step")
     step.get_by_role("heading", name="What will happen").wait_for()
     rows = _summary(page)
-    assert rows == {"Seats given up": "1 seat", "Seats left in this booking": "1 seat", "Voucher value": "NOK 250",
-                    "Valid until": _long(last)}
+    assert rows == {
+        "Seats given up": "1 seat",
+        "Seats left in this booking": "1 seat",
+        "Voucher value": "NOK 250",
+        "Valid until": _long(last),
+    }
     assert list(rows) == ["Seats given up", "Seats left in this booking", "Voucher value", "Valid until"]
     assert [_norm(t) for t in step.locator(".move-note").all_inner_texts()] == [
         "No money is paid back. The voucher can pay for a new booking until it expires.",
-        "Nothing changes until you confirm."]
+        "Nothing changes until you confirm.",
+    ]
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
     page.set_viewport_size({"width": 1366, "height": 768})
@@ -175,10 +198,18 @@ def test_a_guest_gives_up_seats_for_a_voucher_with_the_keyboard_alone(page: Page
     page.get_by_role("heading", name="Manage booking").wait_for()
     page.locator(".manage-cancelled").wait_for()
     line = _norm(page.locator(".manage-cancelled").inner_text())
-    assert re.fullmatch(r"This booking was cancelled on \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\. You gave up all seats "
-                        r"for a voucher, which was sent by email\.", line), line
-    summary = dict(zip([_norm(t) for t in page.locator(".summary-row dt").all_inner_texts()],
-                       [_norm(t) for t in page.locator(".summary-row dd").all_inner_texts()]))
+    assert re.fullmatch(
+        r"This booking was cancelled on \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\. You gave up all seats "
+        r"for a voucher, which was sent by email\.",
+        line,
+    ), line
+    summary = dict(
+        zip(
+            [_norm(t) for t in page.locator(".summary-row dt").all_inner_texts()],
+            [_norm(t) for t in page.locator(".summary-row dd").all_inner_texts()],
+            strict=True,
+        )
+    )
     assert list(summary) == ["Date", "Session", "Seats given up"] and summary["Seats given up"] == "1 seat"
     assert page.get_by_role("link", name="Move seats").count() == 0
     assert page.get_by_role("link", name="Give up seats for a voucher").count() == 0
@@ -195,8 +226,10 @@ def test_a_guest_gives_up_seats_for_a_voucher_with_the_keyboard_alone(page: Page
         assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Voucher", cells[6]), cells[6]
         lines = [_norm(t) for t in _group(admin, window).locator("tr.booking-history").all_inner_texts()]
         assert len(lines) == 2 and all(x.startswith("Gave up 1 seat on ") for x in lines)
-        assert _norm(_group(admin, window).locator(".session-group-figures").inner_text()) == \
-            "Seat capacity 44 · Seats booked 0 · Seats left 44"
+        assert (
+            _norm(_group(admin, window).locator(".session-group-figures").inner_text())
+            == "Seat capacity 44 · Seats booked 0 · Seats left 44"
+        )
         a11y.check_axe(admin)
         a11y.no_horizontal_scroll(admin)
     finally:
@@ -234,27 +267,37 @@ def test_refusals_renew_the_step_and_a_cancelled_booking_shows_why(page: Page, b
     assert _norm(changed.inner_text()) == "This booking was changed in the meantime. Check it and choose again."
     # the step opens fresh with a new key and no Seat chosen
     page.wait_for_function(
-        f"(old) => {{ const k = sessionStorage.getItem('draft:change:{reference}:voucher'); return !!k && k !== old; }}",
-        arg=first_key)
+        f"(old) => {{ const k = sessionStorage.getItem('draft:change:{reference}:voucher'); "
+        "return !!k && k !== old; }",
+        arg=first_key,
+    )
     assert not page.locator("#seats-1").is_checked() and not page.locator("#seats-2").is_checked()
     assert page.locator("section.confirming-step").count() == 0
-    got = db.execute("SELECT seats, total_ore, status, version FROM bookings WHERE reference = %s",
-                     (reference,)).fetchall()
-    vouchers = db.execute("SELECT count(*) FROM vouchers v JOIN bookings b ON b.id = v.booking_id "
-                          "WHERE b.reference = %s", (reference,)).fetchone()[0]
+    got = db.execute(
+        "SELECT seats, total_ore, status, version FROM bookings WHERE reference = %s", (reference,)
+    ).fetchall()
+    vouchers = db.execute(
+        "SELECT count(*) FROM vouchers v JOIN bookings b ON b.id = v.booking_id WHERE b.reference = %s", (reference,)
+    ).fetchone()[0]
     db.rollback()
     assert got == [(2, 50000, "active", 1)] and vouchers == 0  # nothing has changed
 
     # cancelled in the store (all Seats given up elsewhere): a reload shows why, and no step
-    db.execute("UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
-               "cancel_remedy = 'voucher', version = version + 1 WHERE reference = %s", (reference,))
+    db.execute(
+        "UPDATE bookings SET status = 'cancelled', cancelled_at = app_now(), cancel_cause = 'guest', "
+        "cancel_remedy = 'voucher', version = version + 1 WHERE reference = %s",
+        (reference,),
+    )
     db.commit()
     page.goto(f"{base_url}/manage/{reference}/voucher")
     page.get_by_role("heading", level=1, name="Give up seats").wait_for()
     notice = page.locator(".notice", has_text="This booking was cancelled on")
     notice.wait_for()
-    assert re.fullmatch(r"This booking was cancelled on \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\. You gave up all seats "
-                        r"for a voucher, which was sent by email\.", _norm(notice.inner_text()))
+    assert re.fullmatch(
+        r"This booking was cancelled on \w+ \d{1,2} \w+ \d{4} at \d\d:\d\d\. You gave up all seats "
+        r"for a voucher, which was sent by email\.",
+        _norm(notice.inner_text()),
+    )
     assert page.locator("section.confirming-step").count() == 0
     assert page.locator("#seats").count() == 0
     a11y.check_axe(page)

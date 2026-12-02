@@ -33,45 +33,49 @@ def with_link_masked(body: str, base: str) -> str:
 
 def snapshot(pg) -> tuple:
     pg.rollback()
-    row = pg.execute("SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
-                     "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
-                     "(SELECT count(*) FROM sessions)").fetchone()
+    row = pg.execute(
+        "SELECT (SELECT count(*) FROM bookings), (SELECT count(*) FROM payments), "
+        "(SELECT count(*) FROM outbox_emails), (SELECT count(*) FROM idempotency_keys), "
+        "(SELECT count(*) FROM sessions)"
+    ).fetchone()
     pg.rollback()
     return tuple(row)
 
 
 def expected_body(reference: str, base: str) -> str:
-    return "\n".join([
-        "Booking confirmed",
-        "",
-        "Saunalöyly",
-        "Badstubrygga 4, 0000 Havbukta",
-        "+47 01 23 45 67",
-        "hello@saunaloyly.example",
-        "",
-        f"Booking reference: {reference}",
-        "Date: Tuesday 1 December 2026",
-        "Session: 11:30–13:00",
-        "Seats: 2",
-        "Total: NOK 500 incl. VAT",
-        "Email: guest@example.com",
-        "",
-        "Keep your booking reference and give it at reception when you arrive.",
-        "",
-        "Booking terms",
-        "A booking for a fixed date cannot be withdrawn.",
-        "Up to 12 hours before the session starts, you can move some or all seats to another session, or give them "
-        "up for a voucher. Money is not refunded.",
-        "If Saunalöyly cancels your session, you choose a refund or a voucher.",
-        "",
-        "Manage your booking",
-        LINK,
-        "",
-        "Before you come",
-        f"{base}/#before-you-come",
-        "",
-        "Simulated payment: no money moves",
-    ])
+    return "\n".join(
+        [
+            "Booking confirmed",
+            "",
+            "Saunalöyly",
+            "Badstubrygga 4, 0000 Havbukta",
+            "+47 01 23 45 67",
+            "hello@saunaloyly.example",
+            "",
+            f"Booking reference: {reference}",
+            "Date: Tuesday 1 December 2026",
+            "Session: 11:30–13:00",
+            "Seats: 2",
+            "Total: NOK 500 incl. VAT",
+            "Email: guest@example.com",
+            "",
+            "Keep your booking reference and give it at reception when you arrive.",
+            "",
+            "Booking terms",
+            "A booking for a fixed date cannot be withdrawn.",
+            "Up to 12 hours before the session starts, you can move some or all seats to another session, or give them "
+            "up for a voucher. Money is not refunded.",
+            "If Saunalöyly cancels your session, you choose a refund or a voucher.",
+            "",
+            "Manage your booking",
+            LINK,
+            "",
+            "Before you come",
+            f"{base}/#before-you-come",
+            "",
+            "Simulated payment: no money moves",
+        ]
+    )
 
 
 def test_the_email_follows_the_confirmation_layout(api, world, pg):
@@ -84,7 +88,8 @@ def test_the_email_follows_the_confirmation_layout(api, world, pg):
     stored = pg.execute("SELECT recipient, subject, body FROM outbox_emails").fetchall()
     pg.rollback()
     assert [(to, subject, with_link_masked(body, world)) for to, subject, body in stored] == [
-        ("guest@example.com", f"Booking confirmed: {ref}", expected_body(ref, world))]
+        ("guest@example.com", f"Booking confirmed: {ref}", expected_body(ref, world))
+    ]
     assert stored[0][2] == email["body"]  # the response shows the email as stored, link included
     assert "cannot be changed or refunded" not in stored[0][2]
 

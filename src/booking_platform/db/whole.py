@@ -28,7 +28,9 @@ def pairs_on(c: psycopg.Connection, date: dt.date, ignore_booking: int | None = 
         f"WHERE venue_date(w.id) = %(d)s AND {_BOOKABLE} AND (whole_bookable(w.id, s.id, %(b)s) "
         "  OR EXISTS (SELECT 1 FROM whole_bookings wb WHERE wb.booking_id = %(b)s AND wb.window_id = w.id "
         "             AND wb.sauna_id = s.id)) "
-        "ORDER BY s.fill_order, lower(w.during)", {"d": date, "b": ignore_booking}).fetchall()
+        "ORDER BY s.fill_order, lower(w.during)",
+        {"d": date, "b": ignore_booking},
+    ).fetchall()
 
 
 # ------------------------------------------------------------------ the Whole-sauna booking (Story 5.2)
@@ -37,12 +39,21 @@ def pairs_on(c: psycopg.Connection, date: dt.date, ignore_booking: int | None = 
 def price(c: psycopg.Connection, sauna_id: int) -> tuple[int | None] | None:
     """(whole_price_ore,) of a Sauna, the price NULL when it is not offered whole (not `bookable_whole`, or no price,
     AD-23); None for an unknown Sauna. Reads only, takes no lock."""
-    return c.execute("SELECT CASE WHEN bookable_whole THEN whole_price_ore END FROM saunas WHERE id = %s",
-                     (sauna_id,)).fetchone()
+    return c.execute(
+        "SELECT CASE WHEN bookable_whole THEN whole_price_ore END FROM saunas WHERE id = %s", (sauna_id,)
+    ).fetchone()
 
 
-def insert_booking(c: psycopg.Connection, reference: str, window_id: int, sauna_id: int, name: str, email: str,
-                   total_ore: int, session_id: int) -> int | None:
+def insert_booking(
+    c: psycopg.Connection,
+    reference: str,
+    window_id: int,
+    sauna_id: int,
+    name: str,
+    email: str,
+    total_ore: int,
+    session_id: int,
+) -> int | None:
     """Insert a Whole-sauna booking under `reference` (AD-23): `kind = 'whole'`, the Sauna, `seats` and
     `price_per_seat_ore` NULL, `total_ore` the Sauna's price. None when the reference is taken: `ON CONFLICT
     (reference) DO NOTHING`, so a clash neither raises nor aborts the transaction (AD-20). The time of booking and the
@@ -54,7 +65,8 @@ def insert_booking(c: psycopg.Connection, reference: str, window_id: int, sauna_
         "SELECT %s, %s, 'whole', %s, %s, %s, %s, %s, n, n, (SELECT cutoff_whole FROM settings) "
         "FROM (SELECT app_now() AS n) x "
         "ON CONFLICT (reference) DO NOTHING RETURNING id",
-        (reference, window_id, sauna_id, name, email, total_ore, session_id)).fetchone()
+        (reference, window_id, sauna_id, name, email, total_ore, session_id),
+    ).fetchone()
     return None if row is None else row[0]
 
 
@@ -62,8 +74,10 @@ def insert_capacity(c: psycopg.Connection, booking_id: int, window_id: int, saun
     """The Booking's capacity row in `whole_bookings`, after the Booking (AD-23's write order). `trg_check_whole`
     judges FR-29 here (`whole_bookable`), the capacity triggers recompute the Window (`booked_within_capacity`) and
     the `(window_id, sauna_id)` key refuses a second row for the pair."""
-    c.execute("INSERT INTO whole_bookings (window_id, sauna_id, booking_id) VALUES (%s, %s, %s)",
-              (window_id, sauna_id, booking_id))
+    c.execute(
+        "INSERT INTO whole_bookings (window_id, sauna_id, booking_id) VALUES (%s, %s, %s)",
+        (window_id, sauna_id, booking_id),
+    )
 
 
 def delete_capacity(c: psycopg.Connection, booking_id: int) -> None:
@@ -86,5 +100,7 @@ def move_capacity(c: psycopg.Connection, booking_id: int, window_id: int, sauna_
     """Move the Booking's capacity row with it, after the Booking (AD-23's write order), `window_id` and `sauna_id`
     together. `trg_check_whole` judges FR-29 with the row's own Booking ignored, the capacity triggers recompute both
     Windows (`booked_within_capacity`) and the `(window_id, sauna_id)` key refuses a pair booked whole meanwhile."""
-    c.execute("UPDATE whole_bookings SET window_id = %s, sauna_id = %s WHERE booking_id = %s",
-              (window_id, sauna_id, booking_id))
+    c.execute(
+        "UPDATE whole_bookings SET window_id = %s, sauna_id = %s WHERE booking_id = %s",
+        (window_id, sauna_id, booking_id),
+    )

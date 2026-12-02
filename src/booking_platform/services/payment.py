@@ -64,8 +64,9 @@ def refund(c: psycopg.Connection, booking_id: int) -> dict:
         q.insert_payment(c, booking_id, "refund", "card", card_ore)
     returned = None
     if voucher_ore > 0:
-        voucher_id, code, last = voucher.issue(c, booking_id, voucher_ore,
-                                               last_valid_date=vq.refund_last_valid_date(c, booking_id))
+        voucher_id, code, last = voucher.issue(
+            c, booking_id, voucher_ore, last_valid_date=vq.refund_last_valid_date(c, booking_id)
+        )
         q.insert_payment(c, booking_id, "refund", "voucher", voucher_ore, voucher_id)
         returned = {"id": voucher_id, "code": code, "value_ore": voucher_ore, "last_valid_date": last}
     return {"card_ore": card_ore, "voucher": returned}

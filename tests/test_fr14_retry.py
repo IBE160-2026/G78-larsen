@@ -45,8 +45,9 @@ def force_conflict(pg):
               RETURN NEW;
             END $$""")
         # "z_" so it fires after the store's own locking triggers: the conflict hits late in the unit of work.
-        pg.execute(f"CREATE TRIGGER z_force_conflict BEFORE INSERT ON {table} "
-                   "FOR EACH ROW EXECUTE FUNCTION force_conflict()")
+        pg.execute(
+            f"CREATE TRIGGER z_force_conflict BEFORE INSERT ON {table} FOR EACH ROW EXECUTE FUNCTION force_conflict()"
+        )
         pg.commit()
         installed.append(table)
 
@@ -76,7 +77,8 @@ def rows(pg, table: str) -> int:
 @pytest.mark.parametrize("sqlstate", ["40001", "40P01"], ids=["serialization_failure", "deadlock_detected"])
 @pytest.mark.parametrize("path,body,table", WRITES, ids=[w[2] for w in WRITES])
 def test_when_every_attempt_conflicts_the_guest_is_told_to_try_again_and_nothing_is_written(
-        api, admin, pg, force_conflict, path, body, table, sqlstate):
+    api, admin, pg, force_conflict, path, body, table, sqlstate
+):
     force_conflict(table, sqlstate, ALWAYS)
 
     r = (admin if path.startswith("/api/admin/") else api).post(path, json=body, headers=new_key())
@@ -84,7 +86,10 @@ def test_when_every_attempt_conflicts_the_guest_is_told_to_try_again_and_nothing
     assert r.status_code == 503 and r.json() == {"detail": {"error": "try_again"}}, r.text
     assert force_conflict.attempts() == db.RETRIES, "bounded: exactly RETRIES attempts, no more, no fewer"
     assert rows(pg, table) == 0
-    if table in ("bookings", "whole_bookings"):  # a Booking that never came: no row, charge, email or key (FR-12, FR-14)
+    if table in (
+        "bookings",
+        "whole_bookings",
+    ):  # a Booking that never came: no row, charge, email or key (FR-12, FR-14)
         assert [rows(pg, t) for t in ("bookings", "payments", "outbox_emails", "idempotency_keys")] == [0, 0, 0, 0]
 
 
