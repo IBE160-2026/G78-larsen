@@ -58,8 +58,8 @@
   --type-wordmark-line: 1.1;
   --type-wordmark-weight: 400;
   --type-wordmark-tracking: -0.01em;
-  --type-heading-xl-size: 44px;
-  --type-heading-xl-line: 1.12;
+  --type-heading-xl-size: 36px; /* Lisa, 2026-12-02: 1.5 x the 24 px subheadings (44 px before) */
+  --type-heading-xl-line: 1.25;
   --type-heading-xl-weight: 400;
   --type-heading-lg-size: 32px;
   --type-heading-lg-line: 1.2;

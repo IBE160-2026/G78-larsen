@@ -28,9 +28,9 @@ typography:
     letterSpacing: -0.01em
   heading-xl:
     fontFamily: Finlandica
-    fontSize: 44px
+    fontSize: 36px
     fontWeight: '400'
-    lineHeight: '1.12'
+    lineHeight: '1.25'
   heading-lg:
     fontFamily: Finlandica
     fontSize: 32px
@@ -330,7 +330,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Role | Token | Size / line height | Used for |
 |---|---|---|---|
 | Wordmark | `{typography.wordmark}` | 52 / 1.1, -0.01em | The name under the logo in the rail (option 25, 2026-12-02) |
-| Page and section heading | `{typography.heading-xl}` | 44 / 1.12 | "Book seats", "Before you come", "The saunas" |
+| Page and section heading | `{typography.heading-xl}` | 36 / 1.25 | "Book seats", "Before you come", "The saunas" (Lisa, 2026-12-02: 1.5 × the 24 px subheadings; 44 / 1.12 before) |
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
 | Lead | `{typography.lead}` | 24 / 1.45, weight 300 | Venue description under the hero (Lisa, 2026-12-02; 30 / 1.3 before) |
