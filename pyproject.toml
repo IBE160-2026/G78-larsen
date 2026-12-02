@@ -28,4 +28,28 @@ dev = [
     "hypothesis>=6.170.22",
     "pytest>=9.2.0",
     "pytest-playwright>=0.10.0",
+    "ruff>=0.17.6",
 ]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+# Python only: ruff 0.17 would otherwise also format the code blocks in the Markdown docs and logs
+include = ["*.py", "*.pyi"]
+# BMAD's and Claude Code's own skill scripts are installed tooling, not the platform's code
+extend-exclude = [".claude", "_bmad"]
+
+[tool.ruff.lint]
+# pycodestyle, Pyflakes, isort, bugbear and pyupgrade
+select = ["E", "W", "F", "I", "B", "UP"]
+
+[tool.ruff.lint.flake8-bugbear]
+# FastAPI's dependency markers are meant to be called in argument defaults
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Query", "fastapi.Header", "fastapi.Cookie", "fastapi.Body"]
+
+[tool.ruff.lint.per-file-ignores]
+# F811: pytest fixtures are imported from another test module and then named as parameters.
+# B023: every lambda built in a race loop runs inside `parallel()` in the same iteration, so it sees that
+# iteration's values.
+"tests/**" = ["F811", "B023"]
