@@ -68,6 +68,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etterpå, på lerretet: nr. 25–31, logo 24 i ekte størrelse (117 px) med slankere og/eller mindre navn: Finlandica 40 px; Finlandica 34 px sperret; Source Sans 3 Light 44 px; Source Sans 3 ExtraLight 48 px; versaler Source Sans 3 Light sperret; versaler Finlandica sperret; liggende (logo 64 px ved navnet). Bare forslag; nettsiden er uendret.
 - Så, etter ønske: nr. 30 på nettsiden, logo 80 px og navnet i samme forhold (commit `7857701`, [spec-wordmark-capitals.md](../../.docs/implementation-artifacts/spec-wordmark-capitals.md)): «SAUNALÖYLY» i sperrede Finlandica-versaler 18 px, tegnet som konturer, med «Saunalöyly» som skjult tekst. E2e for Landing, Book seats, betaling og tilgjengelighet: 95 bestått. Ikke pushet.
 - 80 px ble for lite: nå nr. 30 i sin egen størrelse, logo 117 px over versaler 26 px, sentrert i kolonnen (commit `1796580`). E2e (samme utvalg): 95 bestått. Ikke pushet.
+- Ny tekst om åpningstider på landingssiden etter ønske (commit `a51264b`): «Normal opening hours / Every day 10:00–22:00 / Sessions last 1 h 30 min» og «Opening hours may change. Check booking for the day you want.» (de to siste ordene bundet med hardt mellomrom). test_fr01 og EXPERIENCE.md oppdatert; test_fr01 + fr23: bestått. Ikke pushet. Merk: systemet har fortsatt ingen avvikende åpningstider; teksten lover bare at de kan endres.
 
 ### Åpne punkter
 Ingen.
