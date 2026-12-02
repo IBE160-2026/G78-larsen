@@ -106,6 +106,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Navn G og H på lerretet etter ønske: C med gradvis overgang fra lenkeblå #2F5A71 til dyp dampblå #4F7F99 (CSS `background-clip: text`), G over hele ordet, H med overgangen fra «löyly». Side om side med C i `navn-c.html`. Bare forslag.
 - Navn H på nettsiden etter ønske (commit `661cfa0`): `.wordmark-name` får `linear-gradient(90deg, --color-link 45%, --color-steam-deep 100%)` med `background-clip: text` og `-webkit-text-fill-color: transparent` inne i `@supports`, så tvungne farger og eldre nettlesere beholder lenkeblått. Nytt token `--color-steam-deep: #4F7F99` (3,9:1). DESIGN.md oppdatert. E2e fr01, fr02, fr05, fr22, fr23, fr30: 90 bestått (axe inkludert). Ikke pushet.
 - Pushet `main` til origin etter ønske (fra `7dbcf8d`, med denne loggen): Changes-teksten på Book seats, Private sauna-tekstene og navnet med fargeovergang.
+- Etterpå, på lerretet: 7 design for ingressen om löyly under hero-bildet, vist med bildet og «Before you come» (Ingress 1–7, og dagens som referanse): 24 px Light; 20 px Regular; 18 px grå som bildetekst; etikett «LÖYLY» over 20 px Light; Finlandica 26 px; 22 px Light med knappeblå kant; delt med forklaringen i Finlandica 28 px og resten i 18 px grå. Side om side i `ingress-preview.html`. Bare forslag; nettsiden er uendret.
 
 ### Åpne punkter
 Ingen.
