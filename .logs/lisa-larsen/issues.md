@@ -295,3 +295,4 @@
 - [ ] 2026-12-01 [story-5-5-model-test](938-2026-11-27-20-23-40-story-5-5-model-test.md) — kansellering og flytting av hel badstue er ikke testet i kappløp (bare sekvensielt i modelltesten); samme lås, lav risiko
 - [ ] 2026-12-01 [e2e-main](937-2026-12-01-15-49-30-e2e-main.md) — ingen unntak fra åpningstidene (jul, nyttår); Administrator kan ikke endre økter eller stenge dager før FR-38/FR-40 (If-time 7). Dokumentert i README «Ikke levert»
 - [x] 2026-12-02 [badstue-logoforslag](936-2026-12-02-06-35-40-badstue-logoforslag.md) — e2e-testene er ikke kjørt etter at logoen kom inn i Wordmark (Docker kjørte ikke); kjør `uv run pytest tests/e2e` (løst 2026-12-02: hele suiten kjørt etter emblem-endringen, 223 + 1 omkjørt bestått)
+- [ ] 2026-12-02 [badstuer-lenke-til-booking](935-2026-12-02-14-38-48-badstuer-lenke-til-booking.md) — `/private-sauna` kan ikke forhåndsvelge en badstue (ingen `?sauna=`); trengs hvis et lenkeforslag per badstue velges
