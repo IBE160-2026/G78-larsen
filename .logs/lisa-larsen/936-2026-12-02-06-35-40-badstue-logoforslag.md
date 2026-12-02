@@ -90,6 +90,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Fakta A2 på landingssiden etter ønske (commit `8021e8c`): `<dl>` med etiketter i små grå versaler (nye tokens `--type-rail-label-*`, 13 px / 600 / 0.08em) over verdiene uten punktum, og merknaden under i 15 px grå. Prisen står nå over merknaden. test_fr01 (etikettene kommer som versaler i innerText), DESIGN.md og EXPERIENCE.md oppdatert. fr01 + fr23: 19 bestått. Ikke pushet.
 - Pushet `main` til origin etter ønske (fra `1501ac0`, med denne loggen): Fakta A2 på landingssiden.
 - Etterpå, på lerretet: 5 design for Book seats-kolonnen (per-sete-pris og merknadene), Seter A–E: etiketter som på landingssiden (A2); pris over knappen og små merknader; boks «Good to know» med punktliste; merknader med knappeblå kant; kort pris med «changing time included» og lenken «Book a private sauna». Side om side i `seter-preview.html`. Bare forslag; nettsiden er uendret.
+- Seter A2 på lerretet etter ønske: A, men gruppesetningen byttet med «Want to stay together as a group? Book a private sauna» (lenke) fra E, under «SHARED SAUNAS». Side om side med A i `seter-a2.html`. Bare forslag.
 
 ### Åpne punkter
 Ingen.
