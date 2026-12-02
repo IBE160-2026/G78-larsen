@@ -65,6 +65,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Så, etter ønske: nr. 24 på nettsiden i stedet for nr. 23 (commit `aa24ff1`, [spec-wordmark-line-logo.md](../../.docs/implementation-artifacts/spec-wordmark-line-logo.md)). Linjelogoen 176 px i tekstfargen, sentrert over det synlige navnet i ordmerke-typografien; størrelsen holder skissens proporsjon og får plass i første visning. Hele e2e-suiten: 224 bestått. Stakken er bygget på nytt, og landing og Book seats er åpnet i nettleseren.
 - Logoen gjort 1/3 mindre etter ønske: 117 px (commit `68d55f8`). E2e for Landing og Book seats: 32 bestått.
 - Pushet `main` til origin etter ønske (`5e8d414..7e6bc86`, 16 commits).
+- Etterpå, på lerretet: nr. 25–31, logo 24 i ekte størrelse (117 px) med slankere og/eller mindre navn: Finlandica 40 px; Finlandica 34 px sperret; Source Sans 3 Light 44 px; Source Sans 3 ExtraLight 48 px; versaler Source Sans 3 Light sperret; versaler Finlandica sperret; liggende (logo 64 px ved navnet). Bare forslag; nettsiden er uendret.
 
 ### Åpne punkter
 Ingen.
