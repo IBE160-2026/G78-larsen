@@ -358,7 +358,7 @@ Times, dates and seat counts use tabular figures (`font-variant-numeric: tabular
 
 **Scale:** 4, 8, 12, 18, 24, 32, 40, 48, 56, 72, 96 px (`{spacing.1}` to `{spacing.11}`). [ASSUMPTION] The mock's near-duplicate values are folded onto this scale so one stylesheet stays readable: 3 and 5 become 4, 7 becomes 8, 14 becomes 12, 26 becomes 24, 30 and 34 become 32, 104 becomes 96. No fold changes more than 2 px except 104 to 96, which is on the Landing page only.
 
-**The shell.** Two columns on every guest page: a fixed `{spacing.rail-width}` rail on the left and a fluid main column. The rail is its own column and is sticky, so nothing ever scrolls under it and focus can never be hidden by it. There is no line between rail and main; they share `{colors.page}`. [ASSUMPTION] The shell stops at `{spacing.page-max}`, centred, at 1920 × 1080. This is the only width the direction was rendered at, and no wider layout was reviewed.
+**The shell.** Two columns on every guest page: a fixed `{spacing.rail-width}` rail on the left and a fluid main column. The rail is its own column and is sticky, so nothing ever scrolls under it and focus can never be hidden by it. Rail and main share `{colors.page}`. The rail's right edge is two lines in `{colors.link}`, 2.5 px at the edge and 1 px 6 px inside it, like the logo's two rings, from the very top to the very bottom of the page, the same on every page (the shell is at least the window's height, so on short pages they reach the bottom of the window); they are decoration and go when the rail stacks under 1024 px (Lisa, 2026-12-02, option 3b; no line before). [ASSUMPTION] The shell stops at `{spacing.page-max}`, centred, at 1920 × 1080. This is the only width the direction was rendered at, and no wider layout was reviewed.
 
 Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The main column's side gutter is `{spacing.9}`.
 
@@ -366,8 +366,8 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 
 | Part | Geometry |
 |---|---|
-| Hero image | Full width of main, `{spacing.hero-height}` high, no inset |
-| Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, as wide as the hero, so the lines follow the image (Lisa, 2026-12-02) |
+| Hero image | `{spacing.hero-height}` high, `{spacing.9}` in from the rail and out to the right edge of main, in line with the Before you come image and the band, so there is room between the rail's lines and the photo; cropped, not scaled (Lisa, 2026-12-02; full width of main before) |
+| Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, so it starts in line with the hero and ends in line with the Before you come columns (Lisa, 2026-12-02) |
 | Before you come | Top gap `{spacing.11}`. Heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`, side gutter `{spacing.9}`. Under the columns, after `{spacing.7}`, one image `{spacing.before-image-height}` high, from the left text edge to the right edge of main (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
 | The saunas | Padding `{spacing.11}` top and bottom. Intro text max width `{spacing.measure-text}`. Two-column grid, gaps `{spacing.8}` by `{spacing.7}`. Even cards start `{spacing.10}` lower, which gives the page its loose, unruled rhythm |
 | Image band | Width of main less a `{spacing.9}` left inset, as the Before you come image, `{spacing.band-height}` high |

@@ -233,15 +233,39 @@ a {
 .shell {
   display: grid;
   grid-template-columns: var(--rail-width) minmax(0, 1fr);
+  min-height: 100vh; /* so the rail, and its lines, reach the bottom of the window on short pages */
   max-width: var(--page-max);
   margin-inline: auto;
 }
 
 .rail {
+  position: relative;
   grid-column: 1;
   grid-row: 1;
   min-width: 0;
   background: var(--color-page);
+}
+
+/* Option 3b (Lisa, 2026-12-02): the rail's right edge is a thick and a thin line in the link blue, like the logo's two
+   rings, from the very top to the very bottom of the page (on short pages, of the window). Decoration only; gone
+   when the rail stacks (max-width: 1023px). */
+.rail::before,
+.rail::after {
+  content: "";
+  position: absolute;
+  top: 0; /* level with the top of the Landing hero, which starts at the top of the page; the same on every page */
+  bottom: 0;
+  pointer-events: none;
+}
+
+.rail::before {
+  right: 0;
+  border-right: 2.5px solid var(--color-link);
+}
+
+.rail::after {
+  right: 6px;
+  border-right: 1px solid var(--color-link);
 }
 
 .rail-inner {
@@ -481,7 +505,7 @@ a {
 
 /* ------------------------------------------------------------------ Landing (UX-DR15, UX-DR16; DESIGN.md, Layout) */
 
-/* The hero runs the full width of main, with no inset; each part below sets its own gutter. */
+/* Main has no padding on Landing; the hero and each part below set their own gutter. */
 .main.landing {
   padding: 0;
 }
@@ -492,8 +516,12 @@ a {
   object-fit: cover;
 }
 
-.hero {
+/* In line with the other images (the Before you come image and the band): {spacing.9} in from the rail, so there is room
+   between the rail's lines and the photo; the photo is cropped, not scaled (Lisa, 2026-12-02). */
+.landing .hero {
+  width: calc(100% - var(--space-9));
   height: var(--hero-height);
+  margin-left: var(--space-9);
 }
 
 /* As wide as the hero above it, inside the side gutters, so the lines follow the image (Lisa, 2026-12-02). */
@@ -1851,11 +1879,17 @@ a {
 @media (max-width: 1023px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
+    min-height: 0;
   }
 
   .rail {
     grid-column: 1;
     grid-row: 1;
+  }
+
+  .rail::before,
+  .rail::after {
+    content: none;
   }
 
   .main {
