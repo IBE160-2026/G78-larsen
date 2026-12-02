@@ -100,7 +100,7 @@
 - [ ] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — bekreft de 8 bindende antakelsene og de 4 i kildene (`review-content.md`)
 - [ ] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — gå gjennom de 42 medium- og 44 low-funnene
 - [x] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — Venue-teksten må si hvor gjestene kan bade og isbade, ellers viser sikkerhetsregelen til noe siden ikke beskriver (løst 2026-11-07: «You can swim in the sea all year round.» under Practical; sjøen er også stedet for isbad)
-- [ ] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — Administrator-sidene har ingen smal layout spesifisert; må lages før FR-51 bygges
+- [x] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — Administrator-sidene har ingen smal layout spesifisert; må lages før FR-51 bygges (løst 2026-12-02, [fr-51-mobiloppsett-spec](928-2026-12-02-19-55-31-fr-51-mobiloppsett-spec.md): adminsidene følger stablingen i én kolonne, og Booking list-tabellene får hver sin rulleboks)
 - [ ] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — kjør testen på 200 % på 1366 × 768 og 1920 × 1080; viser den at noe går tapt, må enspalteløsning under 1024 px vurderes for Core
 - [ ] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — bekreft de fem nye tekstene i Voice and Tone
 - [x] 2026-11-06 [ux-design](986-2026-11-05-22-18-07-ux-design.md) — Privacy notice må nevne at navn og e-post ligger i `sessionStorage` (løst 2026-11-09: seksjonen «In your browser» i `mockups/key-privacy.html`)
@@ -299,3 +299,5 @@
 - [x] 2026-12-02 [ruff-og-ci](932-2026-12-02-18-27-57-ruff-og-ci.md) — kjør e2e-testene etter ruff-formateringen (PR #37); e2e kjøres ikke i CI (løst 2026-12-02: 225 passed)
 - [x] 2026-12-02 [ruff-og-ci](932-2026-12-02-18-27-57-ruff-og-ci.md) — PR #36 og #37 endrer samme testfiler: den som flettes sist, må rebases og kjøre `uv run ruff format .` (løst 2026-12-02: prøvefletting av #36 inn i #37 gikk uten konflikt, og `ruff check` og `ruff format --check` er grønne på resultatet)
 - [ ] 2026-12-02 [ingen-commits-rett-paa-main](929-2026-12-02-19-29-27-ingen-commits-rett-paa-main.md) — branch protection på `main` (krev PR og grønn CI) må settes av noen med admin-rettigheter i organisasjonen IBE160-2026; hookene i `.githooks/` virker bare der `core.hooksPath` er satt
+- [ ] 2026-12-02 [fr-51-mobiloppsett-spec](928-2026-12-02-19-55-31-fr-51-mobiloppsett-spec.md) — implementere FR-51 (reflow fra 320 px, 1.4.10) etter `spec-fr-51-mobile-layout.md` i en ny bmad-build-økt
+- [ ] 2026-12-02 [fr-51-mobiloppsett-spec](928-2026-12-02-19-55-31-fr-51-mobiloppsett-spec.md) — fast handlingslinje på Book seats og Private sauna som egen PR etter reflow (deferred-work.md, med sikringer for 2.4.11 og lav høyde)
