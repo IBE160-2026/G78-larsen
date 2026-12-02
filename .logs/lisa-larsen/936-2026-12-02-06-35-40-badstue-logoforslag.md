@@ -66,6 +66,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Logoen gjort 1/3 mindre etter ønske: 117 px (commit `68d55f8`). E2e for Landing og Book seats: 32 bestått.
 - Pushet `main` til origin etter ønske (`5e8d414..7e6bc86`, 16 commits).
 - Etterpå, på lerretet: nr. 25–31, logo 24 i ekte størrelse (117 px) med slankere og/eller mindre navn: Finlandica 40 px; Finlandica 34 px sperret; Source Sans 3 Light 44 px; Source Sans 3 ExtraLight 48 px; versaler Source Sans 3 Light sperret; versaler Finlandica sperret; liggende (logo 64 px ved navnet). Bare forslag; nettsiden er uendret.
+- Så, etter ønske: nr. 30 på nettsiden, logo 80 px og navnet i samme forhold (commit `7857701`, [spec-wordmark-capitals.md](../../.docs/implementation-artifacts/spec-wordmark-capitals.md)): «SAUNALÖYLY» i sperrede Finlandica-versaler 18 px, tegnet som konturer, med «Saunalöyly» som skjult tekst. E2e for Landing, Book seats, betaling og tilgjengelighet: 95 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
