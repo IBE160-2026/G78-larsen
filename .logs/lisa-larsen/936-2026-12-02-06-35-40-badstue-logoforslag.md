@@ -102,6 +102,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
   - Book seats: ny «Changes». Lisas tekst «Move seats or give them up for a voucher up to 12 hours before the session starts» ga 816 px med totalen vist (grense 768). Lisa valgte å slå «Changing time» inn i prisen («NOK 250 per seat, changing time included»), som ga 787 px, og deretter å korte Changes til «Move seats or give them up for a voucher up to 12 hours before». Nå 730 px uten totalen, og testen for første visning med totalen består. Punktum utelatt som i de andre verdiene.
   - test_fr02, test_fr30 og EXPERIENCE.md oppdatert. fr02 + fr05 + fr23 + fr30: 42 bestått og 1 feil i test_keyboard_alone_completes_the_three_choices_and_continues, som bestod ved to nye kjøringer (fr02: 18 bestått). Ikke pushet.
 - Etter ønske (commit `cfde610`): «The same however many you are» fjernet fra prisen i Private sauna-kolonnen; kolonnen er 679 px. EXPERIENCE.md oppdatert; fr30: 12 bestått. Ikke pushet.
+- Etterpå, på lerretet: Navn A–F, «löyly» i egen farge i ordmerket, vist i landingskolonnen: dampens blå #B5D2E1 (1,4:1); lys dampblå #6B93A8 (3,0:1); dyp dampblå #4F7F99 (3,9:1); «Sauna» mørk #26353D med «löyly» lenkeblå; kobber #8A5236 (5,7:1); grå #4C5D66 (6,2:1). Side om side i `navn-preview.html`. Bare forslag; nettsiden er uendret.
 
 ### Åpne punkter
 Ingen.
