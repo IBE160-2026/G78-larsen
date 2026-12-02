@@ -83,6 +83,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Book seats etter ønske (commit `7ba2bdd`): «NOK 250 per seat.» står nå under «Continue booking» ({spacing.3} over), med vanlig avstand (16 px) til neste avsnitt; totalen står fortsatt over knappen. Ny `PerSeatNote` i TotalBlock.js; test_fr02 og DESIGN.md oppdatert; fr02 + fr05 + fr23: 31 bestått.
 - Landing etter ønske (commit `07d1a57`): «incl. VAT» fjernet, prisen er «NOK 250 per seat.». test_fr01: 14 bestått. Totalen, Review, kvitteringen og vilkårene sier fortsatt «incl. VAT». Ikke pushet.
 - Pushet `main` til origin etter ønske (`203632c..7842c99`, 11 commits): alkoholregelen, pristekstene, tegnsettingen og per-sete-linjen under Continue booking, med loggene.
+- Etter ønske (commit `5bf0961`): logoen midtstilt over navnet i stedet for i kolonnen (`.wordmark` er `width: fit-content`; navnet står fortsatt til venstre). Målt på Landing: midten av logo og navn er like (177,8 px). DESIGN.md oppdatert. E2e fr01, fr02, fr22, fr23, fr30: 81 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
