@@ -72,6 +72,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Etter ønske: nr. 25 på nettsiden, linjelogo 117 px over «Saunalöyly» som vanlig tekst i Finlandica 400, 40 px (mellom railens 15–24 px tekst og sidenes 44 px overskrifter), sentrert. Konturene og den skjulte teksten fra nr. 30 er fjernet. DESIGN.md (token wordmark 40 px), EXPERIENCE.md og ASSETS.md oppdatert. Book seats-railen er 623 px høy. E2e fr01, fr02, fr05, fr22, fr23, fr30: 89 bestått. Ikke pushet.
 - Etter ønske: navnet tilbake til størrelsen fra i går (Finlandica 52 px, -0.01em) og venstrestilt i linje med teksten under; logoen er fortsatt midtstilt (commit `ed269f6`). DESIGN.md og EXPERIENCE.md oppdatert. Book seats-railen er 636 px høy. Samme e2e-utvalg: 89 bestått. Ikke pushet.
 - Etterpå, på lerretet: nr. 32–38, nettsidens ordmerke (logo 117 px midtstilt, navnet 52 px venstrestilt) i andre farger på strek og tekst, med en Book seats-knapp i knappeblå #B5D2E1 under for å se samspillet: lenkeblå #2F5A71 i alt; lenkeblå strek og mørk tekst; knappeblå strek og mørk tekst; kobber #8A5236 i alt; kobberstrek og mørk tekst; mosegrønn #2E6047 i alt; ringer i knappeblå med damp og tekst i lenkeblå. Bare forslag; nettsiden er uendret.
+- Nr. 39 etter ønske: ringer og tekst i lenkeblå #2F5A71, damp i knappeblå #B5D2E1. Bare forslag; nettsiden er uendret.
 
 ### Åpne punkter
 Ingen.
