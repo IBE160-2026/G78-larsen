@@ -78,6 +78,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (`7e6bc86..b2b8093`, 17 commits): nr. 30, åpningstidene, nr. 25 og nr. 40 med loggene.
 - Sikkerhetsregelen på landingssiden endret etter ønske til «Alcohol is not allowed in shared saunas.» (commit `94c7e12`); test_fr01 og EXPERIENCE.md oppdatert; test_fr01: 14 bestått. Ikke pushet. Lisa spurte om «NOK 250 per seat / incl. VAT» må stå på to linjer: ingen regel krever det, og på én linje er den 183 px av 240; uendret til hun bestemmer seg.
 - Etter ønske (commit `fad3e93`): prisen på én linje, «NOK 250 per seat incl. VAT», og kolon i «Normal opening hours:». test_fr01 oppdatert; test_fr01 + fr23: 19 bestått, deretter test_fr01: 14 bestått. Ikke pushet.
+- Konsekvent tegnsetting i landingsrailen etter ønske (commit `4f8c184`): punktum etter «Every day 10:00–22:00», «Sessions last 1 h 30 min» og «NOK 250 per seat incl. VAT», som i merknaden mellom dem; «Normal opening hours:» beholder kolon. test_fr01: 14 bestått. Ikke pushet. Book seats-railen («NOK 250 per seat in every session») er ikke endret.
 
 ### Åpne punkter
 Ingen.
