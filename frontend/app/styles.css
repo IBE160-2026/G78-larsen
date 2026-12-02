@@ -124,7 +124,7 @@
 
   /* layout sizes: laptop values that yield on narrow screens (no fixed widths, FR-51) */
   --rail-width: 320px;
-  --wordmark-logo-size: 240px; /* the width of the rail's content, as its buttons */
+  --wordmark-logo-size: 176px;
   --date-column: 348px;
   --before-image-height: 300px;
   --page-max: 1320px;
@@ -283,37 +283,33 @@ a {
 
 /* ------------------------------------------------------------------ shared components */
 
-/* Wordmark (UX-DR7): the Saunalöyly emblem, never underlined. On Landing it is the h1; elsewhere a link to Landing.
-   The emblem replaces the typeset name (Lisa, 2026-12-02); the name stays as visually hidden text. */
+/* Wordmark (UX-DR7): the line logo centred over "Saunalöyly" as typeset text (Lisa, 2026-12-02), never underlined.
+   On Landing it is the h1; elsewhere a link to Landing. */
 .wordmark {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-4);
   width: fit-content;
   margin: 0 0 var(--space-5);
   color: var(--color-text);
   font-family: var(--font-heading);
+  font-size: var(--type-wordmark-size);
+  line-height: var(--type-wordmark-line);
+  font-weight: var(--type-wordmark-weight);
+  letter-spacing: var(--type-wordmark-tracking);
   text-decoration: none;
+  overflow-wrap: anywhere;
 }
 
-/* The emblem's size: large enough that "SAUNALÖYLY" in its band reads, small enough that every rail still fits the
-   first view at 1366 x 768. */
+/* The logo's size: in the proportion of the sketch (logo 200 over a name about 245 wide), and small enough that
+   every rail still fits the first view at 1366 x 768. Drawn in the text colour, so it reads as part of the name. */
 .wordmark-logo {
   display: block;
   width: var(--wordmark-logo-size);
   height: var(--wordmark-logo-size);
-}
-
-.wordmark-logo-disc {
-  fill: var(--color-primary);
-  stroke: var(--color-on-primary);
-}
-
-.wordmark-logo-line {
   fill: none;
-  stroke: var(--color-on-primary);
-}
-
-.wordmark-logo-fill {
-  fill: var(--color-on-primary);
+  stroke: currentColor;
 }
 
 /* Text link (UX-DR6): always underlined, never colour alone. */
