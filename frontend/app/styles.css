@@ -53,10 +53,10 @@
   --font-text: 'Source Sans 3', var(--font-fallback);
 
   /* typography: size / line height / weight per role */
-  --type-wordmark-size: 40px;
+  --type-wordmark-size: 52px;
   --type-wordmark-line: 1.1;
   --type-wordmark-weight: 400;
-  --type-wordmark-tracking: -0.005em;
+  --type-wordmark-tracking: -0.01em;
   --type-heading-xl-size: 44px;
   --type-heading-xl-line: 1.12;
   --type-heading-xl-weight: 400;
@@ -283,23 +283,22 @@ a {
 
 /* ------------------------------------------------------------------ shared components */
 
-/* Wordmark (UX-DR7): the 117 px line logo centred over "Saunalöyly" as typeset text in Finlandica 400, 40 px (Lisa,
-   2026-12-02, option 25 at its own size: between the rail's 15–24 px text and the 44 px page headings), the pair
-   centred in the rail, never underlined. The logo is drawn in the text colour. On Landing it is the h1; elsewhere a
-   link to Landing. */
+/* Wordmark (UX-DR7): the 117 px line logo centred in the rail over "Saunalöyly" as typeset text in Finlandica 400,
+   52 px as before 2026-12-02, set left so it lines up with the rail text under it (Lisa, 2026-12-02, option 25).
+   Never underlined; the logo is drawn in the text colour. On Landing it is the h1; elsewhere a link to Landing. */
 .wordmark {
   display: flex;
   flex-direction: column;
-  align-items: center;
+  align-items: flex-start;
   gap: var(--space-4);
-  width: fit-content;
-  margin: 0 auto var(--space-5);
+  margin: 0 0 var(--space-5);
   color: var(--color-text);
   text-decoration: none;
 }
 
 .wordmark-logo {
   display: block;
+  align-self: center;
   width: var(--wordmark-logo-size);
   height: var(--wordmark-logo-size);
   fill: none;
@@ -313,6 +312,7 @@ a {
   line-height: var(--type-wordmark-line);
   font-weight: var(--type-wordmark-weight);
   letter-spacing: var(--type-wordmark-tracking);
+  overflow-wrap: anywhere;
 }
 
 /* Text link (UX-DR6): always underlined, never colour alone. */

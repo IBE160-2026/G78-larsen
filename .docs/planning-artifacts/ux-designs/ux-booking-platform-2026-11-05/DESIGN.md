@@ -22,10 +22,10 @@ colors:
 typography:
   wordmark:
     fontFamily: Finlandica
-    fontSize: 40px
+    fontSize: 52px
     fontWeight: '400'
     lineHeight: '1.1'
-    letterSpacing: -0.005em
+    letterSpacing: -0.01em
   heading-xl:
     fontFamily: Finlandica
     fontSize: 44px
@@ -329,7 +329,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 
 | Role | Token | Size / line height | Used for |
 |---|---|---|---|
-| Wordmark | `{typography.wordmark}` | 40 / 1.1, -0.005em | The name under the logo in the rail (option 25, 2026-12-02; 52 px before) |
+| Wordmark | `{typography.wordmark}` | 52 / 1.1, -0.01em | The name under the logo in the rail (option 25, 2026-12-02) |
 | Page and section heading | `{typography.heading-xl}` | 44 / 1.12 | "Book seats", "Before you come", "The saunas" |
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
@@ -404,7 +404,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 
 - **Primary button.** `{colors.primary}` fill, `{colors.on-primary}` text, 1.5 px `{colors.button-edge}` edge, `{typography.button}`, at least `{spacing.button-height}` high, `{spacing.5}` side padding, no wrapping. Full width of its column in the rail. One per page. While processing, the fill stays and only the label changes, so it does not read as unavailable.
 - **Text link.** `{colors.link}`, underlined always. Never distinguished by colour alone.
-- **Wordmark.** The 117 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" as typeset text in `{typography.wordmark}` (Finlandica 400, 40 px), the logo centred over the name and the pair centred in the rail, both in `{colors.text}`, no underline, at the top of the rail (Lisa, 2026-12-02, option 25 at its own size: between the rail's 15–24 px text and the 44 px page headings; option 30 in capitals was used earlier the same day).
+- **Wordmark.** The 117 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" as typeset text in `{typography.wordmark}` (Finlandica 400, 52 px, the size the name had before the logo), the logo centred in the rail and the name set left, in line with the rail text under it, both in `{colors.text}`, no underline, at the top of the rail (Lisa, 2026-12-02, option 25; 40 px centred and option 30 in capitals were tried the same day).
 - **Rail.** `{colors.page}`, no fill or border of its own, stacked in one column: Wordmark, then the page's facts or total, the action, then notes.
 - **Rail note.** `{typography.body-sm}` in `{colors.muted}`, `{spacing.4}` apart.
 - **Text field.** Label in `{typography.label}` above, `{spacing.1}` gap. Input `{spacing.control-height}` high, `{colors.surface}`, 1 px `{colors.border}`, square. Hint in `{typography.hint}` and `{colors.muted}` below.
