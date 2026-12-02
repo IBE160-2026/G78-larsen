@@ -91,6 +91,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (fra `1501ac0`, med denne loggen): Fakta A2 på landingssiden.
 - Etterpå, på lerretet: 5 design for Book seats-kolonnen (per-sete-pris og merknadene), Seter A–E: etiketter som på landingssiden (A2); pris over knappen og små merknader; boks «Good to know» med punktliste; merknader med knappeblå kant; kort pris med «changing time included» og lenken «Book a private sauna». Side om side i `seter-preview.html`. Bare forslag; nettsiden er uendret.
 - Seter A2 på lerretet etter ønske: A, men gruppesetningen byttet med «Want to stay together as a group? Book a private sauna» (lenke) fra E, under «SHARED SAUNAS». Side om side med A i `seter-a2.html`. Bare forslag.
+- Seter A2 i Book seats-kolonnen etter ønske (commit `796f70d`): under «Continue booking» en `<dl>` som på landingssiden: «Price» / «NOK 250 per seat», «Shared saunas» / setestatementet og «Want to stay together as a group? Book a private sauna» (lenke til /private-sauna), «Changing time» / «Part of your session». Ny `BOOK_RAIL` i copy.js; `PerSeatNote` og `.total-note` fjernet (tokenet `--type-total-note-*` står ubrukt). test_fr02, DESIGN.md og EXPERIENCE.md oppdatert. fr02 + fr05 + fr23 + fr30: 42 bestått. Book seats-railen er 681 px høy. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
