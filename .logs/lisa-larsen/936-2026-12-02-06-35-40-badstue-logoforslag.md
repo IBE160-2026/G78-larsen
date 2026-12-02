@@ -97,6 +97,10 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Pushet `main` til origin etter ønske (fra `444549d`, med denne loggen): fra-prisen for privat badstue på landingssiden.
 - Private sauna-kolonnen etter ønske, det første tekstforslaget (commit `ab9a8f8`): under «Continue booking» etiketter over verdiene: «Price» / «Per sauna, for one session», «The same however many you are»; «Saunas» / «Rauha, up to 7 · NOK 1850» osv. fra `/api/venue`; «Your group» / «Yours alone for the session»; «Changes» / «Move or cancel up to 72 hours before the session starts»; så «Want a seat instead? Book seats» (lenke). Gruppelinjen er forkortet fra forslaget («The sauna is yours alone for the session. Changing time is part of it.») fordi kolonnen ellers ble 806 px og Terms/Privacy havnet under 768 px; nå 757 px. Ny test for første visning i test_fr30; tab-rekkefølgen i testen har fått lenken. EXPERIENCE.md oppdatert. fr30 + fr23: 16 bestått, fr30 + fr02: 30 bestått. Ikke pushet.
 - Pushet `main` til origin etter ønske (fra `6efcd38`, med denne loggen): faktaene i Private sauna-kolonnen.
+- Etter ønske (commit `a6f4e1c`):
+  - Private sauna: «Your group / Yours alone for the session» fjernet; ingressen er nå «Book a whole private sauna for your group for one session.». Kolonnen er 703 px.
+  - Book seats: ny «Changes». Lisas tekst «Move seats or give them up for a voucher up to 12 hours before the session starts» ga 816 px med totalen vist (grense 768). Lisa valgte å slå «Changing time» inn i prisen («NOK 250 per seat, changing time included»), som ga 787 px, og deretter å korte Changes til «Move seats or give them up for a voucher up to 12 hours before». Nå 730 px uten totalen, og testen for første visning med totalen består. Punktum utelatt som i de andre verdiene.
+  - test_fr02, test_fr30 og EXPERIENCE.md oppdatert. fr02 + fr05 + fr23 + fr30: 42 bestått og 1 feil i test_keyboard_alone_completes_the_three_choices_and_continues, som bestod ved to nye kjøringer (fr02: 18 bestått). Ikke pushet.
 
 ### Åpne punkter
 Ingen.
