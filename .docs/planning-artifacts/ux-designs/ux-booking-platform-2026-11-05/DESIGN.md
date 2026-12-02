@@ -329,7 +329,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 
 | Role | Token | Size / line height | Used for |
 |---|---|---|---|
-| Wordmark | `{typography.wordmark}` | 52 / 1.1, -0.01em | The name in the rail |
+| Wordmark | `{typography.wordmark}` | 52 / 1.1, -0.01em | The name in the rail until 2026-12-02; now unused, as the name is drawn in capitals under the logo |
 | Page and section heading | `{typography.heading-xl}` | 44 / 1.12 | "Book seats", "Before you come", "The saunas" |
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
@@ -394,7 +394,7 @@ Flat. There are no shadows, no blur and no layering of cards. Depth comes from t
 
 Square corners everywhere: `{rounded.none}`. Buttons, inputs, calendar days, seat buttons, notices and images all meet the page at a right angle, like a printed leaflet. The only round shapes are the native radio controls in Session rows. The 4 px and 6 px radii in the mock files belong to the mock's browser frames and swatches, not to the product.
 
-One logo exists (Lisa, 2026-12-02): a line drawing of two thin rings around three steam wisps over a bench, with no fill, drawn in `{colors.text}` so that it reads as part of the name. It sits centred over the typeset name in the Wordmark, is decorative, and is never a separate link. No icon set exists, and the interface uses no icons. State is always said in words.
+One logo exists (Lisa, 2026-12-02): a line drawing of two thin rings around three steam wisps over a bench, with no fill, drawn in `{colors.text}` so that it reads as part of the name. It sits centred over the name in the Wordmark, is decorative, and is never a separate link. No icon set exists, and the interface uses no icons. State is always said in words.
 
 ## Components
 
@@ -404,7 +404,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 
 - **Primary button.** `{colors.primary}` fill, `{colors.on-primary}` text, 1.5 px `{colors.button-edge}` edge, `{typography.button}`, at least `{spacing.button-height}` high, `{spacing.5}` side padding, no wrapping. Full width of its column in the rail. One per page. While processing, the fill stays and only the label changes, so it does not read as unavailable.
 - **Text link.** `{colors.link}`, underlined always. Never distinguished by colour alone.
-- **Wordmark.** The 117 px logo (Shapes), then `{spacing.4}` below it "Saunalöyly" set in `{typography.wordmark}` in `{colors.text}`, the logo centred over the name, no underline, at the top of the rail. First 176 px, as in the sketch (option 24); a third smaller since (Lisa, 2026-12-02).
+- **Wordmark.** The 80 px logo (Shapes), then `{spacing.3}` below it "SAUNALÖYLY" in Finlandica 400 capitals, 18 px, letter spacing 0.18em, the logo centred over the name, both in `{colors.text}`, no underline, at the top of the rail (Lisa, 2026-12-02, option 30 scaled from a 117 px logo with 26 px capitals). The capitals are drawn as outlines, and "Saunalöyly" is in the page as visually hidden text, so the heading on Landing and the link elsewhere keep the name as it is spelt.
 - **Rail.** `{colors.page}`, no fill or border of its own, stacked in one column: Wordmark, then the page's facts or total, the action, then notes.
 - **Rail note.** `{typography.body-sm}` in `{colors.muted}`, `{spacing.4}` apart.
 - **Text field.** Label in `{typography.label}` above, `{spacing.1}` gap. Input `{spacing.control-height}` high, `{colors.surface}`, 1 px `{colors.border}`, square. Hint in `{typography.hint}` and `{colors.muted}` below.
