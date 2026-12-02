@@ -84,7 +84,7 @@ Lisa ba om en strek over «Find us» (under dampbildet) som tilsvarer streken ov
 ### Resultat
 - `frontend/app/styles.css`: `.find-us` har nå `margin-top: {spacing.4}` og `padding-top: {spacing.3}` (før: `padding-top: {spacing.6}`).
 - `DESIGN.md`: Find us-raden er oppdatert.
-- Frontend-containeren er bygget på nytt, og `tests/e2e/test_fr01_landing.py` ga 14 bestått. Ikke committet.
+- Frontend-containeren er bygget på nytt, og `tests/e2e/test_fr01_landing.py` ga 14 bestått. Committet som 8d720be, ikke pushet.
 
 ### Åpne punkter
 Ingen.
