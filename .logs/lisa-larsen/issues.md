@@ -296,5 +296,5 @@
 - [ ] 2026-12-01 [e2e-main](937-2026-12-01-15-49-30-e2e-main.md) — ingen unntak fra åpningstidene (jul, nyttår); Administrator kan ikke endre økter eller stenge dager før FR-38/FR-40 (If-time 7). Dokumentert i README «Ikke levert»
 - [x] 2026-12-02 [badstue-logoforslag](936-2026-12-02-06-35-40-badstue-logoforslag.md) — e2e-testene er ikke kjørt etter at logoen kom inn i Wordmark (Docker kjørte ikke); kjør `uv run pytest tests/e2e` (løst 2026-12-02: hele suiten kjørt etter emblem-endringen, 223 + 1 omkjørt bestått)
 - [x] 2026-12-02 [badstuer-lenke-til-booking](935-2026-12-02-14-38-48-badstuer-lenke-til-booking.md) — `/private-sauna` kan ikke forhåndsvelge en badstue (ingen `?sauna=`); trengs hvis et lenkeforslag per badstue velges (bortfalt 2026-12-02: ideen droppet, booking-knappene står i railen)
-- [ ] 2026-12-02 [ruff-og-ci](932-2026-12-02-18-27-57-ruff-og-ci.md) — kjør e2e-testene etter ruff-formateringen (PR #37); e2e kjøres ikke i CI
+- [x] 2026-12-02 [ruff-og-ci](932-2026-12-02-18-27-57-ruff-og-ci.md) — kjør e2e-testene etter ruff-formateringen (PR #37); e2e kjøres ikke i CI (løst 2026-12-02: 225 passed)
 - [ ] 2026-12-02 [ruff-og-ci](932-2026-12-02-18-27-57-ruff-og-ci.md) — PR #36 og #37 endrer samme testfiler: den som flettes sist, må rebases og kjøre `uv run ruff format .`
