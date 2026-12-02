@@ -75,6 +75,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Nr. 39 etter ønske: ringer og tekst i lenkeblå #2F5A71, damp i knappeblå #B5D2E1. Bare forslag; nettsiden er uendret.
 - Nr. 40 etter ønske: som 39, men de to benkestrekene under dampen er lenkeblå. Bare forslag.
 - Nr. 40 på nettsiden etter ønske (commit `cbf8bea`): ringer, benk og navn i `--color-link` #2F5A71, dampen i `--color-primary` #B5D2E1 (ny regel `.wordmark-steam`). DESIGN.md og ASSETS.md oppdatert. Samme e2e-utvalg: 89 bestått. Ikke pushet.
+- Pushet `main` til origin etter ønske (`7e6bc86..b2b8093`, 17 commits): nr. 30, åpningstidene, nr. 25 og nr. 40 med loggene.
 
 ### Åpne punkter
 Ingen.
