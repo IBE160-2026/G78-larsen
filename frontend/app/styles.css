@@ -68,6 +68,9 @@
   --type-heading-md-size: 24px;
   --type-heading-md-line: 1.25;
   --type-heading-md-weight: 400;
+  --type-tagline-size: 44px; /* the line over the Landing hero (Lisa, 2026-12-02, option 2 B) */
+  --type-tagline-line: 1.15;
+  --type-tagline-weight: 400;
   --type-lead-size: 24px; /* Lisa, 2026-12-02: 24 px Light (30 px before) */
   --type-lead-line: 1.45;
   --type-lead-weight: 300;
@@ -520,6 +523,17 @@ a {
 /* Every Landing image and the Before you come panel sit inside the same {spacing.9} margins as the text: in from the rail's
    lines on the left, and on the right in line with the right Sauna card (Löyly). The photos are cropped, not scaled;
    the hero loses its right side, the towel image and the band their left (Lisa, 2026-12-02). */
+/* The selling line over the hero (Lisa, 2026-12-02, option 2 B): Finlandica in the link blue, in the same margins. */
+.hero-tagline {
+  margin: var(--space-6) var(--space-9) var(--space-5);
+  color: var(--color-link);
+  font-family: var(--font-heading);
+  font-size: var(--type-tagline-size);
+  line-height: var(--type-tagline-line);
+  font-weight: var(--type-tagline-weight);
+  text-wrap: balance;
+}
+
 .landing .hero {
   width: calc(100% - 2 * var(--space-9));
   height: var(--hero-height);

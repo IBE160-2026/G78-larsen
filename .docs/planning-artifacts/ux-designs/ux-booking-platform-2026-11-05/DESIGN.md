@@ -42,6 +42,11 @@ typography:
     fontSize: 24px
     fontWeight: '400'
     lineHeight: '1.25'
+  tagline:
+    fontFamily: Finlandica
+    fontSize: 44px
+    fontWeight: '400'
+    lineHeight: '1.15'
   lead:
     fontFamily: Source Sans 3
     fontSize: 24px
@@ -335,6 +340,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Page and section heading | `{typography.heading-xl}` | 36 / 1.25 | "Book seats", "Before you come", "The saunas" (Lisa, 2026-12-02: 1.5 × the 24 px subheadings; 44 / 1.12 before) |
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
+| Tagline | `{typography.tagline}` | 44 / 1.15, weight 400 | The selling line over the Landing hero, in `{colors.link}` (Lisa, 2026-12-02) |
 | Lead | `{typography.lead}` | 24 / 1.45, weight 300 | Venue description under the hero (Lisa, 2026-12-02; 30 / 1.3 before) |
 | Body | `{typography.body}` | 18 / 1.65 | Reading text |
 | Small body | `{typography.body-sm}` | 17 / 1.45 | Rail facts and notes, Session row text, input text, tables |
@@ -368,6 +374,7 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 
 | Part | Geometry |
 |---|---|
+| Tagline | "Heat, steam and the open sea" in `{typography.tagline}` (Finlandica 44 / 1.15, 400) in `{colors.link}`, one colour, no full stop; `{spacing.6}` from the top, `{spacing.5}` above the hero, in the `{spacing.9}` margins. Plain text: the Wordmark stays the one h1 (Lisa, 2026-12-02, option 2 B) |
 | Hero image | `{spacing.hero-height}` high, inside the `{spacing.9}` margins on both sides, like every Landing image and the Before you come panel: in from the rail's lines on the left, and on the right in line with the right Sauna card (Löyly). Cropped, not scaled, losing its right side (Lisa, 2026-12-02; full width of main before) |
 | Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, so it starts and ends in line with the hero (Lisa, 2026-12-02) |
 | Before you come | Top gap `{spacing.11}`. A panel in `{colors.panel}` (light steam blue, 10.6:1 with `{colors.text}`) inside the `{spacing.9}` margins on both sides, in line with the images; the blue stops at the margin (Lisa, 2026-12-02, option 6 in colour 2). In it, `{spacing.9}` from its top and `{spacing.7}` in on both sides, the heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`. Under the columns, after `{spacing.9}`, one image `{spacing.before-image-height}` high across the panel's full width, cropped from the left, which closes the panel (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
@@ -375,7 +382,7 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 | Image band | Inside the `{spacing.9}` margins on both sides, as the hero and the Before you come panel, `{spacing.band-height}` high, cropped from the left (Lisa, 2026-12-02; to the right edge of main before) |
 | Find us | Three equal columns, gap `{spacing.6}`, padding `{spacing.6}` top and `{spacing.7}` bottom |
 
-The hero plus the first lines of the description fill the first view at 1366 × 768, taken as about 620 px of page height after browser chrome. The Book seats action is in that view without scrolling.
+The tagline, the hero and the first lines of the description fill the first view at 1366 × 768, taken as about 620 px of page height after browser chrome. The Book seats action is in that view without scrolling.
 
 **Book seats page.** Main padding is `{spacing.5}` top and bottom and `{spacing.9}` at the sides. Under the heading are two columns: `{spacing.date-column}` for the date and fluid for seats and Sessions, gap `{spacing.8}`. The numbered questions sit `{spacing.2}` above their control, and question 3 sits `{spacing.4}` under the seat buttons.
 

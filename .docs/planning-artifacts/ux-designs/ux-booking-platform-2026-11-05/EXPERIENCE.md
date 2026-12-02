@@ -153,6 +153,7 @@ Microcopy. Brand voice lives in `DESIGN.md`, Brand & Style. Copy is short and co
 
 | Text | Where |
 |---|---|
+| "Heat, steam and the open sea" (no full stop) | Over the hero, as plain text, not a heading (Lisa, 2026-12-02, option 2 B) |
 | "Löyly is the steam that rises when water meets the hot stones. At Saunalöyly you come to Finnish saunas by the sea, where you can swim all year round." | Venue description, under the hero |
 | "Swimwear to wear at the venue." "Two towels. One to sit on and one to dry yourself with." "A bottle for water." | Before you come, What to bring |
 | "Drink enough water to avoid dehydration." "Alcohol is not allowed in shared saunas." "Keep rounds in the sauna to 10 minutes at most, and leave if you feel unwell." "Ask the others before throwing water on the stones." "Swim preferably with others, and never ice-bathe alone." "Children must be supervised by an adult." | Before you come, Safety |

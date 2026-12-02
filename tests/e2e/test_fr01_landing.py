@@ -95,13 +95,14 @@ def test_main_holds_the_sections_top_to_bottom(page: Page, base_url):
     parts = page.evaluate("""() => Array.from(document.querySelectorAll('main > *')).map(el =>
         el.tagName === 'IMG' ? 'img:' + new URL(el.src).pathname
           : (el.querySelector('h2') ? el.querySelector('h2').textContent.trim() : el.className))""")
-    assert parts == ["img:/images/hero-sauna-by-the-water.jpg", "venue-description", "Before you come", "The saunas",
+    assert parts == ["hero-tagline", "img:/images/hero-sauna-by-the-water.jpg", "venue-description", "Before you come", "The saunas",
                      "img:/images/band-loyly-steam.jpg", "Find us"]
+    assert _norm(page.locator(".hero-tagline").inner_text()) == "Heat, steam and the open sea"
     assert _norm(page.locator(".venue-description").inner_text()) == DESCRIPTION
     fi = page.locator("main [lang]")
     assert fi.count() == 1 and fi.get_attribute("lang") == "fi" and fi.inner_text() == "Löyly"
     ys = [page.locator(sel).bounding_box()["y"] for sel in
-          (".hero", ".venue-description", "#before-you-come", ".saunas", ".band", ".find-us")]
+          (".hero-tagline", ".hero", ".venue-description", "#before-you-come", ".saunas", ".band", ".find-us")]
     assert ys == sorted(ys)
 
 
