@@ -70,6 +70,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - 80 px ble for lite: nå nr. 30 i sin egen størrelse, logo 117 px over versaler 26 px, sentrert i kolonnen (commit `1796580`). E2e (samme utvalg): 95 bestått. Ikke pushet.
 - Ny tekst om åpningstider på landingssiden etter ønske (commit `a51264b`): «Normal opening hours / Every day 10:00–22:00 / Sessions last 1 h 30 min» og «Opening hours may change. Check booking for the day you want.» (de to siste ordene bundet med hardt mellomrom). test_fr01 og EXPERIENCE.md oppdatert; test_fr01 + fr23: bestått. Ikke pushet. Merk: systemet har fortsatt ingen avvikende åpningstider; teksten lover bare at de kan endres.
 - Etter ønske: nr. 25 på nettsiden, linjelogo 117 px over «Saunalöyly» som vanlig tekst i Finlandica 400, 40 px (mellom railens 15–24 px tekst og sidenes 44 px overskrifter), sentrert. Konturene og den skjulte teksten fra nr. 30 er fjernet. DESIGN.md (token wordmark 40 px), EXPERIENCE.md og ASSETS.md oppdatert. Book seats-railen er 623 px høy. E2e fr01, fr02, fr05, fr22, fr23, fr30: 89 bestått. Ikke pushet.
+- Etter ønske: navnet tilbake til størrelsen fra i går (Finlandica 52 px, -0.01em) og venstrestilt i linje med teksten under; logoen er fortsatt midtstilt (commit `ed269f6`). DESIGN.md og EXPERIENCE.md oppdatert. Book seats-railen er 636 px høy. Samme e2e-utvalg: 89 bestått. Ikke pushet.
 
 ### Åpne punkter
 Ingen.
