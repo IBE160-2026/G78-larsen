@@ -20,6 +20,8 @@ Publisert som et privat artifact: https://claude.ai/artifact/3k8uExLPGLLW9DvWaxb
 7. Art deco: gull på marineblå, tredelt damp og trappet sokkel.
 8. Emblem – Saunalöyly (etter ønske): nr. 2 med «SAUNALÖYLY» buet over toppen av ringen, små rutersymboler i hver ende og prikker nederst. Ny tegneflate; nr. 2 er uendret.
 9–13. Fem web-tilpassede versjoner av Saunalöyly-emblemet i ny rad, med nettsidens tokens fra `frontend/app/styles.css` (side #F5F3EB, tekst #26353D, primær #B5D2E1, lenke #2F5A71, skrift Finlandica): lys, blå skive, mørk, emblem + ordmerke (Finlandica 52 px / 400 som `.wordmark`), og ikon/favicon (64/32/16 px).
+14–20. Sju varianter av nr. 1 «Klassisk linje» uten tekst, i nettsidens farger: ren, én ring, blå skive, mørk, luftig, damp ut av ringen, kraftig.
+Alle logoene er også samlet på en scrollbar HTML-side i scratchpad (`saunaloyly-logoer.html`) og åpnet i nettleseren.
 Ingen endringer i kodebasen.
 
 ### Åpne punkter
