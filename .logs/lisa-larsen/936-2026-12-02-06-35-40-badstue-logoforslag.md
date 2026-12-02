@@ -132,6 +132,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Nr. 2 B på landingssiden etter ønske, uten punktum (commit `e014834`): «Heat, steam and the open sea» over hero-bildet som `<p class="hero-tagline">` (ikke overskrift; ordmerket er fortsatt eneste h1), Finlandica 44 / 1,15 i lenkeblått, nytt token `--type-tagline-*`, 32 px fra toppen og 24 px over bildet, i 56 px-margene. Bildet flyttes ca. 107 px ned. test_fr01 (rekkefølge og tekst), DESIGN.md og EXPERIENCE.md oppdatert. E2e fr01, fr05, fr22, fr23 (to filer): 77 bestått. Ikke pushet.
 - Pushet `main` til origin etter ønske (`d54137a..6e617d9`, 15 commits): Before you come-feltet, høyremargen, salgslinjen over hero-bildet og loggene.
 - Etterpå, som eget artifact: 7 forslag til design/pynt for «Find us», som skjermbilder av den ekte forsiden i 1366 px fra dampbåndet og ned (CSS/HTML lagt inn via Playwright), med dagens som referanse: 1 etiketter (ADDRESS / CONTACT / MORE) som i kolonnen; 2 dobbel lenkeblå linje i stedet for den grå; 3 dampblått felt (#E2EDF2) med åpningstider; 4 liten ringlogo og «See you by the sea»; 5 linjeikoner for adresse, telefon og e-post; 6 mørk bunn i lenkeblått med lys tekst og logo; 7 lyst kort halvt over dampbåndet med dampslør-linje under. https://claude.ai/artifact/Vhejp3iRuhhPzC7JikmCgJ (kilde `findus/` og `findus.py` i scratchpad). Bare forslag; nettsiden er uendret.
+- Nr. 2 B i samme artifact etter ønske, først: nr. 2 (dobbel lenkeblå linje) med «See you by the sea» i grått under overskriften. Bare forslag.
 
 ### Åpne punkter
 Ingen.
