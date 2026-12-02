@@ -296,6 +296,25 @@ a {
   overflow-wrap: anywhere;
 }
 
+/* The steam logo above the name (Lisa, 2026-12-02): decorative, in the primary colours. Above, not beside, because
+   the name alone fills the 240 px the rail leaves for it. */
+.wordmark-logo {
+  display: block;
+  width: 64px;
+  height: 64px;
+  margin-bottom: var(--space-3);
+}
+
+.wordmark-logo-disc {
+  fill: var(--color-primary);
+  stroke: var(--color-on-primary);
+}
+
+.wordmark-logo-line {
+  fill: none;
+  stroke: var(--color-on-primary);
+}
+
 /* Text link (UX-DR6): always underlined, never colour alone. */
 .text-link {
   color: var(--color-link);

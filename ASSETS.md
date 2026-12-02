@@ -27,6 +27,14 @@ Both fonts are self-hosted in `frontend/public/fonts/` and loaded through `@font
 | `fonts/finlandica-variable.woff2` | Every page: headings and the Wordmark | [`ofl/finlandica/Finlandica[wght].ttf`](https://github.com/google/fonts/tree/main/ofl/finlandica) (google/fonts commit `a60a77e`), Finlandica 1.064, © 2015 The Finlandica Project Authors, SIL OFL 1.1 ([`OFL-Finlandica.txt`](frontend/font-licenses/OFL-Finlandica.txt)) | Variable weight 400–700. SHA-256 `097c7b41…3b6f` |
 | `fonts/source-sans-3-variable.woff2` | Every page: all text | [`ofl/sourcesans3/SourceSans3[wght].ttf`](https://github.com/google/fonts/tree/main/ofl/sourcesans3) (google/fonts commit `914ec11`), Source Sans 3 3.052, © 2010–2020 Adobe, with Reserved Font Name "Source", SIL OFL 1.1 ([`OFL-SourceSans3.txt`](frontend/font-licenses/OFL-SourceSans3.txt)) | Variable weight 200–900, upright only. SHA-256 `f336c96e…dccb` |
 
+## Logo
+
+The steam logo is original work made for this project (Lisa, 2026-12-02, option 22 of the logo sketches), so no licence applies. It is drawn as an inline SVG in `frontend/components/Wordmark.js`, with no file and no request of its own, and its colours come from the tokens in `frontend/app/styles.css`.
+
+| Drawing | Used on | Source | Alt text |
+|---|---|---|---|
+| Disc filled up to its outer ring, a thin inner ring, three steam wisps over a bench | Every guest page, in the Wordmark above the name | Own work | None: decorative (`aria-hidden`), the name beside it is the accessible name |
+
 ## Data
 
 Files that ship with the backend rather than the website.
