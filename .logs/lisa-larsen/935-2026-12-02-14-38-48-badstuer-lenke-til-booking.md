@@ -17,6 +17,7 @@ Publisert som privat artifact: https://claude.ai/artifact/8tR9wg2puVRdCVGRwnZE8m
 4. Pris og lenke på én linje under en tynn strek: «Private sauna: NOK 1850 … Book →».
 5. Kortene uendret; under dem et lyseblått panel med «Shared saunas» (Book seats-knapp) og «A sauna to yourselves» (lenke per badstuenavn).
 Bare forslag; ingen endringer i kodebasen.
+- Etterpå: Lisa droppet ideen, fordi knappene «Book seats» og «Book private sauna» allerede står i railen til venstre. Badstuekortene forblir uten lenke; lerretet er beholdt som referanse.
 
 ### Åpne punkter
-- `/private-sauna` tar ikke imot en forhåndsvalgt badstue (ingen `?sauna=`-parameter). Velges et forslag der lenken gjelder én badstue, må siden lære å forhåndsvelge den.
+- ~~`/private-sauna` tar ikke imot en forhåndsvalgt badstue (ingen `?sauna=`-parameter). Velges et forslag der lenken gjelder én badstue, må siden lære å forhåndsvelge den.~~ Bortfalt: ideen er droppet.
