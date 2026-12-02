@@ -118,6 +118,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Nr. 3b i samme artifact etter ønske: nr. 3 uten den lille ringen, bare de to linjene langs kolonnens høyre kant. Bare forslag.
 
 - Nr. 3b på nettsiden etter ønske (commit `1c70a94`): kolonnens høyre kant er en tykk (2,5 px) og en tynn (1 px, 6 px inn) linje i lenkeblått, som logoens ringer, fra toppen til bunnen av siden. Lagt på `.rail`, så den gjelder alle gjestesider med kolonnen (landing, Book seats, Private sauna, Details, Review, Confirmation, endringssidene, Terms og Privacy); `.shell` har `min-height: 100vh`, så linjen når bunnen av vinduet også på korte sider. Skjules når kolonnen stables under 1024 px. Hero-bildet starter nå 56 px inn fra kolonnen og går til høyre kant, som bildet under «Before you come» og båndet (beskåret, ikke skalert). DESIGN.md oppdatert. E2e fr01, fr02, fr05, fr22, fr23 (to filer), fr30: 107 bestått. Ikke pushet.
+- Pushet `main` til origin etter ønske (`5f85d42..d54137a`, 4 commits): kolonnepynt-forslagene i loggen og nr. 3b med hero-bildet i linje med de andre bildene.
 
 ### Åpne punkter
 Ingen.
