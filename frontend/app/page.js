@@ -57,16 +57,25 @@ const RULES = [
 function RailFacts({ venue }) {
   return (
     <>
-      <p className="rail-fact">
-        Normal opening hours:
-        <br />
-        Every day <span className="tabular">{openingHours(venue.opening_time, venue.closing_time)}</span>.
-        <br />
-        Sessions last {sessionLength(venue.session_minutes)}.
-      </p>
-      {/* Lisa, 2026-12-02: the hours above are the normal ones; booking shows the Sessions a day really has. */}
-      <p className="rail-fact">Opening hours may change. Check booking for the day you{' '}want.</p>
-      <p className="rail-fact">{nok(venue.price_per_seat_ore)} per seat.</p>
+      {/* Lisa, 2026-12-02 (option A2): a label over each value, no full stops; the note under them. */}
+      <dl className="rail-facts">
+        <div>
+          <dt>Normal opening hours</dt>
+          <dd>
+            Every day <span className="tabular">{openingHours(venue.opening_time, venue.closing_time)}</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Sessions</dt>
+          <dd>{sessionLength(venue.session_minutes)}</dd>
+        </div>
+        <div>
+          <dt>Price</dt>
+          <dd>{nok(venue.price_per_seat_ore)} per seat</dd>
+        </div>
+      </dl>
+      {/* The hours above are the normal ones; booking shows the Sessions a day really has. */}
+      <p className="rail-fact rail-fact-note">Opening hours may change. Check booking for the day you{' '}want.</p>
     </>
   );
 }

@@ -337,6 +337,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Lead | `{typography.lead}` | 30 / 1.3, weight 300 | Venue description under the hero |
 | Body | `{typography.body}` | 18 / 1.65 | Reading text |
 | Small body | `{typography.body-sm}` | 17 / 1.45 | Rail facts and notes, Session row text, input text, tables |
+| Rail label | `{typography.rail-label}` | 13 / 1.3, 600, 0.08em, capitals | The labels over the Landing rail facts, in `{colors.muted}` (Lisa, 2026-12-02, option A2); the note under the facts is 15 / 1.4 in `{colors.muted}` |
 | Small | `{typography.small}` | 16 / 1.5 | "Find us" text, month name, email bodies |
 | Label | `{typography.label}` | 15 / 1.3, weight 600 | Field labels, table headers |
 | Hint | `{typography.hint}` | 14 / 1.4 | Hints under fields, field errors |

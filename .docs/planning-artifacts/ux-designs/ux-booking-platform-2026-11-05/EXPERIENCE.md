@@ -80,7 +80,7 @@ Details and Review are two separate pages. PRD §7 lists them as one, and FR-5 a
 |---|---|
 | Name | Rail, Wordmark |
 | Book seats action | Rail |
-| Opening hours, Session length | Rail. Given as the normal hours, with the note "Opening hours may change. Check booking for the day you want." (Lisa, 2026-12-02) |
+| Opening hours, Session length | Rail. A label over each value with no full stops: "Normal opening hours" / "Every day 10:00–22:00", "Sessions" / "1 h 30 min", "Price" / "NOK 250 per seat", then the note "Opening hours may change. Check booking for the day you want." (Lisa, 2026-12-02, option A2) |
 | Price per seat | Rail |
 | Venue description | Main, under the hero |
 | What to bring, safety, practical notes | Main, "Before you come" |

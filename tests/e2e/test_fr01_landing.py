@@ -61,9 +61,11 @@ def test_rail_holds_the_wordmark_heading_the_facts_and_book_seats(page: Page, ba
     h1 = rail.locator("h1")
     assert h1.inner_text() == "Saunalöyly"
     assert h1.locator("xpath=ancestor-or-self::a").count() == 0  # a heading, not a link
-    assert _lines(rail) == ["Saunalöyly", "Normal opening hours:", "Every day 10:00–22:00.", "Sessions last 1 h 30 min.",
+    # option A2 (Lisa 2026-12-02): labels in CSS capitals over the values, which innerText reports as capitals
+    assert _lines(rail) == ["Saunalöyly", "NORMAL OPENING HOURS", "Every day 10:00–22:00", "SESSIONS", "1 h 30 min",
+                            "PRICE", "NOK 250 per seat",
                             "Opening hours may change. Check booking for the day you want.",
-                            "NOK 250 per seat.", "Book seats", "Book private sauna"]
+                            "Book seats", "Book private sauna"]
     book = rail.get_by_role("link", name="Book seats", exact=True)
     assert book.get_attribute("href") == "/book-seats"
     assert page.locator(".notice").count() == 0
