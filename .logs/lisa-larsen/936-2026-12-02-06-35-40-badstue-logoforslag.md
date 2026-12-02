@@ -61,6 +61,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Målt med 176 px: Landing-railen slutter på 505 px, Book seats-railen er 652 px høy; 240 px får plass.
 - Hele e2e-suiten: 223 bestått, 1 tidsavbrudd i test_fr17_outbox (admin, bruker ikke Wordmark), som bestod alene. Dermed er åpent punkt om e2e lukket.
 - Hele stakken er startet (`docker compose up`), og https://localhost:8443/ og /book-seats er åpnet i nettleseren.
+- Etterpå, på lerretet: nr. 24 = nr. 14 (linje, uten blått) med ordmerket «Saunalöyly» i Finlandica 52 px under, som i nr. 12. Bare forslag; nettsiden bruker nr. 23.
 
 ### Åpne punkter
 Ingen.
