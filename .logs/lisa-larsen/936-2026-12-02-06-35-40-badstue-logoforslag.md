@@ -94,6 +94,7 @@ Lisa ba om å erstatte overskriften «Saunalöyly» med logo 23 (Saunalöyly-emb
 - Seter A2 i Book seats-kolonnen etter ønske (commit `796f70d`): under «Continue booking» en `<dl>` som på landingssiden: «Price» / «NOK 250 per seat», «Shared saunas» / setestatementet og «Want to stay together as a group? Book a private sauna» (lenke til /private-sauna), «Changing time» / «Part of your session». Ny `BOOK_RAIL` i copy.js; `PerSeatNote` og `.total-note` fjernet (tokenet `--type-total-note-*` står ubrukt). test_fr02, DESIGN.md og EXPERIENCE.md oppdatert. fr02 + fr05 + fr23 + fr30: 42 bestått. Book seats-railen er 681 px høy. Ikke pushet.
 - Pushet `main` til origin etter ønske (fra `d0943bf`, med denne loggen): Seter A2 i Book seats-kolonnen.
 - Landingssiden etter ønske, forslag 2 av 5 (commit `ecf1d84`): under «PRICE» står også «Private sauna from NOK 1850», laveste `whole_price_ore` fra `/api/venue` (utelates når ingen badstue tilbys hel). test_fr01 og EXPERIENCE.md oppdatert; fr01 + fr23: 19 bestått. Ikke pushet.
+- Pushet `main` til origin etter ønske (fra `444549d`, med denne loggen): fra-prisen for privat badstue på landingssiden.
 
 ### Åpne punkter
 Ingen.
