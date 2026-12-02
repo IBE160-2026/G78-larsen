@@ -1,0 +1,24 @@
+# Badstue-logoforslag
+
+## 2026-12-02 kl. 06:35 — Lisa Larsen
+
+### Oppgave
+Lisa ba om 7 eksempler på en elegant logo med badstuedamp i en sirkel.
+
+### Plan
+- Lage et Design-lerret (claude.ai-artifact) med 7 tegneflater på 480×480, ett logoforslag i hver, tegnet som inline SVG.
+- Gi hvert forslag sin egen stil og fargepalett og en fargejustering (Tweaks).
+
+### Resultat
+Publisert som et privat artifact: https://claude.ai/artifact/3k8uExLPGLLW9DvWaxbhSk
+1. Klassisk linje: dobbel tynn ring, tre dampslør over en benk og «BADSTUE» i serif.
+2. Emblem med tekst: «BADSTUE · VARME · RO» rundt ringen, damp i midten (sand på marineblå).
+3. Fylt segl: grønn skive med damp i negativ form.
+4. Steiner og damp: badstuesteiner, og dampen slipper ut gjennom en åpning i ringen.
+5. Monolinje: én sammenhengende damplinje fra bunnen til toppen av sirkelen.
+6. Fjordbadstue: hytte ved vannet, med damp fra pipa.
+7. Art deco: gull på marineblå, tredelt damp og trappet sokkel.
+Ingen endringer i kodebasen.
+
+### Åpne punkter
+Ingen.
