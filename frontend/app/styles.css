@@ -67,8 +67,8 @@
   --type-heading-md-size: 24px;
   --type-heading-md-line: 1.25;
   --type-heading-md-weight: 400;
-  --type-lead-size: 30px;
-  --type-lead-line: 1.3;
+  --type-lead-size: 22px; /* Lisa, 2026-12-02: 22 px Light (30 px before) */
+  --type-lead-line: 1.45;
   --type-lead-weight: 300;
   --type-body-size: 18px;
   --type-body-line: 1.65;
@@ -134,7 +134,7 @@
   --before-image-height: 300px;
   --page-max: 1320px;
   --measure-text: 640px;
-  --measure-lead: 800px;
+  --measure-lead: 732px; /* a 620 px line plus the side gutters */
   --hero-height: 468px;
   --sauna-image-height: 320px;
   --band-height: 220px;

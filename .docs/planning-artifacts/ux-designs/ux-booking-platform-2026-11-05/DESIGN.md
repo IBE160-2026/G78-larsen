@@ -43,9 +43,9 @@ typography:
     lineHeight: '1.25'
   lead:
     fontFamily: Source Sans 3
-    fontSize: 30px
+    fontSize: 22px
     fontWeight: '300'
-    lineHeight: '1.3'
+    lineHeight: '1.45'
   body:
     fontFamily: Source Sans 3
     fontSize: 18px
@@ -125,7 +125,7 @@ spacing:
   before-image-height: 300px
   page-max: 1320px
   measure-text: 640px
-  measure-lead: 800px
+  measure-lead: 732px
   hero-height: 468px
   sauna-image-height: 320px
   band-height: 220px
@@ -334,7 +334,7 @@ Fills that do not reach 3:1, so they must never be the only cue: `{colors.primar
 | Page and section heading | `{typography.heading-xl}` | 44 / 1.12 | "Book seats", "Before you come", "The saunas" |
 | Large heading | `{typography.heading-lg}` | 32 / 1.2 | Sauna names, "Find us" |
 | Small heading | `{typography.heading-md}` | 24 / 1.25 | What to bring, Safety, Practical; the numbered questions on Book seats, as `legend` |
-| Lead | `{typography.lead}` | 30 / 1.3, weight 300 | Venue description under the hero |
+| Lead | `{typography.lead}` | 22 / 1.45, weight 300 | Venue description under the hero (Lisa, 2026-12-02; 30 / 1.3 before) |
 | Body | `{typography.body}` | 18 / 1.65 | Reading text |
 | Small body | `{typography.body-sm}` | 17 / 1.45 | Rail facts and notes, Session row text, input text, tables |
 | Rail label | `{typography.rail-label}` | 13 / 1.3, 600, 0.08em, capitals | The labels over the Landing rail facts, in `{colors.muted}` (Lisa, 2026-12-02, option A2); the note under the facts is 15 / 1.4 in `{colors.muted}` |
