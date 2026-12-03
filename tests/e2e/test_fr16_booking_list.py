@@ -293,6 +293,12 @@ def test_the_booking_table_scrolls_in_its_own_box_with_the_keyboard_at_320(page:
     sign_in(page, base_url)
     open_day(page, base_url, today(base_url) + dt.timedelta(days=3))  # the seeded full session has Bookings
     region = page.get_by_role("region", name="Bookings in the session 19:00 to 20:30")
+    # the scroll hint: the box overflows, and its background is the edge shadows (fixed) under covers that scroll
+    # with the content (local), so a shadow shows wherever more of the table lies beyond the edge
+    assert region.evaluate("el => el.scrollWidth > el.clientWidth")
+    attachment = region.evaluate("el => getComputedStyle(el).backgroundAttachment")
+    assert attachment == "local, local, scroll, scroll", attachment
+    assert region.evaluate("el => getComputedStyle(el).backgroundImage").count("gradient(") == 4
     a11y.tab_to(page, region)
     a11y.press(page, "ArrowRight")
     page.wait_for_function("el => el.scrollLeft > 0", arg=region.element_handle(), timeout=3000)

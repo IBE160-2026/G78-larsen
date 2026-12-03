@@ -1895,6 +1895,16 @@ a {
 .table-scroll {
   max-width: 100%;
   overflow-x: auto;
+  /* Scroll hint (Lisa, 2026-12-02): a soft shadow on each side where more of the table lies beyond the edge. The
+     page-coloured covers scroll with the content (local) and hide a shadow once its edge is reached; the shadows
+     stay at the box's edges (scroll). Where nothing overflows, both covers sit over both shadows and nothing shows. */
+  background:
+    linear-gradient(to right, var(--color-page) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--color-page) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-text) 28%, transparent), transparent)
+      left center / 16px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-text) 28%, transparent), transparent)
+      right center / 16px 100% no-repeat scroll;
 }
 
 .table-scroll:focus-visible {
@@ -2026,6 +2036,11 @@ a {
   .button-primary {
     white-space: normal;
     text-align: center;
+  }
+
+  /* The Wordmark centred in the column, the logo over "Saunalöyly" as on laptop (Lisa, 2026-12-02). */
+  .wordmark {
+    margin-inline: auto;
   }
 
   /* Landing: the images, the text and the Before you come panel in the narrow gutter. */

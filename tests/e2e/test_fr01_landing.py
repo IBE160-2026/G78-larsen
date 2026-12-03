@@ -246,6 +246,14 @@ def test_axe_passes_and_no_horizontal_scroll(page: Page, base_url):
     page.set_viewport_size({"width": 320, "height": 640})
     xs = page.locator(".sauna-card").evaluate_all("els => els.map(e => e.getBoundingClientRect().left)")
     assert len(xs) >= 2 and max(xs) - min(xs) < 2, xs
+    # FR-51: the Wordmark is centred in the column at 320 px, with the logo centred over "Saunalöyly"
+    column = page.locator(".rail-inner").bounding_box()
+    logo = page.locator(".wordmark-logo").bounding_box()
+    name = page.locator(".wordmark-name").bounding_box()
+    centre = column["x"] + column["width"] / 2
+    assert abs(name["x"] + name["width"] / 2 - centre) < 2, (name, column)
+    assert abs(logo["x"] + logo["width"] / 2 - centre) < 2, (logo, column)
+    assert logo["y"] + logo["height"] <= name["y"], (logo, name)
     # FR-51: the photos are 16:9 at 320 px, cropped from the centre, so the hero shows the sauna and not a tall sliver
     # of sky (at its laptop height of 468 px it showed 28 % of its width)
     for selector in (".landing .hero", ".landing .before-image", ".landing .band"):
