@@ -4,7 +4,7 @@
 // a narrow column never splits it mid-word; `overflow-wrap: anywhere` stays as the last resort for a very long one.
 
 /** The value with a line-break opportunity before the "@" of an email address; other text as it is. */
-function breakable(text) {
+export function breakable(text) {
   if (typeof text !== 'string') return text;
   const at = text.indexOf('@');
   if (at < 1 || /\s/.test(text)) return text;

@@ -299,6 +299,26 @@ def test_the_booking_table_scrolls_in_its_own_box_with_the_keyboard_at_320(page:
     attachment = region.evaluate("el => getComputedStyle(el).backgroundAttachment")
     assert attachment == "local, local, scroll, scroll", attachment
     assert region.evaluate("el => getComputedStyle(el).backgroundImage").count("gradient(") == 4
+    # an email breaks only before its "@" (a <wbr>, as in the Booking summary), never mid-domain: where it takes two
+    # lines, the second starts with the "@" at the cell's left edge
+    cells = region.locator("td.col-email")
+    assert cells.count() >= 1
+    for i in range(cells.count()):
+        lines = cells.nth(i).evaluate(
+            """td => {
+                const range = document.createRange();
+                range.selectNodeContents(td);
+                const tops = [...new Set([...range.getClientRects()].map(r => Math.round(r.top)))];
+                const at = [...td.childNodes].find(n => n.nodeType === 3 && n.textContent.startsWith('@'));
+                const r = document.createRange();
+                r.setStart(at, 0); r.setEnd(at, 1);
+                const left = td.getBoundingClientRect().left + parseFloat(getComputedStyle(td).paddingLeft);
+                return {lines: tops.length, atAtLineStart: Math.abs(r.getBoundingClientRect().left - left) < 2,
+                        text: td.textContent};
+            }"""
+        )
+        assert lines["lines"] <= 2, lines
+        assert lines["lines"] == 1 or lines["atAtLineStart"], lines
     a11y.tab_to(page, region)
     a11y.press(page, "ArrowRight")
     page.wait_for_function("el => el.scrollLeft > 0", arg=region.element_handle(), timeout=3000)
