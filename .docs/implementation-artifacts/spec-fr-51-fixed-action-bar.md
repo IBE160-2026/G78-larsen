@@ -2,7 +2,8 @@
 title: 'FR-51: Fixed action bar on phones (Book seats, Private sauna)'
 type: 'feature'
 created: '2026-12-02'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: 'bb7e24053ae4a30077a62def7eb2b1cf5e8d0ae1'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -75,7 +76,7 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tests/e2e/test_fr51_action_bar.py` (new) -- At 320×640, write tests for each matrix row on Book seats and Private sauna. Check:
+- [x] `tests/e2e/test_fr51_action_bar.py` (new) -- At 320×640, write tests for each matrix row on Book seats and Private sauna. Check:
   - the bar is `position: fixed` at the bottom and holds Total and Continue;
   - a Tab walk with `a11y.tab_to` (focus is never covered);
   - the last link is above the bar when scrolled to the bottom;
@@ -83,14 +84,14 @@ context:
   - `no_horizontal_scroll`, and axe at 320.
 
   Run them and see them fail first.
-- [ ] `frontend/components/BookSeats.js`, `frontend/components/PrivateSauna.js` -- Wrap the existing Total block and Continue in `div.action-bar`. Change no other markup.
-- [ ] `frontend/app/styles.css` -- Bar rules under `(max-width: 599px) and (min-height: 500px)`:
+- [x] `frontend/components/BookSeats.js`, `frontend/components/PrivateSauna.js` -- Wrap the existing Total block and Continue in `div.action-bar`. Change no other markup.
+- [x] `frontend/app/styles.css` -- Bar rules under `(max-width: 599px) and (min-height: 500px)`:
   - the fixed bar, in DESIGN.md's look, full width;
   - the room it needs reserved at the bottom of the page;
   - `scroll-padding-bottom` on `html` while a bar is present (`:has(.action-bar)`);
   - the date pop-up still opens above the bar.
-- [ ] `frontend/app/styles.css` -- In the phone block: the compact Wordmark (logo 72 px, `--space-3` gap, centred over the name). Test it at 320×640 on Book seats and Review, and at 683 px (unchanged).
-- [ ] Docs from the Code Map -- the bar is built, and the Wordmark is compact on phones (DESIGN.md Narrow screens). EXPERIENCE.md's [ASSUMPTION] "The Wordmark moves to the top" is replaced by Lisa's decision.
+- [x] `frontend/app/styles.css` -- In the phone block: the compact Wordmark (logo 72 px, `--space-3` gap, centred over the name). Test it at 320×640 on Book seats and Review, and at 683 px (unchanged).
+- [x] Docs from the Code Map -- the bar is built, and the Wordmark is compact on phones (DESIGN.md Narrow screens). EXPERIENCE.md's [ASSUMPTION] "The Wordmark moves to the top" is replaced by Lisa's decision.
 
 **Acceptance Criteria:**
 - Given Book seats at 320×640, when the guest scrolls anywhere, then the Total and Continue stay visible at the bottom, and Continue is still the last stop before the rail facts in tab order.
@@ -99,9 +100,41 @@ context:
 
 ## Implementation Notes
 
+- Markup: `div.action-bar` wraps `<TotalBlock>` + Continue (BookSeats.js) and Continue alone (PrivateSauna.js), first in `.rail-book`. At 600 px and up the wrapper is a plain block, so the laptop layout and the rail DOM-order tests are unchanged.
+- CSS (last section of `styles.css`, `@media (max-width: 599px) and (min-height: 500px)`): `--action-bar-height` is set on `html:has(.action-bar)` from tokens: 1 px line + 2 x `--space-3` + `--button-height` (73 px, Private sauna); plus the one-line Total (`--type-total-size` x `--type-total-line`) and its `--space-3` gap when the bar holds `.total-block` (about 118 px, Book seats; kept even while the Total is empty, so nothing jumps); 200 px when the "could not be loaded" Notice stands in for the Total. The rail keeps `--space-8 + --action-bar-height` under its content; `scroll-padding-bottom` is the bar height plus `--space-3` for the focus ring. `z-index: 5`, under `.date-pop` (10), which today is only on the Booking list.
+- Compact Wordmark in the `max-width: 599px` block: `--wordmark-logo-size: 72px` on `:root` and `gap: var(--space-3)`; the logo was already `align-self: center`.
+- Tests: `tests/e2e/test_fr51_action_bar.py` (22 tests). They failed first (no `.action-bar`). A mutation without `scroll-padding-bottom` and without the reserved room failed 4 of them (both Tab walks and both end-of-page checks), so the guards are tested.
+- "The date pop-up still opens above the bar" is not verified by a test: `.date-pop` is only on the Booking list, never on a page with the bar. The bar's `z-index: 5` is below the pop-up's 10, so it would lose, but that is not testable today.
+- Review fixes (2026-12-02): the empty Total line keeps its one-line height in the bar (`.action-bar .total` min-height), so the bar does not grow when seats are chosen (tested); the bar section is wrapped in `@supports selector(:has(a))`, so a browser without `:has()` keeps the action in the flow instead of a fixed bar with no room kept; the Tab walks check the browser's own focus scroll before `a11y.assert_focus_visible` scrolls, and count the focus ring; new tests cover the venue-unavailable Notice in the bar (backend stopped) and the Error summary links on both pages.
+- The Error summary check does not assert the focus ring: the Continue press is a mouse click, so `:focus-visible` draws none (as today). It asserts the summary is in view and clear of the bar.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Review 1 (2026-12-02): blind-hunter, edge-case-hunter, verification-gap. No intent_gap or bad_spec; review_loop_iteration stays 0.
+
+| # | Source | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|---|
+| 1 | blind, edge | The bar grows ~33 px when the Total appears (empty `p.total` is 0 px high); the "nothing jumps" claim is wrong | medium | patch | `TotalBlock.js:19-25` renders an empty `<p>`; fixed with `min-height` on `.action-bar .total` and a same-height assert |
+| 2 | verif, blind, edge | The venue-unavailable Notice state (fixed 200 px reserve) is never rendered at phone size | maybe-false (medium) | patch | No test opened `/book-seats` at 320 with the backend down; the new test passes, so 200 px is enough |
+| 3 | verif | The e2e layer (and the new tests) does not run in CI | medium | defer | `.github/workflows/ci.yml` runs `--ignore=tests/e2e`; a repo-wide decision that predates this change |
+| 4 | blind, edge | The reserved height is a fixed token sum, so larger text-only zoom, text spacing (1.4.12) or a wrapped label can make the bar taller than the room | maybe-false (medium) | defer | Holds at default text; a fix needs runtime measurement (JS), beyond this spec's CSS-only approach |
+| 5 | blind | `assert_fixed_bar` checks only button height >= 24, not bar height <= reserve | false | reject | `assert_end_clear_of_bar` asserts the lowest content is above the bar's top, which fails if the bar is taller than the reserve |
+| 6 | blind | The under-bar check ignores the focus ring | low | patch | `_UNDER_BAR` used the border box only; outline width + offset now added |
+| 7 | blind, edge | The on-screen keyboard on a real phone may cover `#date` or flip the height query | maybe-false (medium) | defer | Browser-dependent (visual vs layout viewport); not reproducible in Playwright desktop Chromium |
+| 8 | blind | CSS comment says "about 55 px"; the sum is 51 px | low | patch | 117-72 + 18-12 = 51; comment now "about 50 px" |
+| 9 | blind | Compact Wordmark not tested on Details, Confirmation, Landing | low | reject | One shared `:root` rule in the phone block; Book seats and Review cover both rail placements |
+| 10 | blind | EXPERIENCE.md says the bar is "last in tab order" | low | patch | The rail facts and links follow it; reworded |
+| 11 | blind | Stale doc text (1024 px [ASSUMPTION], "always visible" bullet, DESIGN.md wordmark check, bar holds only a button) | low | patch | Each line contradicted the built behaviour; reworded |
+| 12 | blind | The Landing reordering lost its open tracking entry once the bar entry was marked resolved | medium | patch | New open entry appended to `deferred-work.md` |
+| 13 | blind | Sensor guide row 3 test counts are stale | low | patch | Updated from the full run before the PR |
+| 14 | blind | The Error summary test only clicks with the mouse | low | reject | The summary takes focus at the top of main, far from the bar; the keyboard path through its links is covered by #17 |
+| 15 | blind | The ticked date pop-up sub-task is unverified | low | patch | `.date-pop` is only on the Booking list; recorded in Implementation Notes |
+| 16 | edge | `tab_walk` checks after `a11y.press`, whose own `scrollIntoView` hides how the browser scrolls focus | medium | patch | `a11y.py:40` scrolls before measuring; the walk now checks after `page.keyboard.press` and before the a11y check |
+| 17 | edge | The Error summary links focus fields with `focus()`; no test checks they land clear of the bar | maybe-false (medium) | patch | `BookSeats.js:34-45`, `PrivateSauna.js:46-50,403`; new tests follow every link at 320×640 |
+| 18 | edge | Without `:has()` the fixed rule survives but the reserve and scroll padding do not | low | patch | Direct fix: the block is wrapped in `@supports selector(:has(a))` |
+| 19 | edge | No Private sauna test for the matrix row "Continue with errors" | medium | patch | The matrix row covers both pages; test added |
 
 ## Design Notes
 
