@@ -328,4 +328,4 @@
 - [ ] 2026-12-03 [samlet-telefonsjekk-main](923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md) — glimt av Administrator-siden ved tilbake-sveip etter utlogging (Samsung A57); avklar om gjestedata vises i glimtet
 - [ ] 2026-12-03 [samlet-telefonsjekk-main](923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md) — Seats-kolonnen i bookinglisten: tall og badstuenavn står ikke på linje (f.eks. 16.12.2026 17:30–19:00)
 - [ ] 2026-12-03 [samlet-telefonsjekk-main](923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md) — e-post i bookinglisten deles inne i navnet, ikke bare foran «@» (`overflow-wrap: anywhere` på `.booking-table td`)
-- [ ] 2026-12-03 [samlet-telefonsjekk-main](923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md) — Status i bookinglisten er vanskelig å finne på telefon; vurder tydeligere Cancelled og/eller Status lenger til venstre
+- [ ] 2026-12-03 [samlet-telefonsjekk-main](923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md) — Status i bookinglisten er vanskelig å finne på telefon; Lisas forslag: rød farge på hele raden når status er Cancelled; vurder også Status lenger til venstre

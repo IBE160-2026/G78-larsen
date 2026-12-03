@@ -36,7 +36,7 @@ Telefonsjekk av Administrator-sidene (Samsung A57) på LAN-stakken fra `main` (`
 - Booking list: OK, med disse funnene:
   - I Seats-kolonnen står tall og badstuenavn ikke helt på linje (eksempel: 16.12.2026, 17:30–19:00). Kolonnen er 80 px og `.num` (høyrejustert).
   - Lange e-postadresser deles inne i navnet og ved «@». Regelen fra FR-51 (`23c0cdb`) bryter foran «@», men `overflow-wrap: anywhere` på `.booking-table td` kan også bryte inne i navnet.
-  - Status (Active, Cancelled) står helt til høyre, så på telefon må man rulle langt sidelengs for å se den. Lisas forslag: gjøre Cancelled tydeligere, for eksempel med rød farge.
+  - Status (Active, Cancelled) står helt til høyre, så på telefon må man rulle langt sidelengs for å se den. Lisas forslag: rød farge på hele raden når status er Cancelled, så den skiller seg fra Active.
 - Etter utlogging viser en tilbake-sveip et kort glimt av Administrator-siden før innloggingssiden kommer, hver gang. `AdminBar.js` bruker `router.replace`, men tidligere Administrator-sider ligger fortsatt i historikken. Siden tegnes før API-svaret `401` sender videre. `test_fr15_sign_in.py` sjekker bare at Back ender på innloggingen, ikke hva som vises før det.
 - Stakken kjører igjen bare på localhost.
 
