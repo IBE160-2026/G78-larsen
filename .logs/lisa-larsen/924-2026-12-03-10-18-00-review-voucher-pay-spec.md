@@ -65,3 +65,18 @@ Manuell telefonsjekk av Voucher-rettelsen (PR #43), og et valg for hva Pay gjør
 
 ### Åpne punkter
 - Landingssiden på denne grenen mangler FR-51-endringene (PR #41, PR #42, `feat/fr51-landing`). Ta en samlet telefonsjekk når de og PR #43 er merget inn i `main`.
+
+## 2026-12-03 kl. 13:21 — Lisa Larsen
+
+### Oppgave
+Vente på grønn CI på PR #43 og merge den.
+
+### Plan
+- `gh run watch` på CI-kjøringen, og deretter vanlig merge som tidligere PR-er.
+
+### Resultat
+- CI grønn på `047269a`: `ruff` og API-tester. E2e kjører ikke i CI; hele suiten besto lokalt med 917 tester.
+- PR #43 er merget inn i `main` med vanlig merge (`bb0f6e0`). Grenen `fix/review-voucher-feedback` er ikke slettet.
+
+### Åpne punkter
+Ingen nye.
