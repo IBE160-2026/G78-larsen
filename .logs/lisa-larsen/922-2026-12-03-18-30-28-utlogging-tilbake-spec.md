@@ -23,3 +23,28 @@ Rette funnene fra telefonsjekken av Administrator-sidene (se [samlet-telefonsjek
 ### Åpne punkter
 - Implementer `spec-admin-sign-out-back-preview.md` i en ny `bmad-build`-økt på `fix/admin-phone-findings`, med telefontest i Chrome etterpå.
 - Mål B: bookinglisten på telefon (Seats-kolonnen, e-postbrudd, en tydelig Cancelled) i en egen spec etter mål A.
+
+## 2026-12-03 kl. 19:42 — Lisa Larsen
+
+### Oppgave
+Implementere [spec-admin-sign-out-back-preview.md](../../.docs/implementation-artifacts/spec-admin-sign-out-back-preview.md) med `/bmad-build`: tilbake etter utlogging skal aldri vise gjestedata fra en Administrator-side.
+
+### Plan
+- `bmad-build` fra step 3 (spec-en var `ready-for-dev`), med subagenter etter Lisas valg: én implementerer og tre uavhengige reviewere (Blind Hunter, Edge Case Hunter, Verification Gap).
+- Triage av reviewfunnene i spec-ens Review Triage Log; patch-funn tilbake til implementereren.
+
+### Resultat
+- Commit `371ee423` på `fix/admin-phone-findings`:
+  - `Caddyfile`: `Cache-Control: no-store` på `/admin` og `/admin/*`.
+  - `AdminBar.js`, `AdminGuard.js`, `BookingList.js`, `Outbox.js`: utlogging og hver 401 bruker `window.location.replace(SIGN_IN_PATH)`, så Sign-in lastes som ny side.
+  - AD-27 i `ARCHITECTURE-SPINE.md` og «After Sign out» i `EXPERIENCE.md` beskriver regelen.
+  - e2e-tester: headerne, tilbake to ganger etter utlogging uten gjestedata (også ved gjenoppretting fra back/forward-cache), og ny side ved 401 fra Booking list, Outbox, `AdminGuard` og utlogging.
+- Review: 15 funn. 5 rettet, 2 utsatt i `deferred-work.md` (CI kjører ikke e2e; mulig ustabil `go_back`), 8 avvist med begrunnelse.
+- Verifisert: 984 tester passerte (hele suiten, med e2e), og `ruff` og frontend-bygget er rene.
+- Testene kan ikke gjenskape glimtet på telefonen: headless Chromium viste aldri gjestedata, heller ikke før endringen. Spec-en har status `done`.
+- Lukket punktet «implementer spec-en» fra forrige økt.
+
+### Åpne punkter
+- Manuell sjekk i Chrome på Samsung A57 (LAN-stacken): logg inn, Booking list, Outbox, Sign out, så sveip tilbake og bruk tilbakeknappen. Ingen gjestedata skal vises, ikke engang et øyeblikk.
+- Viser Chrome fortsatt gjestedata: gjør lenkene Booking list ↔ Outbox til fulle sideinnlastinger (Lisas beslutning i spec-en).
+- `test_back_after_sign_out_never_shows_guest_data` kan være ustabil hvis `go_back` avbrytes av omdirigeringen (ikke bekreftet; se `deferred-work.md`).
