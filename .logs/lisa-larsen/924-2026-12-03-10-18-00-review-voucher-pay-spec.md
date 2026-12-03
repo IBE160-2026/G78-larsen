@@ -80,3 +80,19 @@ Vente på grønn CI på PR #43 og merge den.
 
 ### Åpne punkter
 Ingen nye.
+
+## 2026-12-03 kl. 13:50 — Lisa Larsen
+
+### Oppgave
+Gjøre PR #41 (`feat/fr51-mobiloppsett`) klar til merge etter at #43 kom inn i `main`.
+
+### Plan
+- Flette `origin/main` inn i `feat/fr51-mobiloppsett`, løse konfliktene, kjøre hele suiten lokalt (CI kjører ikke e2e) og pushe.
+
+### Resultat
+- Merge-commit `67e4a41`. Konflikter bare i `deferred-work.md` og `issues.md`, der begge sider hadde lagt til linjer på samme sted. Begge sider er beholdt, FR-51-linjene (2. desember) før Voucher-linjene (3. desember). Ingen kodekonflikter.
+- `ruff check`, `ruff format --check` og `npm --prefix frontend run build` er rene. Hele `uv run pytest`: 921 bestått (23 min 21 s). Den lokale dev-stakken ble stoppet først for å frigjøre minne.
+- Merge-loggen for #43 er flyttet hit fra den lokale grenen `chore/logg-pr43-merge` (cherry-pick), som er slettet.
+
+### Åpne punkter
+- PR #42 må rettes mot `main` når #41 er merget, og `feat/fr51-landing` trenger push og PR.
