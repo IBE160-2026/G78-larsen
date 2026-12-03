@@ -640,3 +640,44 @@ def test_back_from_details_chooses_the_same_sauna_and_session_again(page: Page, 
     page.wait_for_url(base_url + "/private-sauna/details")
     assert page.locator(".error-summary").count() == 0
     assert whole_draft(page)["sauna_name"] == "Kajo"
+
+
+def test_pay_applies_a_typed_voucher_code_first_in_the_private_sauna_flow(page: Page, base_url, booking_day):
+    """As on Book seats' Review: a code typed but not applied is applied by Pay, which charges nothing; the next
+    press pays the amount then shown."""
+    from .test_fr28_voucher import _bookings_sent, _rows, _voucher
+
+    ws = httpx.get(base_url + "/api/windows", params=dict(date=booking_day), timeout=30, verify=trust.context()).json()[
+        "windows"
+    ]
+    code = _voucher(page, base_url, dict(ws[6], date=booking_day), 1)  # NOK 250
+    rauha = next(s for s in listing_of(base_url, booking_day)["saunas"] if s["name"] == "Rauha")
+    window = next(w for w in rauha["windows"] if w["id"] != ws[6]["id"])
+    page.evaluate(
+        "d => sessionStorage.setItem('draft:whole', JSON.stringify(d))",
+        {
+            "date": booking_day,
+            "window_id": window["id"],
+            "sauna_id": rauha["id"],
+            "sauna_name": "Rauha",
+            "whole_price_ore": rauha["whole_price_ore"],
+            "name": "Olav Berg",
+            "email": "olav@example.com",
+        },
+    )
+    page.goto(base_url + "/private-sauna/review")
+    page.get_by_role("button", name="Pay NOK 1850").wait_for()
+    page.wait_for_load_state("networkidle")
+    sent = _bookings_sent(page)
+    page.locator("#voucher-code").fill(code)  # typed, Apply not pressed
+    page.locator("label.terms-check").click()
+    page.get_by_role("button", name="Pay NOK 1850").click()
+    pay = page.get_by_role("button", name="Pay NOK 1600")
+    pay.wait_for()
+    assert _rows(page)["Voucher"] == "−NOK 250"
+    assert sent == [] and "reference" not in whole_draft(page)
+    pay.click()
+    page.wait_for_url(re.compile(re.escape(base_url) + r"/confirmation/[0-9A-HJKMNP-TV-Z]{8}$"))
+    page.wait_for_selector(".reference")
+    assert summary(page)[3:6] == ["Total NOK 1850 incl. VAT", "Paid with voucher NOK 250", "Paid by card NOK 1600"]
+    assert len(sent) == 1

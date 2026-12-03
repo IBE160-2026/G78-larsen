@@ -281,6 +281,13 @@ Expired, used-up, unknown and mistyped codes get one identical message, which ne
 
 Editing or emptying the field removes the applied Voucher; there is no separate remove control. After a refusal (`no_seat_free`, `deadline_passed`, `try_again`) the Voucher has not been spent, and choosing a nearest session keeps the code and quotes it again.
 
+Pay never ignores the Voucher field (Lisa, 2026-12-03, after the phone test; no new copy). What Pay charges is always the amount its label showed when it was pressed, or nothing, and the page says why:
+- While a quote is out, Pay says "Processing", waits for the answer and shows it: the Voucher rows and the new Pay label (focus stays on Pay), or the Field error (focus to the Error summary for an invalid code). It does not pay; the Guest presses Pay again.
+- A code typed but not applied is applied by Pay first, with the same outcome: the rows and the new Pay label, or the Field error. It does not pay; the Guest presses Pay again. An empty field pays the whole total by card, as before.
+- A quote with no answer within 10 seconds ends as "The voucher could not be checked, please try again." (Field error, no Voucher applied, input kept); focus stays on Pay, and the next Pay press quotes the code again.
+- A refused code left in the field is quoted again at every Pay press and nothing is charged: the Guest fixes or clears the field to pay by card alone (Lisa, 2026-12-03, after the phone check).
+The same holds on Book seats' and Private sauna's Review.
+
 **Private sauna wording (Epic 5; Lisa 2026-11-24 for prices and Saunas, the rest decided in Story 5.1 on Lisa's instruction to settle Epic 5's open wording without asking)**
 
 Prices and Saunas (Open Item 27, PRD §12 Q3; changed by Lisa 2026-11-25): every Sauna is open both for Seats and for Private sauna booking unless it is marked otherwise (`bookable_whole = false`, or no `whole_price_ore`). Prices follow the Oslo average and the size: the Oslo comparables in PRD addendum E and J (KOK NOK 1,360 for up to 8, Badstuvogna NOK 1,250 for 6, the top of the range NOK 2,900 for 6–8) average NOK 1,837 for about 7 places, NOK 262 per place. Capacity × 262, rounded to the nearest 50: Rauha (7) **NOK 1,850**, Löyly (10) **NOK 2,600**, Kajo (12) **NOK 3,150**, Lumo (15) **NOK 3,950**. Each is close to the same number of Seats at NOK 250 (1,750, 2,500, 3,000, 3,750), so a Private sauna does not cost the Venue Seat income.
