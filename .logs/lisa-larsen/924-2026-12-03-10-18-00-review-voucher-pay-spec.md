@@ -96,3 +96,19 @@ Gjøre PR #41 (`feat/fr51-mobiloppsett`) klar til merge etter at #43 kom inn i `
 
 ### Åpne punkter
 - PR #42 må rettes mot `main` når #41 er merget, og `feat/fr51-landing` trenger push og PR.
+
+## 2026-12-03 kl. 14:21 — Lisa Larsen
+
+### Oppgave
+Merge PR #41 etter grønn CI, og gjøre PR #42 (`feat/fr51-handlingslinje`) klar til merge mot `main`.
+
+### Plan
+- Vanlig merge av #41. Deretter rette #42 mot `main`, flette inn `origin/main`, løse konfliktene, kjøre hele suiten lokalt og pushe.
+
+### Resultat
+- CI på #41 var grønn (`ruff` og API-tester). PR #41 er merget inn i `main` med vanlig merge (`58b47f4`).
+- PR #42 har nå base `main` (før: `feat/fr51-mobiloppsett`). Merge-commit `13bbc73`. Konflikter bare i `deferred-work.md` og `issues.md`, der begge sider hadde lagt til linjer. Begge sider er beholdt, handlingslinje-linjene (2. desember) før Voucher-linjene (3. desember). Ingen kodekonflikter.
+- `ruff check`, `ruff format --check` og frontend-bygget er rene. Hele `uv run pytest`: 946 bestått (23 min 27 s).
+
+### Åpne punkter
+- `feat/fr51-landing` trenger push og PR mot `main` når #42 er merget.
