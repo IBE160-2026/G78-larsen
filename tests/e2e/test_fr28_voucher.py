@@ -299,3 +299,207 @@ def test_a_stored_code_is_quoted_again_and_a_failed_check_keeps_the_input(page: 
     assert page.locator(".error-summary").count() == 0
     assert "Voucher" not in _rows(page)
     assert page.get_by_role("button", name="Pay NOK 500").is_visible()
+
+
+# Pay never ignores the Voucher field (review of the 2026-12-03 phone test): a press that applies a typed code or waits
+# for a quote that is out shows the answer and charges nothing; the next press pays the amount then shown.
+
+FAILED = "The voucher could not be checked, please try again."
+
+
+def _bookings_sent(page: Page) -> list[str]:
+    """Every `POST /api/bookings` the page sends from now on."""
+    sent: list[str] = []
+    page.on("request", lambda r: sent.append(r.url) if r.method == "POST" and r.url.endswith("/api/bookings") else None)
+    return sent
+
+
+def _hold_quotes(page: Page) -> list:
+    """Hold every Voucher quote unanswered; the held routes, for the test to release (or never)."""
+    held: list = []
+    page.route("**/api/vouchers/quote", lambda route: held.append(route))
+    return held
+
+
+def _wait_held(page: Page, held: list, n: int) -> None:
+    for _ in range(200):
+        if len(held) >= n:
+            return
+        page.wait_for_timeout(25)
+    raise AssertionError(f"{n} quote(s) not sent")
+
+
+def _tick_and_press_pay(page: Page, name: str) -> None:
+    a11y.tab_to(page, page.locator("#terms"))
+    a11y.press(page, "Space")
+    a11y.tab_to(page, page.get_by_role("button", name=name))
+    a11y.press(page, "Enter")
+
+
+def _focused_text(page: Page) -> str:
+    return _norm(page.evaluate("() => document.activeElement.textContent"))
+
+
+def _in_error_summary(page: Page) -> bool:
+    return page.evaluate("() => !!document.activeElement.closest('.error-summary')")
+
+
+def _confirmation(page: Page, base_url: str) -> list[str]:
+    page.wait_for_url(re.compile(re.escape(base_url) + r"/confirmation/[0-9A-HJKMNP-TV-Z]{8}$"))
+    page.wait_for_selector(".reference")
+    return [_norm(t) for t in page.locator(".summary-row").all_inner_texts()]
+
+
+def test_pay_applies_a_typed_code_first_and_the_next_press_pays_what_it_shows(page: Page, base_url, windows):
+    page.set_viewport_size({"width": 1366, "height": 768})
+    code = _voucher(page, base_url, windows[0], 1)  # NOK 250
+
+    _review(page, base_url, windows[1], 2)
+    sent = _bookings_sent(page)
+    _type_code(page, code)  # typed, Apply not pressed
+    _tick_and_press_pay(page, "Pay NOK 500")
+    pay = page.get_by_role("button", name="Pay NOK 250")
+    pay.wait_for()
+    rows = _rows(page)
+    assert rows["Voucher"] == "−NOK 250" and rows["To pay by card"] == "NOK 250"
+    assert _focused_text(page) == "Pay NOK 250"  # focus stays on Pay
+    assert sent == [] and "reference" not in draft(page)  # nothing charged by that press
+    a11y.check_axe(page)
+
+    a11y.press(page, "Enter")
+    summary = _confirmation(page, base_url)
+    assert summary[3:6] == ["Total NOK 500 incl. VAT", "Paid with voucher NOK 250", "Paid by card NOK 250"], summary
+    assert len(sent) == 1
+
+
+def test_pay_with_a_typed_invalid_code_charges_nothing_and_says_why(page: Page, base_url, windows):
+    page.set_viewport_size({"width": 1366, "height": 768})
+    open_session(page, base_url)
+    _review(page, base_url, windows[2], 2)
+    sent = _bookings_sent(page)
+    _type_code(page, "ABCD-EFGH-JKMN-PQRS")
+    _tick_and_press_pay(page, "Pay NOK 500")
+    page.locator("#voucher-code-error").wait_for()
+    assert _norm(page.locator("#voucher-code-error").inner_text()) == INVALID
+    assert [_norm(t) for t in page.locator(".error-summary li").all_inner_texts()] == [INVALID]
+    assert _in_error_summary(page)  # focus to the Error summary
+    assert page.locator("#voucher-code").input_value() == "ABCD-EFGH-JKMN-PQRS"
+    assert "Voucher" not in _rows(page)
+    # pressed again with the same code: still refused, still nothing charged
+    pay = page.get_by_role("button", name="Pay NOK 500")
+    a11y.tab_to(page, pay)
+    a11y.press(page, "Enter")
+    page.wait_for_function("() => !!document.activeElement.closest('.error-summary')")
+    pay.wait_for()
+    assert page.locator("#voucher-code-error").count() == 1
+    assert sent == [] and "reference" not in draft(page)
+    a11y.check_axe(page)
+
+
+def test_pay_while_a_quote_is_out_waits_for_its_answer_and_charges_nothing(page: Page, base_url, windows):
+    page.set_viewport_size({"width": 1366, "height": 768})
+    code = _voucher(page, base_url, windows[3], 1)  # NOK 250
+
+    _review(page, base_url, windows[4], 2)
+    sent = _bookings_sent(page)
+    held = _hold_quotes(page)
+
+    # an invalid code: Apply, then Pay before the answer; the answer is the Field error, focus to the Error summary
+    _type_code(page, "ABCD-EFGH-JKMN-PQRS")
+    a11y.press(page, "Enter")
+    _wait_held(page, held, 1)
+    _tick_and_press_pay(page, "Pay NOK 500")
+    page.get_by_role("button", name="Processing").wait_for()
+    assert sent == []
+    held[0].continue_()
+    page.locator("#voucher-code-error").wait_for()
+    assert _norm(page.locator("#voucher-code-error").inner_text()) == INVALID
+    page.wait_for_function("() => !!document.activeElement.closest('.error-summary')")
+    page.get_by_role("button", name="Pay NOK 500").wait_for()
+    assert sent == []
+
+    # a valid code: Apply, then Pay before the answer; the answer is the rows and the new Pay label, focus on Pay
+    _type_code(page, code)
+    a11y.tab_to(page, page.get_by_role("button", name="Apply voucher"))
+    a11y.press(page, "Enter")
+    _wait_held(page, held, 2)
+    pay = page.get_by_role("button", name="Pay NOK 500")
+    a11y.tab_to(page, pay)
+    a11y.press(page, "Enter")
+    page.get_by_role("button", name="Processing").wait_for()
+    a11y.press(page, "Enter")  # a second press while waiting is not a payment either
+    held[1].continue_()
+    pay = page.get_by_role("button", name="Pay NOK 250")
+    pay.wait_for()
+    assert _rows(page)["Voucher"] == "−NOK 250"
+    assert _focused_text(page) == "Pay NOK 250"
+    assert sent == [] and "reference" not in draft(page)
+
+    # the next press pays the amount shown
+    a11y.press(page, "Enter")
+    summary = _confirmation(page, base_url)
+    assert summary[4:6] == ["Paid with voucher NOK 250", "Paid by card NOK 250"], summary
+    assert len(sent) == 1
+
+
+def test_a_quote_with_no_answer_ends_as_could_not_be_checked_and_pay_answers_again(page: Page, base_url, windows):
+    page.set_viewport_size({"width": 1366, "height": 768})
+    code = _voucher(page, base_url, windows[5], 1)  # NOK 250
+
+    _review(page, base_url, windows[5], 2)
+    sent = _bookings_sent(page)
+    held = _hold_quotes(page)
+    _type_code(page, code)
+    _tick_and_press_pay(page, "Pay NOK 500")  # applies the code first; the quote never answers
+    _wait_held(page, held, 1)
+    page.get_by_role("button", name="Processing").wait_for()
+    page.locator("#voucher-code-error").wait_for(timeout=20_000)
+    assert _norm(page.locator("#voucher-code-error").inner_text()) == FAILED
+    assert page.locator(".error-summary").count() == 0
+    assert "Voucher" not in _rows(page)
+    assert page.locator("#voucher-code").input_value() == code
+    pay = page.get_by_role("button", name="Pay NOK 500")
+    pay.wait_for()
+    assert _focused_text(page) == "Pay NOK 500"
+    assert sent == []
+
+    # the quote answers again: Pay applies the code and then pays what it shows
+    page.unroute_all(behavior="ignoreErrors")
+    a11y.press(page, "Enter")
+    pay = page.get_by_role("button", name="Pay NOK 250")
+    pay.wait_for()
+    assert sent == []
+    a11y.press(page, "Enter")
+    summary = _confirmation(page, base_url)
+    assert summary[4:6] == ["Paid with voucher NOK 250", "Paid by card NOK 250"], summary
+
+
+def test_pay_waiting_on_the_requote_of_a_stored_invalid_code_moves_focus_to_the_error_summary(
+    page: Page, base_url, windows
+):
+    page.set_viewport_size({"width": 1366, "height": 768})
+    open_session(page, base_url)
+    set_draft(
+        page,
+        {
+            "date": windows[1]["date"],
+            "seats": 2,
+            "window_id": windows[1]["id"],
+            "name": "Ingrid Hansen",
+            "email": "ingrid@example.com",
+            "voucher_code": "ABCD-EFGH-JKMN-PQRS",
+        },
+    )
+    held = _hold_quotes(page)
+    page.goto(base_url + "/book-seats/review")
+    page.get_by_role("heading", level=1, name="Review").wait_for()
+    _wait_held(page, held, 1)  # the stored code is quoted again when Review opens, without moving focus
+    sent = _bookings_sent(page)
+    _tick_and_press_pay(page, "Pay NOK 500")
+    page.get_by_role("button", name="Processing").wait_for()
+    held[0].continue_()
+    page.locator("#voucher-code-error").wait_for()
+    assert _norm(page.locator("#voucher-code-error").inner_text()) == INVALID
+    page.wait_for_function("() => !!document.activeElement.closest('.error-summary')")
+    page.get_by_role("button", name="Pay NOK 500").wait_for()
+    assert sent == [] and "reference" not in draft(page)

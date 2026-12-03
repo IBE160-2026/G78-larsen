@@ -133,3 +133,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-fr-51-mobile-layout.md`
   summary: `a11y.no_horizontal_scroll` only compares the page's `scrollWidth` with `clientWidth`, so content clipped or overlapping inside the page at 320 px would pass, and axe has no 1.4.10 rule.
   evidence: Review of FR-51 (2026-12-02), maybe-false (medium if true). No clipped content has been shown, and the 320 px screenshots looked right. To settle it, add a check that no visible element outside `.table-scroll` has `getBoundingClientRect().right > innerWidth`, and run it over `STATES` at 320 × 640.
+- source_spec: `.docs/implementation-artifacts/spec-review-voucher-pay-feedback.md`
+  summary: CI runs no e2e tests, so the Review.js Pay/Voucher behaviour (and every other frontend flow) is unguarded by the green-CI merge gate.
+  evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; the only tests of Review.js are Playwright tests in `tests/e2e/`, run locally with Docker.
