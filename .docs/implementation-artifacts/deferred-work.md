@@ -157,3 +157,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-review-voucher-pay-feedback.md`
   summary: CI runs no e2e tests, so the Review.js Pay/Voucher behaviour (and every other frontend flow) is unguarded by the green-CI merge gate.
   evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; the only tests of Review.js are Playwright tests in `tests/e2e/`, run locally with Docker.
+- source_spec: none
+  summary: Booking list on phones: align the Seats column (numbers and Sauna names), break long emails only before "@", and make Cancelled easy to see (Lisa: red tint on the whole row; maybe Status further left), as found in Lisa's Administrator phone check on 2026-12-03.
+  evidence: Split from the Administrator phone-findings intent (Lisa, 2026-12-03) so the sign-out privacy fix ships first; the findings are logged in `.logs/lisa-larsen/923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md`.
