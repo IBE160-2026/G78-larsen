@@ -20,3 +20,35 @@ Lage den faste handlingslinja for mobil som egen PR. Den ble utsatt fra reflow-a
 
 ### Åpne punkter
 - Implementere specen i en ny bmad-build-økt på `feat/fr51-handlingslinje`. E2e-testen ved 320×640 (tab-gjennomgang uten dekket fokus) skal feile først. PR-en skal ha `feat/fr51-mobiloppsett` som base, eller `main` etter at PR #41 er flettet.
+
+## 2026-12-02 kl. 23:24 — Lisa Larsen
+
+### Oppgave
+Implementere specen for den faste handlingslinja med bmad-build på `feat/fr51-handlingslinje`. PR-en skal ha `feat/fr51-mobiloppsett` som base, eller `main` hvis PR #41 er flettet.
+
+### Plan
+- bmad-build fra steg 3, fordi specen var `ready-for-dev`. En underagent implementerte etter [specen](../../.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md).
+- Diffen ble kontrollert mot oppgavene og I/O-matrisen, og de målrettede testene ble kjørt.
+- Tre uavhengige review-lag gikk gjennom diffen (blind, edge case, verification gap). Funnene ble vurdert og ført i Review Triage Log i specen. Patcher gikk tilbake til implementeringsagenten.
+
+### Resultat
+- **Linja:** under 600 px og når vinduet er minst 500 px høyt står Book seats' Total og Continue, og Continue på Private sauna, i `div.action-bar` fast nederst i vinduet. DOM-plassen er uendret.
+  - Siden holder av plass med `--action-bar-height`.
+  - `scroll-padding-bottom` på `html:has(.action-bar)` hindrer at linja dekker fokus.
+  - Hele blokken står i `@supports selector(:has(a))`.
+  - Totallinja har fast minimumshøyde, så linja ikke hopper når totalen dukker opp.
+- **Kompakt ordmerke:** under 600 px er logoen 72 px, med `--space-3` mellomrom.
+- **Ny testmodul:** `tests/e2e/test_fr51_action_bar.py` med 25 tester. Den dekker:
+  - hver rad i matrisen;
+  - tab-gjennomgang i begge retninger, der nettleserens egen fokusrulling er sjekket, med fokusring;
+  - feiloppsummeringen og lenkene i den på begge sider;
+  - tilstanden der stedet ikke kan lastes, når backend er stoppet;
+  - at det ikke er noen linje i lave vinduer og fra 600 px.
+- **Review:** 19 funn ført i triageloggen. 13 ble rettet, 3 utsatt til `deferred-work.md` og 3 avvist. De utsatte er at e2e ikke kjører i CI, den faste høydesummen mot tekstzoom og 1.4.12, og skjermtastaturet på en ekte telefon. Ingen funn krevde endring i specen.
+- **Dokumentasjon:** EXPERIENCE.md, DESIGN.md, README («Ikke levert») og `deferred-work.md` er oppdatert. Baren er merket løst, og Landing-omordningen har fått en egen åpen oppføring. I sensorveiledningen er rad 3 oppdatert til 940 tester (686 API-tester og 254 e2e-tester), og rad 4 til at linja er levert.
+- **Verifisering:** hele `uv run pytest` ga 940 bestått. `ruff check` og `ruff format --check` er rene.
+- **Commit:** `2e410babd38830aa4521cb2080d1107f6a3e423e`, og specen har status `done`.
+
+### Åpne punkter
+- Manuell kontroll av skjermbilder ved 320×640 på Book seats (øverst, midt og nederst) og Private sauna, før fletting: linja med strek og uten skygge, og ingenting skjult nederst.
+- Teste den faste linja på en ekte telefon med fokus i datofeltet, fordi skjermtastaturet kan dekke det (`deferred-work.md`).
