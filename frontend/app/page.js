@@ -1,8 +1,9 @@
 // Landing (FR-1, UX-DR15, UX-DR16, UX-DR41): the Venue, how to prepare, the Saunas, where it is, and Book seats in the
 // first view, with Book private sauna directly under it as an equal Booking choice (Lisa 2026-11-25, UX-DR41). The Venue facts (name, address, contact, hours, Session length, price, Saunas) come from
 // `GET /api/venue` through server-api.js after `connection()`, so the page is rendered per request (AD-16, AD-17).
-// Only copy is written here. If the read fails, the rail shows a Notice and Book seats still works; no fact is
-// shown. No Landing load creates a session (AD-8).
+// Only copy is written here. If the read fails, a Notice stands where the facts would be and Book seats still works;
+// no fact is shown. Below 1024 px the facts (or the Notice) are drawn in main above Before you come (FR-51). No
+// Landing load creates a session (AD-8).
 import { connection } from 'next/server';
 import GuestShell from '@/components/GuestShell';
 import BookingChoice from '@/components/BookingChoice';
@@ -100,10 +101,16 @@ export default async function Landing() {
   const result = await getPublic('/api/venue');
   const venue = result.ok ? result.data : null;
 
+  // The facts, or the Notice that stands in for them, are rendered twice: in the rail and in main, just above Before
+  // you come. Each width shows one copy and the other is display: none, so they are shown and read once. From 1024 px
+  // the rail copy shows; below it, where the layout stacks, the main copy shows, so the Booking choices come right
+  // under the Wordmark (FR-51, Lisa 2026-12-02 and 2026-12-03). CSS alone cannot move them out of the rail.
+  const facts = venue ? <RailFacts venue={venue} /> : <Notice>{VENUE_UNAVAILABLE}</Notice>;
+
   const rail = (
     <>
       <Wordmark heading />
-      {venue ? <RailFacts venue={venue} /> : <Notice>{VENUE_UNAVAILABLE}</Notice>}
+      <div className="rail-landing-facts">{facts}</div>
       <div className="booking-choices">
         <BookingChoice href={BOOK_SEATS}>{LANDING_CHOICES.seats}</BookingChoice>
         <BookingChoice href={PRIVATE_SAUNA}>{LANDING_CHOICES.private}</BookingChoice>
@@ -127,6 +134,12 @@ export default async function Landing() {
         <span lang="fi">Löyly</span> is the steam that rises when water meets the hot stones. At Saunalöyly you come to
         Finnish saunas by the sea, where you can swim all year round.
       </p>
+
+      {/* `hidden` keeps this copy out of view and out of the accessibility tree without the stylesheet too; the
+          stacked layout (max-width: 1023px) shows it with display: block. */}
+      <div className="landing-facts" hidden>
+        {facts}
+      </div>
 
       <section id="before-you-come" className="before" tabIndex={-1} aria-labelledby="before-you-come-heading">
         <h2 id="before-you-come-heading" className="heading-xl">

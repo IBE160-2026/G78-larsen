@@ -129,6 +129,7 @@ def test_main_holds_the_sections_top_to_bottom(page: Page, base_url):
         "hero-tagline",
         "img:/images/hero-sauna-by-the-water.jpg",
         "venue-description",
+        "landing-facts",  # FR-51: the facts' second copy, shown only below 1024 px (test_fr51_landing_order.py)
         "Before you come",
         "The saunas",
         "img:/images/band-loyly-steam.jpg",
