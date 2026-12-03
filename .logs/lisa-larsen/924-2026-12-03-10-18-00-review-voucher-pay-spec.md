@@ -38,6 +38,7 @@ Implementere spec-en [spec-review-voucher-pay-feedback.md](../../.docs/implement
 - Review: fire funn er rettet (fokus flyttes bare én gang, `no_session`-gjenopprettingen bruker ikke quote-tidsgrensen, ny test for Pay mens en lagret ugyldig kode sjekkes på nytt, presisering i EXPERIENCE.md). Ett funn er utsatt til `deferred-work.md`: CI kjører ikke e2e. 13 er avvist. Alt står i spec-ens Review Triage Log.
 - Verifisering: `uv run pytest` 917 bestått. `ruff check` og `ruff format --check` er rene. Den første fullkjøringen ble stoppet av lite minne; de fire e2e-containerne den etterlot, ble fjernet før kjøringen på nytt.
 - Spec-status er `done`. Lukker punktet om å implementere spec-en.
+- Grenen er pushet, og PR #43 er åpnet mot `main` (https://github.com/IBE160-2026/G78-larsen/pull/43).
 
 ### Åpne punkter
 - Manuell telefonsjekk fra spec-en: skriv en kode uten å bruke den og trykk Pay; bruk så en kode og trykk Pay med en gang.
