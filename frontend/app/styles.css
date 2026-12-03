@@ -464,8 +464,7 @@ a {
 
 .rail .rail-fact + .button-primary,
 .rail .notice + .button-primary,
-.rail .rail-fact + .booking-choices,
-.rail .notice + .booking-choices {
+.rail .rail-landing-facts + .booking-choices {
   margin-top: var(--space-5);
 }
 
@@ -547,6 +546,13 @@ a {
   font-size: var(--type-lead-size);
   line-height: var(--type-lead-line);
   font-weight: var(--type-lead-weight);
+}
+
+/* The second copy of the rail facts (or the Notice), in main just above Before you come. It shows only where the layout
+   stacks (max-width: 1023px), and the rail copy is then hidden; display: none takes the hidden copy out of the
+   accessibility tree too, so the facts are read once (FR-51, Lisa 2026-12-02). */
+.landing-facts {
+  display: none;
 }
 
 /* Before you come: a light steam-blue panel (Lisa, 2026-12-02, option 6 in colour 2) inside the {spacing.9}
@@ -1989,6 +1995,27 @@ a {
     padding: 0;
   }
 
+  /* Landing (FR-51, Lisa 2026-12-02 and 2026-12-03): the rail facts, or the Notice that stands in for them, move to
+     main, just above Before you come, so the Booking choices come right under the Wordmark. The rail copy is hidden
+     and the choices keep their {spacing.5} gap under the Wordmark; the main copy keeps the rail look in Landing's
+     {spacing.9} text gutter. No display: contents, so main and the rail keep their landmark roles. */
+  .rail-landing-facts {
+    display: none;
+  }
+
+  .landing-facts {
+    display: block;
+    padding: var(--space-6) var(--space-9) 0;
+  }
+
+  .landing-facts > :first-child {
+    margin-top: 0;
+  }
+
+  .landing-facts .notice {
+    max-width: var(--measure-text);
+  }
+
   /* Find us stacks too (EXPERIENCE.md, Narrow layout), so the venue email is not split mid-word. */
   .find-us {
     grid-template-columns: minmax(0, 1fr);
@@ -2074,7 +2101,8 @@ a {
     object-position: center;
   }
 
-  .venue-description {
+  .venue-description,
+  .landing-facts {
     padding-inline: var(--gutter-narrow);
   }
 

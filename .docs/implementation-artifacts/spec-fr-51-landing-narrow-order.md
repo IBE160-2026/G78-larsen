@@ -2,7 +2,8 @@
 title: 'FR-51: Landing order on narrow screens (Booking choices first, facts above Before you come)'
 type: 'feature'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '6449c1e263674450b9c2c8f0ed1190f2b82205f6'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -68,11 +69,11 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tests/e2e/test_fr51_landing_order.py` (new) -- Test each matrix row, plus visible-once and accessibility-tree-once checks (for example `page.accessibility.snapshot()` or a count of visible `.rail-facts`). Run them and watch them fail first.
-- [ ] `frontend/app/page.js` -- The second facts or Notice copy in main, and the class on the rail copy. No copy changes.
-- [ ] `frontend/app/styles.css` -- The show and hide rules below 1024 px, the main copy's gutter and look, and the rail gap.
-- [ ] `tests/e2e/test_fr01_landing.py` -- Update only the `main > *` expectation for the new wrapper.
-- [ ] Docs from the Code Map.
+- [x] `tests/e2e/test_fr51_landing_order.py` (new) -- Test each matrix row, plus visible-once and accessibility-tree-once checks (for example `page.accessibility.snapshot()` or a count of visible `.rail-facts`). Run them and watch them fail first.
+- [x] `frontend/app/page.js` -- The second facts or Notice copy in main, and the class on the rail copy. No copy changes.
+- [x] `frontend/app/styles.css` -- The show and hide rules below 1024 px, the main copy's gutter and look, and the rail gap.
+- [x] `tests/e2e/test_fr01_landing.py` -- Update only the `main > *` expectation for the new wrapper.
+- [x] Docs from the Code Map.
 
 **Acceptance Criteria:**
 - Given Landing at 320×640, when a screen reader reads the page, then each fact is read once.
@@ -80,9 +81,39 @@ context:
 
 ## Implementation Notes
 
+- Markup (`page.js`): the facts (or the Notice) are one React element rendered twice: in the rail inside `div.rail-landing-facts`, and in main inside `div.landing-facts` between `.venue-description` and `#before-you-come`. No copy changed.
+- CSS: `.landing-facts { display: none }` by default; in `@media (max-width: 1023px)` `.rail-landing-facts` is `display: none` and `.landing-facts` is shown with `--space-6` on top and the `--space-9` gutter (`--gutter-narrow` below 600 px), first child's margin zeroed, Notice capped at `--measure-text`. The rail gap comes from a new `.rail .rail-landing-facts + .booking-choices { margin-top: --space-5 }`, which also keeps the laptop gap as before.
+- Laptop unchanged: a geometry dump of every visible element in `.rail` and `main` at 1024x768, 1366x768 and 1920x1080, before and after the change, was identical apart from the new wrapper `div` (same box as its contents).
+- Tests: `tests/e2e/test_fr51_landing_order.py` (16 tests) failed first (the description sat below the facts). "Read once" is checked with `locator.aria_snapshot()` (Playwright 1.65 has no `page.accessibility`), plus `display: none` on the copy not shown.
+- The `/#before-you-come` test does not use `a11y.assert_focus_visible`: it wants the element's centre in view, and at 320 px the section is taller than the window. It checks focus, that the heading is in view, and that the facts sit above the section.
+- Review fixes (2026-12-03): the main copy also has the `hidden` attribute, so it stays hidden without the stylesheet (the stacked rule's `display: block` still shows it); the dead `.rail .rail-fact + .booking-choices` and `.rail .notice + .booking-choices` selectors are gone; tests added for the laptop 24 px gap under the note and under the Notice, and for the main facts' left edge on the text gutter at 320 and 800 px.
+- Also updated `.docs/sensorveiledning-kravsporing.md` row 4, which still listed the Landing reordering as remaining.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+Iteration 0 (blind-hunter, edge-case-hunter, verification-gap):
+
+| # | Source | Finding | Verdict | Route | Evidence |
+|---|---|---|---|---|---|
+| 1 | verification-gap | Laptop rail gap (note or Notice → Booking choices) has no test; only the new `.rail .rail-landing-facts + .booking-choices` rule holds it | medium | patch | Pre-verified gap; `test_laptop_keeps_the_rail_and_main_as_before` only checks sorted y, so dropping the rule stays green |
+| 2 | verification-gap | Main facts copy not checked against Landing's text gutter | low | patch | Pre-verified gap; dropping `.landing-facts` from the 599 px padding rule keeps every test green |
+| 3 | blind-hunter, verification-gap | `.rail .rail-fact + .booking-choices` and `.rail .notice + .booking-choices` are dead | low | patch | `.booking-choices` exists only on Landing (`page.js:113`), where the facts and Notice are now wrapped in `.rail-landing-facts` |
+| 4 | blind-hunter | README "Ikke levert" gets a bullet reporting nothing missing | low | patch | The replaced bullet lists delivered work inside the not-delivered list |
+| 5 | blind-hunter | README heading `Status (2026-12-02)` now describes 2026-12-03 work | low | patch | Direct date correction |
+| 6 | blind-hunter, edge-case-hunter | Without the stylesheet both copies show and are read twice | low | patch | `.landing-facts { display: none }` is the only guard; a `hidden` attribute on the main copy keeps read-once without CSS, and the 1023 px rule's `display: block` still overrides it |
+| 7 | blind-hunter | Tab-order check misses `[tabindex]`, buttons and inputs in `.rail-landing-facts` | low | patch | `test_facts_are_shown_once_and_read_once` uses different selectors for the two wrappers |
+| 8 | blind-hunter | New `page.js` comment line is 151 characters | low | patch | Line 5 of `frontend/app/page.js` against the 120-character style |
+| 9 | blind-hunter | Screen-reader AC checked only by `aria_snapshot()` and `display: none`, no real screen reader | maybe-false | defer | The tree check strongly suggests read-once; a manual pass with NVDA or Narrator at 320 px and at 200 % zoom would settle it |
+| 10 | verification-gap, blind-hunter | All verification is e2e, which CI does not run | medium | defer | Pre-existing repo-wide decision (`ci.yml` runs `--ignore=tests/e2e`), already in `deferred-work.md` |
+| 11 | blind-hunter | Notice in the rail at laptop width untested; 200 % zoom Notice path untested | false | reject | `test_fr01_landing.py:307` runs at Playwright's default 1280×720 and checks the rail lines with the Notice; 200 % zoom hits the same `max-width: 1023px` rule as the 320 px test |
+| 12 | blind-hunter | Facts in main have no heading or landmark | false | reject | They sit inside the `main` landmark; in the rail they had no heading either, and the spec keeps their rail look |
+| 13 | blind-hunter | Spec still `in-progress`; width change not in Spec Change Log | false | reject | The status moves with the workflow (now `in-review`); the 1024 px width is in the frozen intent, not a spec change |
+| 14 | blind-hunter | Test counts in sensorveiledning row 3 not updated | false | reject | Row 3's count is dated 2026-12-02 and true for that date |
+| 15 | blind-hunter | `deferred-work.md` resolved note does not mention that CI skips e2e | false | reject | The very next entry records it; the note is not wrong |
+| 16 | edge-case-hunter | Two `role="status"` Notices; crossing 1024 px with the backend down may announce again | low | reject | Needs the backend down and a resize across 1024 px; the fix adds a prop to `Notice` |
+| 17 | edge-case-hunter | Assert inside `finally` masks the real failure | low | reject | Python chains the exceptions, so pytest still shows the original failure; this only happens when the API never comes back |
 
 ## Design Notes
 

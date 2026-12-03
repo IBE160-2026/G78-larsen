@@ -137,6 +137,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md`
   summary: Landing is not reordered for narrow screens (EXPERIENCE.md Narrow layout: rail facts under the hero); below 600 px it keeps the simple stack.
   evidence: The Fixed action bar spec built the bar only and kept Landing out of scope ("No Landing reordering (still deferred)", Lisa 2026-12-02). The Wordmark stays where it is on every page by Lisa's decision, so only the rail-facts placement on Landing is open.
+  status: resolved 2026-12-03 in spec-fr-51-landing-narrow-order (below 1024 px the Booking choices sit directly under the Wordmark and the facts, or the Notice, directly above Before you come; rendered twice, one copy `display: none`; `tests/e2e/test_fr51_landing_order.py`).
 - source_spec: `.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md`
   summary: The e2e layer, including `tests/e2e/test_fr51_action_bar.py`, does not run in CI, so a regression in the Fixed action bar can merge with green CI.
   evidence: `.github/workflows/ci.yml` runs `uv run pytest --ignore=tests/e2e`; the mutation run in the spec showed 4 bar tests fail when the reserve and scroll padding are removed, and CI would not see it. Repo-wide decision predating this change.
@@ -147,3 +148,9 @@
   summary: On a real phone the on-screen keyboard shrinks the visual viewport, and the fixed bar may cover `#date` while the guest types.
   evidence: Review of the bar (2026-12-02), maybe-false (medium if true). Browser-dependent and not reproducible in desktop Playwright. To settle it, check on a real Android and iOS phone with focus in `#date`.
   status: resolved 2026-12-02, false. Lisa tested on her own phone (Book seats and Private sauna): the on-screen keyboard covers the bar, the bar never covers `#date`, and the date and calendar stay visible while typing. The bar shows again once the guest scrolls past the calendar, which Lisa accepts. With seats chosen the bar does not jump, Privacy notice sits above it, and in landscape the bar is gone and Continue is in the flow.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-landing-narrow-order.md`
+  summary: The Landing "facts read once" criterion is checked only by `aria_snapshot()` and `display: none`, not with a real screen reader.
+  evidence: Unverified (maybe-false, would be medium). A manual pass with NVDA or Narrator on Landing at 320 px and at 200 % zoom, recorded in `tests/manual/core-accessibility.md`, would settle it.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-landing-narrow-order.md`
+  summary: The Landing narrow order is guarded only by e2e tests (`tests/e2e/test_fr51_landing_order.py`), which CI does not run, so a regression can merge with green CI.
+  evidence: `.github/workflows/ci.yml` runs `uv run pytest --ignore=tests/e2e`; same repo-wide decision as the Fixed action bar entry above.
