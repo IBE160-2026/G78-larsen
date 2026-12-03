@@ -315,3 +315,5 @@
 - [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — opprett PR for `feat/fr51-landing` (base `feat/fr51-handlingslinje`, eller grenen #42 er flettet inn i)
 - [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — sjekk README-formuleringen i «Ikke levert»: «automatiske tester dekker ikke alle kriteriene»
 - [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — manuell skjermleser-sjekk (NVDA eller Narrator) av landingssiden ved 320 px og 200 % zoom: hvert faktum leses én gang
+- [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — Review: Pay gjør ingenting, uten tilbakemelding, mens en Voucher-quote er ute (`frontend/components/Review.js:249`); trolig årsak til «Pay inaktiv» i telefontesten, ikke gjenskapt
+- [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — Review: en skrevet, men ikke brukt Voucher-kode ignoreres stille ved Pay, så gjesten betaler alt med kort (bookingen `3TGYB3GR` i telefontesten); vurder å bruke koden eller vise en feil
