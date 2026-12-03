@@ -29,8 +29,11 @@
 //   "Voucher" and "To pay by card" rows after Total and makes Pay "Pay NOK {card}", or "Book with voucher" with no
 //   payment note when the Voucher covers the total. Editing the field removes the applied Voucher until it is applied
 //   again. `voucher_invalid` (on apply or at Pay) is one Field error and Error summary entry for every cause, the input
-//   kept; a quote that cannot be checked is a Field error only. A stored code is quoted again when Review opens and
-//   after a nearest Session is chosen. Pay sends only an applied code with its Voucher part.
+//   kept; a quote that cannot be checked, or gets no answer within 10 s, is a Field error only. A stored code is
+//   quoted again when Review opens and after a nearest Session is chosen. Pay sends only an applied code with its
+//   Voucher part, and never ignores the field: while a quote is out, Pay waits for its answer, and a typed code that
+//   is not applied is applied first; that press shows the answer (the rows and the new Pay label, or the Field error)
+//   and charges nothing, so what Pay charges is always the amount its label showed when it was pressed.
 // - The Private sauna flow (`flow="whole"`, Story 5.2, FR-29) uses this page with its own draft (`draft:whole`): the
 //   Sauna and session are read from `GET /api/private-saunas?date=` (a pair no longer listed goes back to the Private
 //   sauna page for the date); the summary is Sauna, Date, Session, Total, Name, Email, Venue, Contact (never the
@@ -68,6 +71,9 @@ import { clockTime, longDate } from '@/lib/dates';
 import { newKey, paidReference, readDraft, replaceDraft, writeDraft } from '@/lib/draft';
 import { flowOf } from '@/lib/flows';
 import { nok } from '@/lib/venue-format';
+
+// A Voucher quote with no answer within this time is a check that failed ("The voucher could not be checked").
+const QUOTE_TIME_LIMIT_MS = 10_000;
 
 /** The Venue and Contact rows of a Booking summary, from the Venue facts (AD-16); none when they are not known. */
 export function venueRows(venue) {
@@ -120,12 +126,14 @@ export default function Review({ venue, flow: flowName = 'seats' }) {
   const busy = useRef(false);
   const heading = useRef(null);
   // The Voucher field: the text as typed, the applied Voucher ({code, voucher_part_ore, card_part_ore}) and the
-  // field's error ('invalid' or 'failed'). `quoteSeq` drops the answer of a quote the Guest has typed past.
+  // field's error ('invalid' or 'failed'). `quoteSeq` drops the answer of a quote the Guest has typed past; `quote`
+  // is the quote that is out (its promise, for Pay to wait on, and its AbortController).
   const [voucherInput, setVoucherInput] = useState('');
   const [applied, setApplied] = useState(null);
   const [voucherError, setVoucherError] = useState(null);
   const quoteSeq = useRef(0);
   const quoting = useRef(false);
+  const quote = useRef(null);
   const requote = useRef(false);
 
   useEffect(() => {
@@ -192,34 +200,62 @@ export default function Review({ venue, flow: flowName = 'seats' }) {
     if (headingKey > 0 && heading.current) heading.current.focus();
   }, [headingKey]);
 
-  /** Quote `code` for the draft's Window and Seats; on success it is the applied Voucher. */
-  const quoteVoucher = async (code, d, moveFocus) => {
+  /** Stop the quote that is out, if any: its answer no longer applies. */
+  const dropQuote = () => {
+    quoteSeq.current += 1;
+    quoting.current = false;
+    quote.current?.controller.abort();
+    quote.current = null;
+  };
+
+  /**
+   * Quote `code` for the draft's Window and Seats; on success it is the applied Voucher. A quote with no answer
+   * within QUOTE_TIME_LIMIT_MS is a check that failed. Resolves to 'applied', 'invalid', 'failed', or 'stale' when
+   * the field changed meanwhile.
+   */
+  const quoteVoucher = (code, d, moveFocus) => {
     const seq = ++quoteSeq.current;
+    quote.current?.controller.abort();
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), QUOTE_TIME_LIMIT_MS);
     quoting.current = true;
     setApplied(null);
     setVoucherError(null);
-    let error = null;
-    let parts = null;
-    try {
-      parts = await api('/api/vouchers/quote', {
-        method: 'POST',
-        body: whole
-          ? { code, kind: 'whole', window_id: d.window_id, sauna_id: d.sauna_id }
-          : { code, kind: 'seats', window_id: d.window_id, seats: d.seats },
-      });
-    } catch (err) {
-      const c = err instanceof ApiError ? err.code : 'unavailable';
-      if (c === 'no_session') await api('/api/session', { method: 'POST', body: {} }).catch(() => {});
-      error = c === 'voucher_invalid' ? 'invalid' : 'failed';
-    }
-    if (seq !== quoteSeq.current) return; // the field changed meanwhile
-    quoting.current = false;
-    if (parts) {
-      setApplied({ code, voucher_part_ore: parts.voucher_part_ore, card_part_ore: parts.card_part_ore });
-      return;
-    }
-    setVoucherError(error);
-    if (error === 'invalid' && moveFocus) setFocusKey((k) => k + 1);
+    const run = async () => {
+      let error = null;
+      let parts = null;
+      try {
+        parts = await api('/api/vouchers/quote', {
+          method: 'POST',
+          body: whole
+            ? { code, kind: 'whole', window_id: d.window_id, sauna_id: d.sauna_id }
+            : { code, kind: 'seats', window_id: d.window_id, seats: d.seats },
+          signal: controller.signal,
+        });
+      } catch (err) {
+        const c = err instanceof ApiError ? err.code : 'unavailable';
+        if (c === 'no_session') {
+          await api('/api/session', { method: 'POST', body: {} }).catch(() => {});
+        }
+        error = c === 'voucher_invalid' ? 'invalid' : 'failed';
+      } finally {
+        clearTimeout(timer);
+      }
+      if (seq !== quoteSeq.current) return 'stale'; // the field changed meanwhile
+      quoting.current = false;
+      quote.current = null;
+      if (parts && !controller.signal.aborted) {
+        setApplied({ code, voucher_part_ore: parts.voucher_part_ore, card_part_ore: parts.card_part_ore });
+        return 'applied';
+      }
+      error = error ?? 'failed'; // an answer read after the time limit
+      setVoucherError(error);
+      if (error === 'invalid' && moveFocus) setFocusKey((k) => k + 1);
+      return error;
+    };
+    const promise = run();
+    quote.current = { promise, controller };
+    return promise;
   };
 
   // A code kept in the draft is quoted again once the session is known: when Review opens, and after a nearest
@@ -231,14 +267,16 @@ export default function Review({ venue, flow: flowName = 'seats' }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [draft, session]);
 
+  // A quote still out when the page goes away is stopped.
+  useEffect(() => () => quote.current?.controller.abort(), []);
+
   const applyVoucher = () => {
     if (!draft || busy.current) return;
     quoteVoucher(voucherInput, draft, true);
   };
 
   const editVoucher = (value) => {
-    quoteSeq.current += 1; // an answer still on its way no longer applies
-    quoting.current = false;
+    dropQuote(); // an answer still on its way no longer applies
     setVoucherInput(value);
     setApplied(null);
     setVoucherError(null);
@@ -246,11 +284,28 @@ export default function Review({ venue, flow: flowName = 'seats' }) {
   };
 
   const pay = async () => {
-    if (busy.current || quoting.current) return; // no second press while paying, and no Pay while a quote is out
+    if (busy.current) return; // no second press while paying
     setRefusal(null);
     if (!accepted) {
       setShowErrors(true);
       setFocusKey((k) => k + 1);
+      return;
+    }
+    // Pay never ignores the Voucher field: while a quote is out it waits for the answer, and a typed code that is
+    // not applied is applied first. Either way this press shows the answer (the Voucher rows and the new Pay label,
+    // or the Field error) and charges nothing; the Guest presses Pay again for the amount now shown.
+    const pending = quoting.current
+      ? quote.current?.promise
+      : !applied && voucherInput.trim() !== ''
+        ? quoteVoucher(voucherInput, draft, false)
+        : null;
+    if (pending) {
+      busy.current = true;
+      setPaying(true);
+      const outcome = await pending;
+      if (outcome === 'invalid') setFocusKey((k) => k + 1); // to the Error summary: the one focus move of this press
+      busy.current = false;
+      setPaying(false);
       return;
     }
     busy.current = true;
@@ -311,8 +366,7 @@ export default function Review({ venue, flow: flowName = 'seats' }) {
     setRefusal(null);
     setAccepted(false);
     setShowErrors(false);
-    quoteSeq.current += 1; // the Voucher is quoted again for the new session
-    quoting.current = false;
+    dropQuote(); // the Voucher is quoted again for the new session
     setApplied(null);
     setVoucherError(null);
     requote.current = true;

@@ -147,3 +147,6 @@
   summary: On a real phone the on-screen keyboard shrinks the visual viewport, and the fixed bar may cover `#date` while the guest types.
   evidence: Review of the bar (2026-12-02), maybe-false (medium if true). Browser-dependent and not reproducible in desktop Playwright. To settle it, check on a real Android and iOS phone with focus in `#date`.
   status: resolved 2026-12-02, false. Lisa tested on her own phone (Book seats and Private sauna): the on-screen keyboard covers the bar, the bar never covers `#date`, and the date and calendar stay visible while typing. The bar shows again once the guest scrolls past the calendar, which Lisa accepts. With seats chosen the bar does not jump, Privacy notice sits above it, and in landscape the bar is gone and Continue is in the flow.
+- source_spec: `.docs/implementation-artifacts/spec-review-voucher-pay-feedback.md`
+  summary: CI runs no e2e tests, so the Review.js Pay/Voucher behaviour (and every other frontend flow) is unguarded by the green-CI merge gate.
+  evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; the only tests of Review.js are Playwright tests in `tests/e2e/`, run locally with Docker.
