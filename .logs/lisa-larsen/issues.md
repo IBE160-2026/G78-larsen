@@ -337,3 +337,4 @@
 - [x] 2026-12-03 [utlogging-tilbake-spec](922-2026-12-03-18-30-28-utlogging-tilbake-spec.md) — implementer `spec-admin-single-history-entry.md` (`ready-for-dev`, `1c549a5`) i en ny bmad-build-økt, og ta ny telefonsjekk av tilbake-sveipet (løst 2026-12-03)
 - [ ] 2026-12-03 [utlogging-tilbake-spec](922-2026-12-03-18-30-28-utlogging-tilbake-spec.md) — telefonsjekk på A57 av tilbake-sveip etter Sign out med ett historikkinnslag (`049ec8b`): forventet landingssiden, aldri Booking list
 - [ ] 2026-12-03 [utlogging-tilbake-spec](922-2026-12-03-18-30-28-utlogging-tilbake-spec.md) — PR for `fix/admin-phone-findings`: oppgi at e2e er kjørt lokalt (985 passed), siden CI ikke kjører e2e
+- [ ] 2026-12-03 [utlogging-tilbake-spec](922-2026-12-03-18-30-28-utlogging-tilbake-spec.md) — stakken er åpen på LAN (`0.0.0.0:8443`, `BP_BASE_URL=https://192.168.0.3:8443`); sett tilbake til localhost med `docker compose up -d` etter telefonsjekken

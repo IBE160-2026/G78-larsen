@@ -91,3 +91,26 @@ Implementere [spec-admin-single-history-entry.md](../../.docs/implementation-art
 ### Åpne punkter
 - Telefonsjekk på A57 (LAN-stack): landingsside → Sign-in → logg inn → bytt dager → Outbox → Sign out → sveip tilbake. Forventet: landingssiden, og aldri Booking list.
 - PR-en bør si at e2e-suiten er kjørt lokalt (985 passed), siden CI ikke kjører e2e.
+
+## 2026-12-03 kl. 20:54 — Lisa Larsen
+
+### Oppgave
+Sette opp LAN-stakken, så Lisa kan telefonsjekke tilbake-sveipet etter Sign out på A57 med ett historikkinnslag (`049ec8b`).
+
+### Plan
+- Docker Desktop startes; den var av.
+- Samme midlertidige oppsett som tidligere i dag, i scratchpad og ikke i repoet. `compose.lan.yml` binder proxy til `0.0.0.0:8443/8000`, setter `SITE_ADDRESS` til `localhost:8443, 192.168.0.3:8443` og `BP_BASE_URL` til `https://192.168.0.3:8443`, og monterer `Caddyfile.lan`. Det er repoets gjeldende Caddyfile med `default_sni 192.168.0.3`, og `no-store` på `/admin` er med.
+- `docker compose -f docker-compose.yml -f <scratchpad>/compose.lan.yml up -d --build --wait` fra `8072868` (inneholder `049ec8b`).
+
+### Resultat
+- Alle fire containere er healthy. Proxy publiserer på `0.0.0.0:8443` og `0.0.0.0:8000`.
+- Verifisert med curl:
+  - `https://192.168.0.3:8443/` svarer 200.
+  - `/admin/bookings` sender `Cache-Control: no-store`.
+  - `http://192.168.0.3:8000/` gir 308 til HTTPS.
+  - Backend har `BP_BASE_URL=https://192.168.0.3:8443`.
+- Databasen `booking` er beholdt fra før.
+
+### Åpne punkter
+- Telefonsjekken selv står fortsatt åpen (eget punkt fra forrige økt).
+- Sett stakken tilbake til bare localhost etter telefonsjekken (`docker compose up -d`). Den er nå åpen på LAN.
