@@ -65,7 +65,7 @@ Lage en ny spec etter telefonsjekken: hele Administrator-økten skal bruke én o
 - Plan: `TextLink` får en valgfri `replace`-prop, og de tre stedene erstatter oppføringen. Tastaturtesten og Back-testen i `test_fr15_sign_in.py` skrives om, så de sjekker `history.length` og at Back går til `/`. En ny test viser at gjestesidene fortsatt legger til oppføringer. EXPERIENCE.md og AD-27 oppdateres.
 - Kjent begrensning: en adresse som skrives inn eller åpnes fra bokmerke under økten, legger fortsatt til en oppføring.
 - Spec-en har status `ready-for-dev`, commit `1c549a5`. Ingen kode er endret.
-- LAN-stakken kjører fortsatt fra `31db137` på `https://192.168.0.3:8443`, med midlertidig override i scratchpad.
+- LAN-stakken er satt tilbake til bare localhost med `docker compose up -d` (proxy på `127.0.0.1`, `BP_BASE_URL=https://localhost:8443`). Databasen er beholdt. Neste telefonsjekk trenger et nytt LAN-oppsett.
 
 ### Åpne punkter
 - Implementer `spec-admin-single-history-entry.md` i en ny `bmad-build`-økt, og ta en ny telefonsjekk av tilbake-sveipet.
