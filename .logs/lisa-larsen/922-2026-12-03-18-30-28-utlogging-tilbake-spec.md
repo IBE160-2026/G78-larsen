@@ -70,3 +70,24 @@ Lage en ny spec etter telefonsjekken: hele Administrator-økten skal bruke én o
 ### Åpne punkter
 - Implementer `spec-admin-single-history-entry.md` i en ny `bmad-build`-økt, og ta en ny telefonsjekk av tilbake-sveipet.
 
+
+## 2026-12-03 kl. 20:45 — Lisa Larsen
+
+### Oppgave
+Implementere [spec-admin-single-history-entry.md](../../.docs/implementation-artifacts/spec-admin-single-history-entry.md) med `/bmad-build`. Målet er at hele Administrator-økten bruker ett historikkinnslag, slik at tilbake-sveipet etter Sign out ikke har noe skjermbilde med gjestedata å vise.
+
+### Plan
+- Skrive testene for matrisen først i `tests/e2e/test_fr15_sign_in.py` og se dem feile (Back havnet på Sign-in; `history.length` 4 ≠ 3).
+- Bytte push med replace: `SignIn.js` (`router.replace`), Previous day/Next day (`TextLink` med ny `replace`-prop), og lenkene i Administrator-linjen (`AdminBar.js`).
+- Skrive regelen inn i EXPERIENCE.md («After Sign out») og AD-27 i ARCHITECTURE-SPINE.md.
+- Review med tre subagenter (Blind Hunter, Edge Case Hunter, Verification Gap), deretter triage.
+
+### Resultat
+- Commit `049ec8b` på `fix/admin-phone-findings`. Testen for matrisen sjekker `history.length` etter innlogging, skrevet dato, kalendervalg, Previous/Next day, Outbox og Booking list og Sign out. Back én gang går så til `/`, og ingen gjestedata vises i DOM. Ny test: gjestesider legger fortsatt til et innslag.
+- Verifisert: fr15/fr16/fr17 e2e 44 passed, hele `uv run pytest` 985 passed, ruff og format rene, `npm --prefix frontend run build` OK.
+- Review: 11 funn. To ble rettet: EXPERIENCE.md lovet at ingen Administrator-side blir liggende i historikken; nå står det «ingen side med gjestedata», og den kjente grensen (adresse skrevet inn eller åpnet fra bokmerke) er nevnt. AD-27 sier nå «in-app navigation». Ett funn er utsatt i `deferred-work.md`: e2e kjører ikke i CI. Resten ble avvist, med begrunnelse i specens Review Triage Log.
+- Lukket fra issues.md: punktene om å implementere specen og om at `go_back`-testen kunne være ustabil. Testen går nå til `/` uten omdirigering og er grønn i hele suiten.
+
+### Åpne punkter
+- Telefonsjekk på A57 (LAN-stack): landingsside → Sign-in → logg inn → bytt dager → Outbox → Sign out → sveip tilbake. Forventet: landingssiden, og aldri Booking list.
+- PR-en bør si at e2e-suiten er kjørt lokalt (985 passed), siden CI ikke kjører e2e.
