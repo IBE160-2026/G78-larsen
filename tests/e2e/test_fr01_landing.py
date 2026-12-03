@@ -246,6 +246,13 @@ def test_axe_passes_and_no_horizontal_scroll(page: Page, base_url):
     page.set_viewport_size({"width": 320, "height": 640})
     xs = page.locator(".sauna-card").evaluate_all("els => els.map(e => e.getBoundingClientRect().left)")
     assert len(xs) >= 2 and max(xs) - min(xs) < 2, xs
+    # FR-51: the photos are 16:9 at 320 px, cropped from the centre, so the hero shows the sauna and not a tall sliver
+    # of sky (at its laptop height of 468 px it showed 28 % of its width)
+    for selector in (".landing .hero", ".landing .before-image", ".landing .band"):
+        box = page.locator(selector).bounding_box()
+        assert box["height"] < box["width"], (selector, box)
+        assert abs(box["width"] / box["height"] - 16 / 9) < 0.05, (selector, box)
+        assert page.locator(selector).evaluate("el => getComputedStyle(el).objectPosition") == "50% 50%", selector
 
 
 def test_every_link_and_the_button_can_be_reached_with_the_keyboard(page: Page, base_url):

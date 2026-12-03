@@ -2039,6 +2039,17 @@ a {
     margin-left: var(--gutter-narrow);
   }
 
+  /* The photos at 16:9 and cropped from the centre, not at their laptop heights: a 468 px hero in a 288 px column
+     showed only its left 28 % (sky and water) and the towel image its right 31 % (the tray, not the grey towel).
+     At 16:9 the hero shows 80 % of its width, sauna and sun included (Lisa, 2026-12-02). */
+  .landing .hero,
+  .landing .before-image,
+  .landing .band {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-position: center;
+  }
+
   .venue-description {
     padding-inline: var(--gutter-narrow);
   }
