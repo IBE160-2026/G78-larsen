@@ -2,7 +2,8 @@
 title: 'Administrator session uses one history entry, so the Back swipe has no guest data to show'
 type: 'bugfix'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: 'dcb4815ddb382d1ca9d724508ed439da798daaaf'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
@@ -62,10 +63,10 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tests/e2e/test_fr15_sign_in.py` -- write the matrix rows as tests first, update the keyboard test's Back step, and watch them fail -- they prove the history shape
-- [ ] `frontend/components/TextLink.js` -- optional `replace` prop -- lets admin links replace without changing guest links
-- [ ] `frontend/components/SignIn.js`, `BookingList.js`, `AdminBar.js` -- replace instead of push, and update header comments -- one entry per session
-- [ ] `EXPERIENCE.md` ("After Sign out") and `ARCHITECTURE-SPINE.md` (AD-27) -- record the rule -- Back behaviour changes for Administrators
+- [x] `tests/e2e/test_fr15_sign_in.py` -- write the matrix rows as tests first, update the keyboard test's Back step, and watch them fail -- they prove the history shape
+- [x] `frontend/components/TextLink.js` -- optional `replace` prop -- lets admin links replace without changing guest links
+- [x] `frontend/components/SignIn.js`, `BookingList.js`, `AdminBar.js` -- replace instead of push, and update header comments -- one entry per session
+- [x] `EXPERIENCE.md` ("After Sign out") and `ARCHITECTURE-SPINE.md` (AD-27) -- record the rule -- Back behaviour changes for Administrators
 
 **Acceptance Criteria:**
 - Given a signed-in Administrator who changed days and moved between Booking list and Outbox, when they sign out, then history holds no Administrator entry with guest data, and Back leaves for the page before Sign-in.
@@ -76,6 +77,20 @@ context: []
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Source | Finding | Verdict | Route / evidence |
+|---|--------|---------|---------|------------------|
+| 1 | blind | Booking list -> Outbox -> Booking list lands on today, not the shown day | low | rejected: the bar link never carried `?date`; losing Back between Booking list and Outbox is the cost the intent accepted |
+| 2 | blind, edge | EXPERIENCE.md claims no Administrator page is left in history, but a typed or bookmarked URL still adds one | medium | patch: sentence narrowed to pages with guest data and the known limit recorded; AD-27 says "in-app navigation" |
+| 3 | blind | EXPERIENCE.md row wording "Back, button or swipe," is hard to read | low | patch: rewritten in the same edit as #2 |
+| 4 | blind | AD-27 rule sits in the Headers bullet | false | the same bullet already holds the frontend Sign-out rule it extends; the Code Map places it there |
+| 5 | blind | Spec bookkeeping (verification notes, Code Map line numbers) | — | rejected: fix edits this build's spec |
+| 6 | blind | Keyboard test checks only the URL after Back | low | rejected: the matrix test checks DOM and leak on the same Back |
+| 7 | blind | `SignIn.js` already-signed-in `router.replace` is untested for history | low | rejected: not changed by this diff |
+| 8 | blind | `history.length` equality is weak proof | false | both tests also go Back once after Sign out and require `/`, which fails if any session entry remained |
+| 9 | blind, edge | `strftime('%B')` depends on locale | false | nothing in tests or backend calls `setlocale`, so Python stays in the C locale; `test_fr16_booking_list.py` uses the same pattern |
+| 10 | verification-gap | e2e layer, and so these tests, never runs in CI | medium | defer: pre-existing project choice (`ci.yml:2`, README) |
+| 11 | verification-gap, edge | Guest test clicks `BookingChoice`, not a `TextLink`, so the `replace=false` default is not tested there | false | the matrix row is Landing -> Book seats, which the test covers; `test_fr05_book_and_pay.py:244-247` (Privacy notice `TextLink`, then Back to `#name`) fails if the default became replace |
 
 ## Design Notes
 

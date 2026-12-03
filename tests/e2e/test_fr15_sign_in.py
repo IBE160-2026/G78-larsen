@@ -2,10 +2,13 @@
 
 - The Administrator signs in and out with the keyboard alone (every key through `a11y.press` / `a11y.tab_to`): Sign-in
   shows the bar with the name only, then the heading, Email, Password and "Sign in"; the Booking list shows the bar
-  with Booking list, Outbox and Sign out and has focus on its heading; Sign out leads back to Sign-in, and so does the
-  browser's Back.
-- Sign out, and a 401 on the Booking list or the Outbox, load Sign-in as a new document; after Sign out from the
-  Outbox, Back once and twice shows Sign-in, and no guest name or Reference from the Booking list is ever in the DOM.
+  with Booking list, Outbox and Sign out and has focus on its heading; Sign out leads back to Sign-in, and the
+  browser's Back then leaves for the page before Sign-in.
+- The Administrator session keeps one history entry (AD-27): signing in, every day change (typed, picked from the
+  calendar, Previous day, Next day) and Booking list <-> Outbox replace it, so `history.length` never grows; after
+  Sign out, Back once lands on Landing and no guest name or Reference from the Booking list is ever in the DOM. Guest
+  pages still add an entry.
+- Sign out, and a 401 on the Booking list or the Outbox, load Sign-in as a new document.
 - A wrong password shows the Error summary "Wrong email or password" with no Field error, and the title starts with
   "Error: ".
 - An anonymous visit to `/admin/bookings` (or `/admin`) renders nothing of the page and lands on Sign-in.
@@ -15,6 +18,8 @@
 """
 
 from __future__ import annotations
+
+import datetime as dt
 
 import httpx
 import psycopg
@@ -26,6 +31,8 @@ from .admin import BOOKINGS, LOGIN, SIGN_IN, db_url, no_throttle, open_sign_in, 
 from .guest import book_in_browser, free_windows, open_session
 
 OUTBOX = "/admin/outbox"
+LANDING = "/"
+LENGTH = "history.length"
 
 # Set in the signed-in document; a page that still has it after Sign-in shows was never left (router.replace).
 MARK = "window.__signedInDocument = true"
@@ -48,6 +55,7 @@ WATCH = """(() => {
 
 
 def test_sign_in_and_out_with_the_keyboard_alone(page: Page, base_url):
+    page.goto(base_url + LANDING)
     open_sign_in(page, base_url)
     assert page.title() == "Sign in – Saunalöyly"
     bar = page.locator("header.admin-bar")
@@ -83,11 +91,9 @@ def test_sign_in_and_out_with_the_keyboard_alone(page: Page, base_url):
     r = httpx.get(base_url + "/api/admin/me", cookies={"bp_session": admin_token}, verify=trust.context())
     assert r.status_code == 401 and r.json() == {"detail": {"error": "not_signed_in"}}
 
-    # Back leads to Sign-in, too
+    # Back leaves for the page before Sign-in: the session kept one history entry, and Sign out replaced it
     page.go_back()
-    page.wait_for_url(base_url + SIGN_IN)
-    page.wait_for_selector("#password")
-    assert page.get_by_role("heading", level=1).inner_text() == "Sign in"
+    page.wait_for_url(base_url + LANDING)
     page.goto(base_url + BOOKINGS)
     page.wait_for_url(base_url + SIGN_IN)
 
@@ -98,7 +104,21 @@ def _wait_for_sign_in(page: Page, base_url: str) -> None:
     assert page.get_by_role("heading", level=1).inner_text() == "Sign in"
 
 
+def _dotted(d: dt.date) -> str:
+    return d.strftime("%d.%m.%Y")
+
+
+def _wait_for_day(page: Page, base_url: str, d: dt.date) -> None:
+    page.wait_for_url(f"{base_url}{BOOKINGS}?date={d.isoformat()}")
+    page.wait_for_function(
+        "d => document.querySelector('#date') && document.querySelector('#date').value === d", arg=_dotted(d)
+    )
+    page.wait_for_load_state("networkidle")
+
+
 def test_back_after_sign_out_never_shows_guest_data(page: Page, base_url, browser):
+    """Matrix rows Sign in, Day changes, Admin bar, and Sign out then Back: never `page.goto` inside the session, which
+    would add an entry of its own."""
     window = free_windows(base_url)[2]
     guest = browser.new_context(base_url=base_url, ignore_https_errors=True).new_page()
     try:
@@ -107,33 +127,85 @@ def test_back_after_sign_out_never_shows_guest_data(page: Page, base_url, browse
     finally:
         guest.context.close()
     guest_data = ["Solveig Haugland", reference]
+    day = dt.date.fromisoformat(window["date"])
 
     page.add_init_script(WATCH)
+    page.goto(base_url + LANDING)
     open_sign_in(page, base_url)
+    entries = page.evaluate(LENGTH)
     type_login(page, LOGIN["password"])
     page.wait_for_url(base_url + BOOKINGS)
-    page.goto(f"{base_url}{BOOKINGS}?date={window['date']}")
+    page.locator("#date").wait_for()
+    assert page.evaluate(LENGTH) == entries  # Sign-in's entry was replaced
+
+    # a typed date
+    typed = day + dt.timedelta(days=2)
+    field = page.locator("#date")
+    field.fill(_dotted(typed))
+    field.press("Enter")
+    _wait_for_day(page, base_url, typed)
+    assert page.evaluate(LENGTH) == entries
+
+    # a calendar pick, in the month the calendar opens on
+    picked = (
+        typed - dt.timedelta(days=1)
+        if (typed - dt.timedelta(days=1)).month == typed.month
+        else typed + dt.timedelta(days=1)
+    )
+    page.get_by_role("button", name="Choose from calendar").click()
+    page.locator(".date-pop").get_by_role(
+        "button", name=f"{picked.day} {picked.strftime('%B')} {picked.year}", exact=True
+    ).click()
+    _wait_for_day(page, base_url, picked)
+    assert page.evaluate(LENGTH) == entries
+
+    # Previous day down to the day before the Booking's, then Next day onto it
+    shown = picked
+    while shown > day - dt.timedelta(days=1):
+        page.get_by_role("link", name="Previous day").click()
+        shown -= dt.timedelta(days=1)
+        _wait_for_day(page, base_url, shown)
+        assert page.evaluate(LENGTH) == entries
+    page.get_by_role("link", name="Next day").click()
+    _wait_for_day(page, base_url, day)
+    assert page.evaluate(LENGTH) == entries
     page.get_by_text("Solveig Haugland", exact=True).wait_for()
     assert page.get_by_text(reference, exact=True).count() == 1
+
     nav = page.get_by_role("navigation", name="Administrator")
     nav.get_by_role("link", name="Outbox").click()
     page.wait_for_url(base_url + OUTBOX)
     page.get_by_role("heading", level=1, name="Outbox").wait_for()
     page.wait_for_load_state("networkidle")
+    assert page.evaluate(LENGTH) == entries
+    nav.get_by_role("link", name="Booking list").click()
+    page.wait_for_url(base_url + BOOKINGS)
+    page.locator("#date").wait_for()
+    page.wait_for_load_state("networkidle")
+    assert page.evaluate(LENGTH) == entries
 
     page.evaluate(MARK)
     nav.get_by_role("button", name="Sign out").click()
     _wait_for_sign_in(page, base_url)
     assert page.evaluate(UNMARKED)  # Sign-in is a new document, not the signed-in one
+    assert page.evaluate(LENGTH) == entries
     page.evaluate("s => sessionStorage.setItem('e2e-watch', JSON.stringify(s))", guest_data)
 
-    for _ in range(2):
-        page.go_back()
-        _wait_for_sign_in(page, base_url)
-        page.wait_for_load_state("networkidle")
-        html = page.content()
-        assert not any(s in html for s in guest_data)
-        assert page.evaluate("sessionStorage.getItem('e2e-leak')") is None
+    page.go_back()
+    page.wait_for_url(base_url + LANDING)
+    page.wait_for_load_state("networkidle")
+    html = page.content()
+    assert not any(s in html for s in guest_data)
+    assert page.evaluate("sessionStorage.getItem('e2e-leak')") is None
+
+
+def test_guest_pages_still_add_a_history_entry(page: Page, base_url):
+    page.goto(base_url + LANDING)
+    page.wait_for_load_state("networkidle")
+    entries = page.evaluate(LENGTH)
+    page.get_by_role("link", name="Book seats", exact=True).first.click()
+    page.wait_for_url(base_url + "/book-seats")
+    assert page.evaluate(LENGTH) == entries + 1
 
 
 def _sign_in_and_mark(page: Page, base_url: str) -> None:

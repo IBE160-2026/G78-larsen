@@ -4,6 +4,11 @@
 // On Sign-in it shows the name only (`links={false}`); on every other Administrator page it holds Booking list,
 // Outbox and Sign out, with `current` marking the page shown (aria-current).
 //
+// The whole Administrator session keeps one history entry (AD-27): the bar's links replace it instead of adding one,
+// as do sign-in and every day change on the Booking list. Chrome on Android shows a stored screenshot of each entry
+// while the Back swipe runs, so an entry left behind would show guest data after Sign out. Back therefore does not
+// move between Booking list and Outbox; after Sign out it leaves for the page before Sign-in.
+//
 // Sign out (FR-15) calls `POST /api/admin/sign-out` and replaces the page with Sign-in loaded as a new document
 // (`window.location.replace`), so the signed-in document ends and neither the page nor the browser's Back reaches an
 // Administrator page with the old sign-in. Caddy sends `no-store` on Administrator pages, which asks the browser to
@@ -53,7 +58,7 @@ export default function AdminBar({ links = true, current }) {
             <ul className="admin-bar-links">
               {LINKS.map((l) => (
                 <li key={l.key}>
-                  <Link href={l.href} aria-current={current === l.key ? 'page' : undefined}>
+                  <Link href={l.href} replace aria-current={current === l.key ? 'page' : undefined}>
                     {l.text}
                   </Link>
                 </li>

@@ -166,3 +166,7 @@
 - source_spec: `.docs/implementation-artifacts/spec-admin-sign-out-back-preview.md`
   summary: `test_back_after_sign_out_never_shows_guest_data` may be flaky if `page.go_back()` is interrupted by the guard's `window.location.replace` (unverified, medium if real).
   evidence: Passed in two full runs; repeated runs (e.g. 20x) would settle it; if it flakes, `go_back(wait_until="commit")` before `_wait_for_sign_in` is the likely fix.
+
+- source_spec: `.docs/implementation-artifacts/spec-admin-single-history-entry.md`
+  summary: The e2e layer (including the Administrator history-entry tests in `tests/e2e/test_fr15_sign_in.py`) is not run by CI, so a regression from `replace` back to `push` would pass a green PR.
+  evidence: `.github/workflows/ci.yml:2` and `:39` (`pytest --ignore=tests/e2e`); the only guard is a local `uv run pytest` with Docker and Playwright.
