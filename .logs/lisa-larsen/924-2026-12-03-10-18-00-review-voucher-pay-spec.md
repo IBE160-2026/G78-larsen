@@ -45,3 +45,23 @@ Implementere spec-en [spec-review-voucher-pay-feedback.md](../../.docs/implement
 - Atferdsendring å bekrefte: står en avvist kode i feltet, sjekker hvert Pay-trykk den på nytt og trekker ingenting. Gjesten må rette eller tømme feltet for å betale bare med kort.
 - CI kjører ikke e2e, så denne rettelsen er ikke dekket av kravet om grønn CI (`deferred-work.md`). PR-en bør si at e2e-suiten er kjørt lokalt (917 bestått).
 - Testen for en quote uten svar venter de ekte 10 sekundene.
+
+## 2026-12-03 kl. 13:04 — Lisa Larsen
+
+### Oppgave
+Manuell telefonsjekk av Voucher-rettelsen (PR #43), og et valg for hva Pay gjør med en avvist kode som blir stående i feltet.
+
+### Plan
+- Stakken bygd fra `fix/review-voucher-feedback` og eksponert på LAN (`https://192.168.0.3:8443`), med samme midlertidige override og Caddyfile i scratchpad som i morges, ikke i repoet.
+- Test-Vouchere på NOK 1 000 lagt rett inn i databasen `booking`, som stakken bruker.
+
+### Resultat
+- Sjekk 1, kode skrevet inn men ikke brukt (Löyly, NOK 2 600): første Pay-trykk viste Voucher-radene og «Pay NOK 1600» og trakk ingenting. Andre trykk betalte NOK 1 000 med Voucher og NOK 1 600 med kort (booking 28). Bestått.
+- Sjekk 2, Pay rett etter Apply (NOK 1 750): svaret på sjekken av koden kom før Pay-trykket, så det ble betalt NOK 1 000 med Voucher og NOK 750 med kort (booking 29). Bestått. Ventetilstanden med «Processing» kan ikke fremprovoseres over LAN; den dekkes av e2e-testen som holder svaret tilbake.
+- Sjekk 3, ugyldig kode: morgenens Voucher var brukt opp. Det ga Field error og en linje i Error summary, ingenting ble trukket, og Pay forble blokkert. Bestått.
+- Lisas valg: dagens oppførsel beholdes. En avvist kode i feltet sjekkes på nytt ved hvert Pay-trykk, og ingenting trekkes; gjesten må rette eller tømme feltet. Ført inn i EXPERIENCE.md.
+- Test-Voucher id 2 ble først lagt i `booking_dev` ved en feil og er slettet derfra. Test-Voucherne id 4 og 5 i `booking` er brukt opp og blir liggende med booking 28 og 29 som testdata.
+- Stakken kjører igjen bare på localhost.
+
+### Åpne punkter
+- Landingssiden på denne grenen mangler FR-51-endringene (PR #41, PR #42, `feat/fr51-landing`). Ta en samlet telefonsjekk når de og PR #43 er merget inn i `main`.
