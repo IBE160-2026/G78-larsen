@@ -311,7 +311,7 @@
 - [x] 2026-12-02 [fast-handlingslinje-spec](927-2026-12-02-22-11-32-fast-handlingslinje-spec.md) — teste den faste handlingslinja på ekte telefon med skjermtastatur i datofeltet (deferred-work.md) (løst 2026-12-02: tastaturet dekker linja, ikke datofeltet)
 - [x] 2026-12-03 [landing-rekkefolge-spec](926-2026-12-03-00-06-13-landing-rekkefolge-spec.md) — implementere omordningen av landingssiden under 1024 px etter `spec-fr-51-landing-narrow-order.md` (ny bmad-build-økt på `feat/fr51-landing`) (løst 2026-12-03: implementert, se [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md))
 - [x] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — kjør hele `uv run pytest` før PR (kjøringen ble stoppet av lite minne) (løst 2026-12-03: 958 passed)
-- [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — manuell sjekk på telefon av den nye rekkefølgen på landingssiden
+- [x] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — manuell sjekk på telefon av den nye rekkefølgen på landingssiden (løst 2026-12-03: bestått på Lisas telefon; taglinen fjernet under 1024 px etterpå)
 - [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — opprett PR for `feat/fr51-landing` (base `feat/fr51-handlingslinje`, eller grenen #42 er flettet inn i)
 - [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — sjekk README-formuleringen i «Ikke levert»: «automatiske tester dekker ikke alle kriteriene»
 - [ ] 2026-12-03 [landing-rekkefolge](925-2026-12-03-08-32-54-landing-rekkefolge.md) — manuell skjermleser-sjekk (NVDA eller Narrator) av landingssiden ved 320 px og 200 % zoom: hvert faktum leses én gang
