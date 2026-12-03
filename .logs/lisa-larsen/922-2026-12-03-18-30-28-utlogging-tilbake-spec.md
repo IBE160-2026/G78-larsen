@@ -43,8 +43,10 @@ Implementere [spec-admin-sign-out-back-preview.md](../../.docs/implementation-ar
 - Verifisert: 984 tester passerte (hele suiten, med e2e), og `ruff` og frontend-bygget er rene.
 - Testene kan ikke gjenskape glimtet på telefonen: headless Chromium viste aldri gjestedata, heller ikke før endringen. Spec-en har status `done`.
 - Lukket punktet «implementer spec-en» fra forrige økt.
+- Telefonsjekk (Samsung A57, Chrome, LAN-stakken fra `31db137` med `no-store` bekreftet): **ikke bestått for sveip**. Etter Sign out viste tilbake-sveipet Booking list for 30.11.2026 10:00 med Reference, navnet og en del av e-posten. Sveip nr. 2 og 3 viste andre datoer i starten av desember. Tilbakeknappen viser ingen forhåndsvisning og ble stående på Sign-in (bestått). Tolkning: Chrome viser lagrede skjermbilder av hver oppføring i historikken, og hvert datobytte er en egen oppføring. Verken `no-store` eller ny side ved Sign out fjerner dem.
+- Lisas beslutning: ny spec der hele Administrator-økten bruker én oppføring i historikken (innlogging, datobytte og Booking list ↔ Outbox erstatter oppføringen, Sign out erstatter den med Sign-in). Spec-ens planlagte steg med fulle sideinnlastinger hoppes over, fordi det ikke fjerner datooppføringene.
 
 ### Åpne punkter
 - Manuell sjekk i Chrome på Samsung A57 (LAN-stacken): logg inn, Booking list, Outbox, Sign out, så sveip tilbake og bruk tilbakeknappen. Ingen gjestedata skal vises, ikke engang et øyeblikk.
-- Viser Chrome fortsatt gjestedata: gjør lenkene Booking list ↔ Outbox til fulle sideinnlastinger (Lisas beslutning i spec-en).
+- Ny spec og implementering: én oppføring i historikken for hele Administrator-økten, og så en ny telefonsjekk av tilbake-sveipet.
 - `test_back_after_sign_out_never_shows_guest_data` kan være ustabil hvis `go_back` avbrytes av omdirigeringen (ikke bekreftet; se `deferred-work.md`).
