@@ -21,3 +21,26 @@ Rette to UX-svakheter på Review som telefontesten 2026-12-03 avdekket (se [land
 
 ### Åpne punkter
 - Implementer `spec-review-voucher-pay-feedback.md` i en ny `bmad-build`-økt på `fix/review-voucher-feedback`.
+
+## 2026-12-03 kl. 11:53 — Lisa Larsen
+
+### Oppgave
+Implementere spec-en [spec-review-voucher-pay-feedback.md](../../.docs/implementation-artifacts/spec-review-voucher-pay-feedback.md) med `bmad-build`, gjennomgå den med review og verifisere den.
+
+### Plan
+- `bmad-build` steg 3–5: implementering via subagent, gjennomgang mot spec og matrise, tre review-lag (Blind Hunter, Edge Case Hunter, Verification Gap), triage, patcher, full verifisering, commit.
+
+### Resultat
+- Commit `b79376f` på `fix/review-voucher-feedback`:
+  - `frontend/components/Review.js`: Pay venter på en quote som er ute, og bruker en skrevet, men ikke brukt kode først. Det trykket viser svaret (Voucher-radene og ny Pay-tekst, eller feltfeilen) og trekker ingenting. En quote uten svar innen 10 s blir «The voucher could not be checked, please try again.». Mens Pay venter, viser knappen «Processing».
+  - Fem nye e2e-tester i `tests/e2e/test_fr28_voucher.py` og én i `tests/e2e/test_fr30_private_sauna.py`. De fem første feilet mot gammel kode.
+  - Pay-reglene står i EXPERIENCE.md, uten ny tekst.
+- Review: fire funn er rettet (fokus flyttes bare én gang, `no_session`-gjenopprettingen bruker ikke quote-tidsgrensen, ny test for Pay mens en lagret ugyldig kode sjekkes på nytt, presisering i EXPERIENCE.md). Ett funn er utsatt til `deferred-work.md`: CI kjører ikke e2e. 13 er avvist. Alt står i spec-ens Review Triage Log.
+- Verifisering: `uv run pytest` 917 bestått. `ruff check` og `ruff format --check` er rene. Den første fullkjøringen ble stoppet av lite minne; de fire e2e-containerne den etterlot, ble fjernet før kjøringen på nytt.
+- Spec-status er `done`. Lukker punktet om å implementere spec-en.
+
+### Åpne punkter
+- Manuell telefonsjekk fra spec-en: skriv en kode uten å bruke den og trykk Pay; bruk så en kode og trykk Pay med en gang.
+- Atferdsendring å bekrefte: står en avvist kode i feltet, sjekker hvert Pay-trykk den på nytt og trekker ingenting. Gjesten må rette eller tømme feltet for å betale bare med kort.
+- CI kjører ikke e2e, så denne rettelsen er ikke dekket av kravet om grønn CI (`deferred-work.md`). PR-en bør si at e2e-suiten er kjørt lokalt (917 bestått).
+- Testen for en quote uten svar venter de ekte 10 sekundene.
