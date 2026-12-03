@@ -12,7 +12,7 @@ Lage PR-en for den faste handlingslinja. Deretter starte en egen gren for landin
 - Spec: [spec-fr-51-landing-narrow-order.md](../../.docs/implementation-artifacts/spec-fr-51-landing-narrow-order.md)
 
 ### Resultat
-- **PR #42 opprettet:** https://github.com/IBE160-2026/G78-larsen/pull/42. Ruff er grønn i CI, og API-testene kjørte fortsatt da sesjonen ble avsluttet.
+- **PR #42 opprettet:** https://github.com/IBE160-2026/G78-larsen/pull/42. CI er grønn (ruff og API-testene).
 - **Spec godkjent** («Godkjenn og stopp»). Den har status `ready-for-dev` og er committet på `feat/fr51-landing` (`ab5e66e`). Ingen kode er endret.
 - **Beslutninger (Lisa):**
   - Rekkefølgen er Wordmark, så «Book seats» og «Book private sauna» rett over «Heat, steam and the open sea», så hero-bildet og beskrivelsen, så fakta-feltene rett over Before you come-boksen, og så resten som i dag.
