@@ -50,3 +50,23 @@ Implementere [spec-admin-sign-out-back-preview.md](../../.docs/implementation-ar
 - Manuell sjekk i Chrome på Samsung A57 (LAN-stacken): logg inn, Booking list, Outbox, Sign out, så sveip tilbake og bruk tilbakeknappen. Ingen gjestedata skal vises, ikke engang et øyeblikk.
 - Ny spec og implementering: én oppføring i historikken for hele Administrator-økten, og så en ny telefonsjekk av tilbake-sveipet.
 - `test_back_after_sign_out_never_shows_guest_data` kan være ustabil hvis `go_back` avbrytes av omdirigeringen (ikke bekreftet; se `deferred-work.md`).
+
+## 2026-12-03 kl. 20:05 — Lisa Larsen
+
+### Oppgave
+Lage en ny spec etter telefonsjekken: hele Administrator-økten skal bruke én oppføring i historikken, så tilbake-sveipet etter Sign out ikke har noe skjermbilde med gjestedata å vise.
+
+### Plan
+- `bmad-build`, step 1–2, på `fix/admin-phone-findings`. Lisa valgte «behold hel» (ca. 1 700 tokens) og «godkjenn og stopp».
+- Spec: [spec-admin-single-history-entry.md](../../.docs/implementation-artifacts/spec-admin-single-history-entry.md).
+
+### Resultat
+- Undersøkelsen fant tre steder som legger til oppføringer: `SignIn.js:65` (`router.push` etter innlogging), «Previous day» og «Next day» i `BookingList.js:306-307` (`TextLink`), og lenkene i `AdminBar.js:56`. Skrevet dato og valg fra kalenderen bruker allerede `router.replace`.
+- Plan: `TextLink` får en valgfri `replace`-prop, og de tre stedene erstatter oppføringen. Tastaturtesten og Back-testen i `test_fr15_sign_in.py` skrives om, så de sjekker `history.length` og at Back går til `/`. En ny test viser at gjestesidene fortsatt legger til oppføringer. EXPERIENCE.md og AD-27 oppdateres.
+- Kjent begrensning: en adresse som skrives inn eller åpnes fra bokmerke under økten, legger fortsatt til en oppføring.
+- Spec-en har status `ready-for-dev`, commit `1c549a5`. Ingen kode er endret.
+- LAN-stakken kjører fortsatt fra `31db137` på `https://192.168.0.3:8443`, med midlertidig override i scratchpad.
+
+### Åpne punkter
+- Implementer `spec-admin-single-history-entry.md` i en ny `bmad-build`-økt, og ta en ny telefonsjekk av tilbake-sveipet.
+
