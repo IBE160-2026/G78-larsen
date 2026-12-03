@@ -3,8 +3,9 @@
 Every keyboard step "with the keyboard alone", in this story and every later one, goes through `press` and
 `tab_to`, so focus visibility is checked after every key press and not first in Story 2.4.
 
-- `check_axe(page)`: axe-core from `frontend/node_modules`, no WCAG level A or AA failure.
-- `no_horizontal_scroll(page)`: at 1024, 1366 and 1920 px wide.
+- `check_axe(page)`: axe-core from `frontend/node_modules`, no WCAG level A or AA failure, with no known gaps.
+- `check_axe_at_320(page)`: `check_axe` in a 320 x 640 window, then the viewport is restored.
+- `no_horizontal_scroll(page)`: at 320 x 640 (WCAG 1.4.10 Reflow, FR-51) and at 1024, 1366 and 1920 px wide.
 - `press(page, key)` and `tab_to(page, locator)`: after every key press, the focused element shows the 3 px focus
   ring (its computed outline) and is not hidden: inside the viewport and the topmost element at its centre.
 - `tab_order(page, steps)`: the focus stops in order, as (role, accessible name).
@@ -24,10 +25,11 @@ AXE = ROOT / "frontend" / "node_modules" / "axe-core" / "axe.min.js"
 
 # WCAG 2.2 A and AA, as axe tags them.
 AXE_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22a", "wcag22aa"]
-# The one known gap (FR-23): 1.4.10 Reflow, until the narrow layout of FR-51. axe tags it `wcag1410`.
-KNOWN_GAPS = {"wcag1410": "1.4.10 Reflow (until FR-51)"}
+# Known gaps (FR-23), as {axe tag: what}. Empty: 1.4.10 Reflow was the last one, closed by FR-51 (2026-12-02).
+KNOWN_GAPS: dict[str, str] = {}
 
-WIDTHS = {1024: 768, 1366: 768, 1920: 1080}
+# 320 x 640 is the lower limit of WCAG 1.4.10 Reflow (FR-51); the others are the laptop widths of FR-22.
+WIDTHS = {320: 640, 1024: 768, 1366: 768, 1920: 1080}
 
 FOCUS_WIDTH = "3px"
 FOCUS_COLOR = "rgb(47, 90, 113)"  # --color-focus #2F5A71
@@ -133,7 +135,7 @@ def tab_order(page: Page, steps: int) -> list[tuple[str, str]]:
 
 
 def check_axe(page: Page) -> None:
-    """Run axe-core on the page; no WCAG 2.2 level A or AA failure other than the known gap."""
+    """Run axe-core on the page; no WCAG 2.2 level A or AA failure other than a known gap (there are none)."""
     page.add_script_tag(path=str(AXE))
     result = page.evaluate("tags => axe.run(document, {runOnly: {type: 'tag', values: tags}})", AXE_TAGS)
     failures = [v for v in result["violations"] if not set(v["tags"]) & set(KNOWN_GAPS)]
@@ -142,8 +144,19 @@ def check_axe(page: Page) -> None:
     )
 
 
+def check_axe_at_320(page: Page) -> None:
+    """`check_axe` in a 320 x 640 window (WCAG 1.4.10, FR-51), then the viewport is put back as it was."""
+    original = page.viewport_size
+    page.set_viewport_size({"width": 320, "height": 640})
+    try:
+        check_axe(page)
+    finally:
+        if original:
+            page.set_viewport_size(original)
+
+
 def no_horizontal_scroll(page: Page) -> None:
-    """No horizontal scrolling at 1024, 1366 and 1920 px wide (FR-22)."""
+    """No horizontal page scrolling at 320 x 640 (WCAG 1.4.10, FR-51) and at 1024, 1366 and 1920 px wide (FR-22)."""
     original = page.viewport_size
     try:
         for width, height in WIDTHS.items():

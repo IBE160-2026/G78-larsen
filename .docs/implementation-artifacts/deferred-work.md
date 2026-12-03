@@ -130,3 +130,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-fr-51-mobile-layout.md`
   summary: Fixed action bar on narrow screens for Book seats and Private sauna (Total and Continue always visible), as EXPERIENCE.md "Narrow layout" suggests; Landing wordmark-on-top ordering stays unbuilt with it.
   evidence: Lisa chose reflow first (2026-12-02) so 1.4.10 closes with the least risk; the bar comes in its own PR with three guards: fixed only when the window is tall enough (e.g. `min-height: 500px`, so 320×256 at 400 % zoom, landscape phones and the 200 % zoom test keep it in flow), `scroll-padding-bottom` so focus is never covered (2.4.11), and an e2e tab test at 320 px asserting the focused element never intersects the bar.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-mobile-layout.md`
+  summary: `a11y.no_horizontal_scroll` only compares the page's `scrollWidth` with `clientWidth`, so content clipped or overlapping inside the page at 320 px would pass, and axe has no 1.4.10 rule.
+  evidence: Review of FR-51 (2026-12-02), maybe-false (medium if true). No clipped content has been shown, and the 320 px screenshots looked right. To settle it, add a check that no visible element outside `.table-scroll` has `getBoundingClientRect().right > innerWidth`, and run it over `STATES` at 320 × 640.

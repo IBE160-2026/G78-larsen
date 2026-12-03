@@ -111,6 +111,7 @@ def test_the_manage_page_passes_axe_fits_every_width_and_works_by_keyboard(page:
     link, _token, _reference = sample_link(stack)
     open_manage_link(page, base_url, link)
     a11y.check_axe(page)
+    a11y.check_axe_at_320(page)
     a11y.no_horizontal_scroll(page)
     page.set_viewport_size({"width": 1366, "height": 768})
     a11y.tab_to(page, page.get_by_role("link", name="Saunalöyly"))

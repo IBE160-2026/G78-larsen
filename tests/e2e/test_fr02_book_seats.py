@@ -252,6 +252,11 @@ def test_axe_no_horizontal_scroll_and_stacking_below_1200(page: Page, base_url, 
     choose_by_typing(page, full_day, 2)
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
+    # FR-51: at 320 x 640 the Seat picker is two rows of five, so seat 6 starts the second row under seat 1
+    page.set_viewport_size({"width": 320, "height": 640})
+    one = page.locator("label.cell:has(#seats-1)").bounding_box()
+    six = page.locator("label.cell:has(#seats-6)").bounding_box()
+    assert six["y"] >= one["y"] + one["height"] and abs(six["x"] - one["x"]) < 2, (one, six)
     page.set_viewport_size({"width": 1366, "height": 768})
     date_box = page.locator(".question-date").bounding_box()
     seats_box = page.locator("#seats").bounding_box()

@@ -11,8 +11,9 @@
 - The title is "Booking list – Saunalöyly", axe reports no A or AA failure, and nothing scrolls sideways at 1024,
   1366 or 1920 px.
 - Story 5.4 (FR-31): every Session group has the "Saunas" table; one with a Private sauna (Löyly) and 9 Seats lists
-  the Saunas in Fill order as "7 of 7", "Booked whole · {ref}", "2 of 12" and "0 of 15", in words, passes axe, adds
-  no tab stop (the keyboard still reaches "Next day") and does not scroll sideways at 1024 px.
+  the Saunas in Fill order as "7 of 7", "Booked whole · {ref}", "2 of 12" and "0 of 15", in words, passes axe, has
+  no tab stop inside the table (only its scroll box, FR-51; the keyboard still reaches "Next day") and does not scroll
+  sideways at 1024 px.
   A raw Block on Kajo and an unreleased raw mark on Lumo read "Blocked" and "Private sauna only".
 - "Choose from calendar" opens a pop-up month calendar (spec-booking-list-date-picker): a pick, in this month, the
   next or a past one, replaces the address as a typed date does and clears a Field error; the shown day, Escape and
@@ -190,7 +191,7 @@ def test_each_session_group_shows_where_seats_are_counted(page: Page, base_url, 
         "0 of 12",
         "0 of 15",
     ]
-    assert table.locator("a, button, input, [tabindex]").count() == 0  # no new tab stop
+    assert table.locator("a, button, input, [tabindex]").count() == 0  # none inside (the box is one, FR-51)
     a11y.check_axe(page)
     page.locator("#date").focus()
     a11y.tab_to(page, page.get_by_role("link", name="Next day"))
@@ -283,6 +284,20 @@ def test_the_seeded_sessions_match_book_seats_and_the_full_one_is_sold_out(page:
     assert strong.evaluate_all("els => els.map(e => getComputedStyle(e).fontWeight)") == ["600", "600"]
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
+
+
+def test_the_booking_table_scrolls_in_its_own_box_with_the_keyboard_at_320(page: Page, base_url):
+    """FR-51, WCAG 1.4.10: at 320 x 640 the Booking table's region is reached with Tab and scrolled with ArrowRight;
+    the box scrolls, the page does not."""
+    page.set_viewport_size({"width": 320, "height": 640})
+    sign_in(page, base_url)
+    open_day(page, base_url, today(base_url) + dt.timedelta(days=3))  # the seeded full session has Bookings
+    region = page.get_by_role("region", name="Bookings in the session 19:00 to 20:30")
+    a11y.tab_to(page, region)
+    a11y.press(page, "ArrowRight")
+    page.wait_for_function("el => el.scrollLeft > 0", arg=region.element_handle(), timeout=3000)
+    assert region.evaluate("el => el.scrollLeft") > 0
+    assert page.evaluate("window.scrollX") == 0
 
 
 def test_hostile_text_is_shown_as_text(page: Page, base_url, stack):

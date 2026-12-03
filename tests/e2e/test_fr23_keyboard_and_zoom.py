@@ -10,7 +10,8 @@
   alone, "Continue booking" and Pay are pressed, and Confirmation is reached. Review and Confirmation are one column
   (the rail above main) and the email in the Booking summary stays on one line. A full-page screenshot of Book
   seats, Details, Review and Confirmation is saved under `test-results/zoom/` (git-ignored) for Lisa's manual look
-  (WCAG 1.4.4).
+  (WCAG 1.4.4). The same flow runs in a 320 x 640 window (FR-51, WCAG 1.4.10), so focus is checked visible and
+  never covered at the phone width too; its screenshots are named `640x1280` (320 x 640 CSS px at 200 %).
 
 The keyboard flows from Landing to Confirmation and through Sign-in, Booking list, Outbox and Sign out are in
 `test_fr05_book_and_pay.py`, `test_fr15_sign_in.py`, `test_fr16_booking_list.py` and `test_fr17_outbox.py`.
@@ -147,7 +148,10 @@ def assert_stacked(page: Page) -> None:
     assert main["width"] >= page.viewport_size["width"] - 1, (main, page.viewport_size)
 
 
-@pytest.mark.parametrize("screen", [(1366, 768), (1920, 1080)], ids=["1366x768", "1920x1080"])
+# (640, 1280) at 200 % is a 320 x 640 CSS px window: the booking flow at the lower limit of WCAG 1.4.10 (FR-51).
+@pytest.mark.parametrize(
+    "screen", [(1366, 768), (1920, 1080), (640, 1280)], ids=["1366x768", "1920x1080", "320x640-phone"]
+)
 def test_the_booking_flow_at_200_percent_zoom_with_the_keyboard_alone(browser: Browser, base_url, screen):
     ZOOM_DIR.mkdir(parents=True, exist_ok=True)
     name = f"{screen[0]}x{screen[1]}"

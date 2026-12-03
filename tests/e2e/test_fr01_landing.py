@@ -242,6 +242,10 @@ def test_axe_passes_and_no_horizontal_scroll(page: Page, base_url):
     page.goto(base_url + "/")
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
+    # FR-51: at 320 x 640 the Sauna cards are one column, so they all start at the same x
+    page.set_viewport_size({"width": 320, "height": 640})
+    xs = page.locator(".sauna-card").evaluate_all("els => els.map(e => e.getBoundingClientRect().left)")
+    assert len(xs) >= 2 and max(xs) - min(xs) < 2, xs
 
 
 def test_every_link_and_the_button_can_be_reached_with_the_keyboard(page: Page, base_url):
