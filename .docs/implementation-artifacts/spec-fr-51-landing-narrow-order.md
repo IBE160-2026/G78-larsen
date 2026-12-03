@@ -16,7 +16,7 @@ context:
 
 **Problem:** When the layout stacks, Landing draws the whole rail above main. The rail facts (opening hours, Sessions, Price and the note) then sit between the Wordmark and the two Booking choices, so on a phone the guest scrolls through facts before reaching "Book seats". EXPERIENCE.md (Narrow layout) only has an [ASSUMPTION] for this, and `deferred-work.md` keeps it open.
 
-**Approach:** On narrow screens Landing reads, top to bottom: the Wordmark, "Book seats" and "Book private sauna", the tagline "Heat, steam and the open sea", the hero, the Venue description, the rail facts, then Before you come and the rest as today. Laptop layout is unchanged.
+**Approach:** On narrow screens Landing reads, top to bottom: the Wordmark, "Book seats" and "Book private sauna", the hero, the Venue description, the rail facts, then Before you come and the rest as today. The tagline "Heat, steam and the open sea" is not shown there (Lisa, 2026-12-03). Laptop layout is unchanged.
 
 ## Boundaries & Constraints
 
@@ -38,7 +38,7 @@ context:
 
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
-| Phone | 320×640, venue loaded | Top to bottom: Wordmark, Book seats, Book private sauna, tagline, hero, description, facts, Before you come, The saunas, band, Find us | — |
+| Phone | 320×640, venue loaded | Top to bottom: Wordmark, Book seats, Book private sauna, hero, description, facts, Before you come, The saunas, band, Find us | — |
 | 200 % zoom | 683×384 and 960×540 | The same order as on the phone; no horizontal scroll | — |
 | First view | 320×640 | Wordmark and both Booking choices are fully inside the first 640 px | — |
 | Facts once | any width | Exactly one visible `.rail-facts` and one note. The accessibility tree holds each fact once | — |
@@ -91,6 +91,8 @@ context:
 
 ## Spec Change Log
 
+- 2026-12-03, after the phone check (Lisa renegotiated the frozen intent): the tagline "Heat, steam and the open sea" is not shown below 1024 px. At 320 px it took 152 px between the Booking choices and the hero. Amended: Approach and the Phone matrix row. Built as `.landing .hero-tagline { display: none }` in the `max-width: 1023px` block, with the hero taking the tagline's `{spacing.6}` gap under the choices (`.landing .hero { margin-top: var(--space-6) }`); laptop unchanged. Test: `test_tagline_is_laptop_only_and_the_hero_keeps_its_gap`. Known-bad state avoided: the hero butting against the choices once the tagline is gone. KEEP: everything else in this spec as built and reviewed.
+
 ## Review Triage Log
 
 Iteration 0 (blind-hunter, edge-case-hunter, verification-gap):
@@ -127,4 +129,4 @@ The facts must move out of the rail into main, and CSS alone cannot do that with
 - `uv run ruff check .` and `uv run ruff format --check .` -- expected: clean
 
 **Manual checks:**
-- On a phone, Landing from the top: Wordmark, the two choices, then the tagline. The facts sit just above Before you come.
+- On a phone, Landing from the top: Wordmark, the two choices, then the hero, with no tagline. The facts sit just above Before you come. Passed on Lisa's phone, 2026-12-03.

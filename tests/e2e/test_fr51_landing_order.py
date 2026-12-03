@@ -1,10 +1,12 @@
 """Landing order on narrow screens (FR-51, EXPERIENCE.md Narrow layout, Lisa 2026-12-02 and 2026-12-03).
 
 Below 1024 px, wherever the layout stacks (a phone, 200 % zoom on a laptop), Landing reads top to bottom: the Wordmark,
-Book seats and Book private sauna, the tagline, the hero, the Venue description, the rail facts (or the Notice when the
-venue is not loaded), then Before you come and the rest. The facts are rendered twice, once in the rail and once in
-main, and each width shows one copy; the other is `display: none`, so the facts are shown once and read once. At
-1024 px and up the rail is as before (Wordmark, facts, note, choices) and main is unchanged.
+Book seats and Book private sauna, the hero, the Venue description, the rail facts (or the Notice when the venue is not
+loaded), then Before you come and the rest. The tagline "Heat, steam and the open sea" is laptop only (Lisa,
+2026-12-03): stacked it is `display: none`, and the hero takes its gap under the Booking choices. The facts are rendered
+twice, once in the rail and once in main, and each width shows one copy; the other is `display: none`, so the facts are
+shown once and read once. At 1024 px and up the rail is as before (Wordmark, facts, note, choices) and main is
+unchanged.
 """
 
 from __future__ import annotations
@@ -59,7 +61,6 @@ def page_order(page: Page, facts: str = ".rail-facts") -> list[tuple[str, float,
         ("wordmark", "h1"),
         ("book seats", ".booking-choice[href='/book-seats']"),
         ("book private sauna", ".booking-choice[href='/private-sauna']"),
-        ("tagline", ".hero-tagline"),
         ("hero", ".landing .hero"),
         ("description", ".venue-description"),
         ("facts", facts),
@@ -69,7 +70,7 @@ def page_order(page: Page, facts: str = ".rail-facts") -> list[tuple[str, float,
         ("find us", "section.find-us"),
     ]
     if facts == ".rail-facts":
-        parts.insert(7, ("note", ".rail-fact-note"))
+        parts.insert(parts.index(("facts", facts)) + 1, ("note", ".rail-fact-note"))
     out = []
     for name, selector in parts:
         top, bottom = visible(page, selector).evaluate(
@@ -106,7 +107,7 @@ def assert_hidden_copy_is_display_none(page: Page) -> None:
             assert s["display"] == "none", s
 
 
-def test_phone_reads_wordmark_choices_tagline_hero_description_facts_then_before(page: Page, base_url):
+def test_phone_reads_wordmark_choices_hero_description_facts_then_before(page: Page, base_url):
     page.set_viewport_size(PHONE)
     open_landing(page, base_url + "/")
     assert_narrow_order(page)
@@ -134,6 +135,23 @@ def test_first_view_at_320x640_holds_the_wordmark_and_both_choices(page: Page, b
     wordmark = page.locator("h1").bounding_box()
     choices = page.locator(".rail .booking-choices").bounding_box()
     assert 0 < choices["y"] - (wordmark["y"] + wordmark["height"]) <= 24 + 0.5, (wordmark, choices)
+
+
+@pytest.mark.parametrize("width", [320, 599, 683, 800, 1023, 1024, 1366])
+def test_tagline_is_laptop_only_and_the_hero_keeps_its_gap(page: Page, base_url, width):
+    page.set_viewport_size({"width": width, "height": 800})
+    open_landing(page, base_url + "/")
+    tagline = page.locator(".hero-tagline")
+    if width >= 1024:
+        assert tagline.is_visible()
+        assert _norm(tagline.inner_text()) == "Heat, steam and the open sea"
+        return
+    assert tagline.evaluate("el => getComputedStyle(el).display") == "none"  # not shown, not read
+    assert "Heat, steam and the open sea" not in page.locator("body").aria_snapshot()
+    # the hero sits {spacing.6} under the Booking choices, the gap the tagline had above it
+    choices = page.locator(".rail .booking-choices").bounding_box()
+    hero = page.locator(".landing .hero").bounding_box()
+    assert abs(hero["y"] - (choices["y"] + choices["height"]) - 32) <= 0.5, (choices, hero)
 
 
 @pytest.mark.parametrize("width", [320, 599, 683, 1023, 1024, 1366, 1920])

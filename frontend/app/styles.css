@@ -2016,6 +2016,16 @@ a {
     max-width: var(--measure-text);
   }
 
+  /* The tagline is laptop only (Lisa, 2026-12-03): stacked, main starts with the hero, which takes the tagline's
+     {spacing.6} gap under the Booking choices. display: none, so it is not read either. */
+  .landing .hero-tagline {
+    display: none;
+  }
+
+  .landing .hero {
+    margin-top: var(--space-6);
+  }
+
   /* Find us stacks too (EXPERIENCE.md, Narrow layout), so the venue email is not split mid-word. */
   .find-us {
     grid-template-columns: minmax(0, 1fr);
