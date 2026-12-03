@@ -24,7 +24,7 @@
 //   "Booked whole · {ref}", "Blocked" or "Private sauna only", always in words, never by colour alone. The rows are
 //   the API's `placement` as given; the page computes no Placement.
 // - Stored text (name, email) is rendered as React text, never as HTML (IV-5).
-// - A 401 goes to Sign-in; any other failure shows the "please try again" Notice.
+// - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice.
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
@@ -242,7 +242,7 @@ export default function BookingList() {
       .catch((err) => {
         if (!live) return;
         if (err instanceof ApiError && err.status === 401) {
-          router.replace(SIGN_IN_PATH);
+          window.location.replace(SIGN_IN_PATH);
           return;
         }
         setResult({ status: 'failed', data: null });
@@ -250,7 +250,7 @@ export default function BookingList() {
     return () => {
       live = false;
     };
-  }, [asked, router]);
+  }, [asked]);
 
   const shown = asked || (result.data && result.data.date);
 

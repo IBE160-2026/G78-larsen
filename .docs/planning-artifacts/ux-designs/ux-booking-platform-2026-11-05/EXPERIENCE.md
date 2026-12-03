@@ -518,7 +518,7 @@ The draft holds everything the Guest has entered, plus the one key for the booki
 | Wrong email or password | Same message for both, in an Error summary with no Field error, so it does not say which was wrong (FR-15) |
 | Sign-in throttled | Same message as a wrong password (FR-15, AD-11) |
 | Anonymous at an Administrator address | Sent to Sign-in |
-| After Sign out | Back at Sign-in. The sign-in grants nothing after this, so the browser back button leads to Sign-in too (FR-15) |
+| After Sign out | Back at Sign-in, loaded as a new page. The sign-in grants nothing after this, so the browser back button leads to Sign-in too (FR-15). The browser keeps no copy of Administrator pages, so Back never shows guest data from one, not even for a moment |
 | Sign-in expires during work | [ASSUMPTION] Sent to Sign-in on the next action, same as anonymous, without using the word "session" |
 | Date with no Bookings | All Sessions with their figures and "No bookings" |
 | Session with no Seats left | Session group header in `{colors.unavailable}`, with "Sold out" and "Seats left 0" in weight 600, so a full Session reads at a glance (Lisa) |

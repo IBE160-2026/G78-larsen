@@ -2,7 +2,8 @@
 title: 'Sign out: Back never shows guest data from an Administrator page'
 type: 'bugfix'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: '9e2b507bccb90f58e433e21c7456979e02b47e22'
 route: 'dispatch'
 review_loop_iteration: 0
 context: []
@@ -60,10 +61,10 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `tests/e2e/test_stack_routing.py`, `tests/e2e/test_fr24_https.py`, `tests/e2e/test_fr15_sign_in.py`: write the matrix rows as tests first and watch them fail.
-- [ ] `Caddyfile`: add `no-store` on `/admin` and `/admin/*`.
-- [ ] `frontend/components/AdminBar.js`, `AdminGuard.js`, `BookingList.js`, `Outbox.js`: load Sign-in as a new document on Sign out and on a 401.
-- [ ] `ARCHITECTURE-SPINE.md` (AD-27) and `EXPERIENCE.md` ("After Sign out"): record the rule.
+- [x] `tests/e2e/test_stack_routing.py`, `tests/e2e/test_fr24_https.py`, `tests/e2e/test_fr15_sign_in.py`: write the matrix rows as tests first and watch them fail.
+- [x] `Caddyfile`: add `no-store` on `/admin` and `/admin/*`.
+- [x] `frontend/components/AdminBar.js`, `AdminGuard.js`, `BookingList.js`, `Outbox.js`: load Sign-in as a new document on Sign out and on a 401.
+- [x] `ARCHITECTURE-SPINE.md` (AD-27) and `EXPERIENCE.md` ("After Sign out"): record the rule.
 
 **Acceptance Criteria:**
 - Given a signed-in Administrator who visited Booking list and Outbox, when they sign out and go back, then Sign-in shows and no guest data is in the DOM.
@@ -71,9 +72,38 @@ context: []
 
 ## Implementation Notes
 
+- `test_fr15_sign_in.py`: the Booking list → Outbox → Sign out → Back twice flow is a new test next to the keyboard
+  test (it needs a guest Booking and a click on the Outbox link, which the keyboard-only test does not have). A
+  `MutationObserver` init script records in `sessionStorage` any guest name or Reference that enters the DOM of any
+  document of the tab after Sign out, so a momentary leak is caught, not only the final state. A window marker set
+  before Sign out proves that Sign-in is a new document.
+- Two more tests cover the 401 row: the session rows are deleted, then "Next day" (Booking list's own read) or the
+  Outbox link (with `/api/admin/me` routed to 200 so the Outbox's own read is the one that gets 401).
+- Headless Chromium does not reproduce the phone's back-gesture preview: before the change, the DOM-leak assertion
+  already passed and only the new-document marker and the header tests failed. The manual check on the A57 decides.
+- `useRouter` is gone from `AdminBar`, `AdminGuard` and `Outbox`; `BookingList` keeps it for day changes.
+
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Source | Finding | Verdict | Route | Evidence |
+|---|--------|---------|---------|-------|----------|
+| 1 | verification-gap, blind | `AdminGuard`'s 401 → new document has no marker test (the Outbox test stubs `/api/admin/me` to 200; "Next day" does not remount the guard) | medium | patch | Pre-verified gap; reverting `AdminGuard.js:27` to `router.replace` fails no test. |
+| 2 | verification-gap, blind | `AdminBar` Sign out's 401 branch has no test | medium | patch | Pre-verified gap; only the success path and a mocked 500 are tested. |
+| 3 | verification-gap | CI runs no e2e, so green CI says nothing about this fix; the phone preview cannot be reproduced headless | medium | defer | `ci.yml` runs `--ignore=tests/e2e` by documented project policy (pre-existing); the A57 check decides. |
+| 4 | verification-gap (other) | "Back once and twice" may hide that the guard's redirect, not history, does the work | low | reject | Fix would edit this spec's Implementation Notes; the AC is met either way. |
+| 5 | blind | A57 manual result is recorded nowhere while tasks are ticked | low | reject | Fix edits this build's spec; the manual check is presented to Lisa in step 5. |
+| 6 | blind | `WATCH` only reacts to mutations, so a page restored whole from bfcache with guest data is never scanned | medium | patch | Init scripts do not rerun on a bfcache restore; the guard's `pageshow` replace runs before `page.content()`, so the test would pass with guest data shown. |
+| 7 | blind | Comments say `no-store` means the browser keeps no copy; recent Chrome may bfcache `no-store` pages unless cookies change, so the claim overstates | low | patch | Caddyfile and `AdminBar.js` comments state it as a guarantee; the `pageshow` re-check is the backstop. Direct comment correction. |
+| 8 | blind | ARCHITECTURE-SPINE records only the Caddy half; the "Sign-in as a new document" rule is in no AD | low | patch | Approach names both halves; a later `router.replace` would contradict no recorded rule. One-sentence addition. |
+| 9 | blind | EXPERIENCE.md rows "Sign-in expires during work" and "Anonymous at an Administrator address" don't say "new page" | false | reject | Those rows say "Sent to Sign-in", which stays true; nothing contradicts. |
+| 10 | blind | Test books a guest Booking with magic `free_windows(...)[2]` and `DELETE FROM sessions` deletes all sessions | false | reject | `free_windows` returns a date with no Bookings on every call (`tests/e2e/guest.py:14`); indexing and `DELETE FROM sessions` are existing patterns (`test_fr15_sign_in.py:188`, many `free_windows(...)[n]`). |
+| 11 | blind | `/api/admin/me` stub body `{}` is unrealistic | false | reject | `AdminGuard.js:21-22` ignores the body; only the status matters. |
+| 12 | blind | RSC requests (`/admin/...?_rsc=`) not asserted `no-store` | low | reject | The `@admin` path matcher ignores the query, so they match today; extra test adds surface for an unlikely regression. |
+| 13 | blind | Spec bookkeeping incomplete; MARK relies on Sign-in's client navigation | false | reject | Fix edits the spec; MARK is set after Sign-in lands on the Booking list, so it marks the signed-in document whichever way Sign-in navigates. |
+| 14 | edge-case | `go_back` may be interrupted by the guard's `location.replace` → flaky | maybe-false | defer | Passed in two full runs; would need repeated runs to show flakiness. If real: medium. |
+| 15 | edge-case | Watcher misses guest data in attributes/input values | false | reject | `BookingList.js` puts no guest name or Reference in attributes (aria-labels are table/session labels; the only `value` is the date field). |
 
 ## Verification
 

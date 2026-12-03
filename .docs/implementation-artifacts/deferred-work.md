@@ -160,3 +160,9 @@
 - source_spec: none
   summary: Booking list on phones: align the Seats column (numbers and Sauna names), break long emails only before "@", and make Cancelled easy to see (Lisa: red tint on the whole row; maybe Status further left), as found in Lisa's Administrator phone check on 2026-12-03.
   evidence: Split from the Administrator phone-findings intent (Lisa, 2026-12-03) so the sign-out privacy fix ships first; the findings are logged in `.logs/lisa-larsen/923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md`.
+- source_spec: `.docs/implementation-artifacts/spec-admin-sign-out-back-preview.md`
+  summary: CI runs no e2e, so neither the `no-store` header on `/admin*` nor the Sign-in-as-a-new-document behaviour is checked by the green-CI merge gate.
+  evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; every test of this fix is under `tests/e2e/`, and the phone's Back preview cannot be reproduced in headless Chromium at all.
+- source_spec: `.docs/implementation-artifacts/spec-admin-sign-out-back-preview.md`
+  summary: `test_back_after_sign_out_never_shows_guest_data` may be flaky if `page.go_back()` is interrupted by the guard's `window.location.replace` (unverified, medium if real).
+  evidence: Passed in two full runs; repeated runs (e.g. 20x) would settle it; if it flakes, `go_back(wait_until="commit")` before `_wait_for_sign_in` is the likely fix.

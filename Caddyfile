@@ -18,7 +18,11 @@
 
 	@api path /api /api/*
 	@manage path /manage* /api/manage /api/manage/*
+	# Administrator pages: asks the browser to keep no copy (Back preview, back/forward cache) to show after Sign out.
+	# Recent Chrome may still keep one when cookies do not change; AdminGuard's `pageshow` re-check stays the backstop.
+	@admin path /admin /admin/*
 	header @api Cache-Control no-store
+	header @admin Cache-Control no-store
 	header @manage X-Robots-Tag noindex
 
 	handle @api {

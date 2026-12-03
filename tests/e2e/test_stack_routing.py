@@ -83,7 +83,7 @@ def test_privacy_renders_while_the_backend_is_stopped(stack, base_url):
 def test_every_site_response_carries_caddys_headers(page: Page, base_url):
     responses = []
     page.on("response", lambda r: responses.append(r))
-    for path in ("/", "/terms", "/privacy", "/nope"):
+    for path in ("/", "/terms", "/privacy", "/nope", "/admin/sign-in"):
         page.goto(base_url + path)
         page.wait_for_load_state("networkidle")
     for path in ("/api/health", "/api/x"):
@@ -95,10 +95,23 @@ def test_every_site_response_carries_caddys_headers(page: Page, base_url):
         headers = r.all_headers() if hasattr(r, "all_headers") else r.headers
         assert headers.get("referrer-policy") == "no-referrer", r.url
         path = r.url[len(base_url) :]
-        if path == "/api" or path.startswith("/api/"):
+        if path == "/api" or path.startswith("/api/") or path == "/admin" or path.startswith("/admin/"):
             assert headers.get("cache-control") == "no-store", r.url
         else:  # Caddy drops the frontend's own Cache-Control (AD-27)
             assert "cache-control" not in headers, r.url
+
+
+@pytest.mark.parametrize("path", ["/admin", "/admin/bookings", "/admin/outbox", "/admin/sign-in"])
+def test_administrator_pages_are_no_store(base_url, path):
+    """The browser keeps no copy of an Administrator page, so Back after Sign out has none to show (AD-27)."""
+    r = get(base_url, path)
+    assert r.headers.get_list("cache-control") == ["no-store"], path
+    assert r.headers["referrer-policy"] == "no-referrer"
+
+
+@pytest.mark.parametrize("path", ["/", "/book-seats", "/terms", "/administrator"])
+def test_other_pages_carry_no_cache_control(base_url, path):
+    assert "cache-control" not in get(base_url, path).headers, path
 
 
 def test_manage_paths_carry_noindex_and_other_pages_do_not(base_url):

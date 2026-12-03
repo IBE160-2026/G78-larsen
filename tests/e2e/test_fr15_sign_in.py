@@ -4,6 +4,8 @@
   shows the bar with the name only, then the heading, Email, Password and "Sign in"; the Booking list shows the bar
   with Booking list, Outbox and Sign out and has focus on its heading; Sign out leads back to Sign-in, and so does the
   browser's Back.
+- Sign out, and a 401 on the Booking list or the Outbox, load Sign-in as a new document; after Sign out from the
+  Outbox, Back once and twice shows Sign-in, and no guest name or Reference from the Booking list is ever in the DOM.
 - A wrong password shows the Error summary "Wrong email or password" with no Field error, and the title starts with
   "Error: ".
 - An anonymous visit to `/admin/bookings` (or `/admin`) renders nothing of the page and lands on Sign-in.
@@ -20,7 +22,29 @@ import pytest
 from playwright.sync_api import Page
 
 from . import a11y, trust
-from .admin import BOOKINGS, LOGIN, SIGN_IN, no_throttle, open_sign_in, type_login  # noqa: F401 (fixture)
+from .admin import BOOKINGS, LOGIN, SIGN_IN, db_url, no_throttle, open_sign_in, type_login  # noqa: F401 (fixture)
+from .guest import book_in_browser, free_windows, open_session
+
+OUTBOX = "/admin/outbox"
+
+# Set in the signed-in document; a page that still has it after Sign-in shows was never left (router.replace).
+MARK = "window.__signedInDocument = true"
+UNMARKED = "window.__signedInDocument === undefined"
+
+# Runs in every document of the tab: once `e2e-watch` lists texts, any of them in the DOM, even for a moment, is kept
+# in `e2e-leak`. sessionStorage outlives the documents of the tab, so it covers Back, too.
+WATCH = """(() => {
+  const look = () => {
+    const watch = sessionStorage.getItem('e2e-watch');
+    if (!watch || !document.documentElement) return;
+    const text = document.documentElement.textContent;
+    for (const s of JSON.parse(watch)) if (text.includes(s)) sessionStorage.setItem('e2e-leak', s);
+  };
+  new MutationObserver(look).observe(document, {childList: true, subtree: true, characterData: true});
+  // a page restored whole from the back/forward cache runs no init script and may mutate nothing: scan it on show
+  window.addEventListener('pageshow', look);
+  look();
+})()"""
 
 
 def test_sign_in_and_out_with_the_keyboard_alone(page: Page, base_url):
@@ -66,6 +90,99 @@ def test_sign_in_and_out_with_the_keyboard_alone(page: Page, base_url):
     assert page.get_by_role("heading", level=1).inner_text() == "Sign in"
     page.goto(base_url + BOOKINGS)
     page.wait_for_url(base_url + SIGN_IN)
+
+
+def _wait_for_sign_in(page: Page, base_url: str) -> None:
+    page.wait_for_url(base_url + SIGN_IN)
+    page.wait_for_selector("#password")
+    assert page.get_by_role("heading", level=1).inner_text() == "Sign in"
+
+
+def test_back_after_sign_out_never_shows_guest_data(page: Page, base_url, browser):
+    window = free_windows(base_url)[2]
+    guest = browser.new_context(base_url=base_url, ignore_https_errors=True).new_page()
+    try:
+        open_session(guest, base_url)
+        reference = book_in_browser(guest, window, 1, "Solveig Haugland")["booking"]["reference"]
+    finally:
+        guest.context.close()
+    guest_data = ["Solveig Haugland", reference]
+
+    page.add_init_script(WATCH)
+    open_sign_in(page, base_url)
+    type_login(page, LOGIN["password"])
+    page.wait_for_url(base_url + BOOKINGS)
+    page.goto(f"{base_url}{BOOKINGS}?date={window['date']}")
+    page.get_by_text("Solveig Haugland", exact=True).wait_for()
+    assert page.get_by_text(reference, exact=True).count() == 1
+    nav = page.get_by_role("navigation", name="Administrator")
+    nav.get_by_role("link", name="Outbox").click()
+    page.wait_for_url(base_url + OUTBOX)
+    page.get_by_role("heading", level=1, name="Outbox").wait_for()
+    page.wait_for_load_state("networkidle")
+
+    page.evaluate(MARK)
+    nav.get_by_role("button", name="Sign out").click()
+    _wait_for_sign_in(page, base_url)
+    assert page.evaluate(UNMARKED)  # Sign-in is a new document, not the signed-in one
+    page.evaluate("s => sessionStorage.setItem('e2e-watch', JSON.stringify(s))", guest_data)
+
+    for _ in range(2):
+        page.go_back()
+        _wait_for_sign_in(page, base_url)
+        page.wait_for_load_state("networkidle")
+        html = page.content()
+        assert not any(s in html for s in guest_data)
+        assert page.evaluate("sessionStorage.getItem('e2e-leak')") is None
+
+
+def _sign_in_and_mark(page: Page, base_url: str) -> None:
+    open_sign_in(page, base_url)
+    type_login(page, LOGIN["password"])
+    page.wait_for_url(base_url + BOOKINGS)
+    page.locator("#date").wait_for()
+    page.wait_for_load_state("networkidle")
+    page.evaluate(MARK)
+
+
+def _expire_sign_in(stack) -> None:
+    with psycopg.connect(db_url(stack)) as c:
+        c.execute("DELETE FROM sessions")
+
+
+def test_a_401_on_the_booking_list_loads_sign_in_as_a_new_document(page: Page, base_url, stack):
+    _sign_in_and_mark(page, base_url)
+    _expire_sign_in(stack)
+    page.get_by_role("link", name="Next day").click()  # the same page reads another day: only the Booking list asks
+    _wait_for_sign_in(page, base_url)
+    assert page.evaluate(UNMARKED)
+
+
+def test_a_401_on_the_outbox_loads_sign_in_as_a_new_document(page: Page, base_url, stack):
+    _sign_in_and_mark(page, base_url)
+    _expire_sign_in(stack)
+    # the guard lets the Outbox through, so the 401 is the Outbox's own read
+    page.route("**/api/admin/me", lambda route: route.fulfill(status=200, content_type="application/json", body="{}"))
+    page.get_by_role("navigation", name="Administrator").get_by_role("link", name="Outbox").click()
+    _wait_for_sign_in(page, base_url)
+    assert page.evaluate(UNMARKED)
+
+
+def test_a_401_on_the_guard_loads_sign_in_as_a_new_document(page: Page, base_url, stack):
+    _sign_in_and_mark(page, base_url)
+    _expire_sign_in(stack)
+    # the Outbox page mounts its own guard, whose `GET /api/admin/me` is the first read to answer 401
+    page.get_by_role("navigation", name="Administrator").get_by_role("link", name="Outbox").click()
+    _wait_for_sign_in(page, base_url)
+    assert page.evaluate(UNMARKED)
+
+
+def test_sign_out_after_the_sign_in_expired_loads_sign_in_as_a_new_document(page: Page, base_url, stack):
+    _sign_in_and_mark(page, base_url)
+    _expire_sign_in(stack)
+    page.get_by_role("navigation", name="Administrator").get_by_role("button", name="Sign out").click()
+    _wait_for_sign_in(page, base_url)
+    assert page.evaluate(UNMARKED)
 
 
 def test_a_wrong_password_shows_the_error_summary_and_the_error_title(page: Page, base_url):

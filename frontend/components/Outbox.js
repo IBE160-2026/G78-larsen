@@ -7,8 +7,8 @@
 // - A recipient or body masked for retention arrives as '' and shows as "To Anonymised" and "Removed after 12
 //   months.", never as the original.
 // - Stored text is rendered as React text, never as HTML (IV-5).
-// - A 401 goes to Sign-in; any other failure shows the "please try again" Notice. No emails: "No emails".
-import { useRouter } from 'next/navigation';
+// - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice. No emails:
+//   "No emails".
 import { useEffect, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
 import EmailAsSent from './EmailAsSent';
@@ -20,7 +20,6 @@ import { dottedTime } from '@/lib/dates';
 export const OUTBOX_PATH = '/admin/outbox';
 
 export default function Outbox() {
-  const router = useRouter();
   const [result, setResult] = useState({ status: 'loading', emails: null });
 
   useEffect(() => {
@@ -32,7 +31,7 @@ export default function Outbox() {
       .catch((err) => {
         if (!live) return;
         if (err instanceof ApiError && err.status === 401) {
-          router.replace(SIGN_IN_PATH);
+          window.location.replace(SIGN_IN_PATH);
           return;
         }
         setResult({ status: 'failed', emails: null });
@@ -40,7 +39,7 @@ export default function Outbox() {
     return () => {
       live = false;
     };
-  }, [router]);
+  }, []);
 
   if (result.status === 'failed') return <Notice>{OUTBOX.failed}</Notice>;
   if (!result.emails) return null;
