@@ -52,3 +52,19 @@ Implementere specen for den faste handlingslinja med bmad-build på `feat/fr51-h
 ### Åpne punkter
 - Manuell kontroll av skjermbilder ved 320×640 på Book seats (øverst, midt og nederst) og Private sauna, før fletting: linja med strek og uten skygge, og ingenting skjult nederst.
 - Teste den faste linja på en ekte telefon med fokus i datofeltet, fordi skjermtastaturet kan dekke det (`deferred-work.md`).
+
+## 2026-12-02 kl. 23:51 — Lisa Larsen
+
+### Oppgave
+Teste den faste handlingslinja på Lisas egen mobil før PR-en.
+
+### Plan
+- Plattformen ble startet med en midlertidig compose-tilleggsfil i scratchpad, som binder Caddy til `0.0.0.0` med `SITE_ADDRESS`/`BP_BASE_URL` = `192.168.0.3:8443`. En kopi av Caddyfile har `default_sni 192.168.0.3`, fordi nettlesere ikke sender SNI for en IP og Caddy da avviste TLS. Repoets `docker-compose.yml` og `Caddyfile` er urørt.
+
+### Resultat
+- **Book seats:** linja står fast nederst når siden rulles. Når tastaturet er oppe i datofeltet, dekker tastaturet linja. Linja dekker aldri feltet, så kalenderen er synlig. Linja kommer tilbake når gjesten ruller ned til «How many seats», og Lisa godtar det fordi kalenderen trenger plassen. Når antall plasser velges, kommer totalen uten at linja hopper. «Privacy notice» ligger over linja. I liggende format er linja borte, og knappen står i flyten.
+- **Private sauna:** samme oppførsel. Linja kommer tilbake ved logoen. «By sauna» og «By session» får ikke knappen til å hoppe.
+- Den utsatte posten om skjermtastaturet i `deferred-work.md` er merket løst (false).
+
+### Åpne punkter
+- Plattformen kjører fortsatt med mobiloppsettet. Start den igjen med `docker compose up --build --wait` for å gå tilbake til localhost.
