@@ -1,10 +1,11 @@
 """FR-22 and FR-23 on every Core page (Story 2.4): each page is visited in the states the flow reaches, and in each
-axe-core reports no WCAG 2.2 level A or AA failure and nothing scrolls sideways at 1024, 1366 or 1920 px.
+axe-core reports no WCAG 2.2 level A or AA failure and nothing scrolls sideways at 320 x 640, 1024, 1366 or 1920 px.
 
 The pages and states: Landing and "Before you come"; Book seats empty, with its Error summary and with a sold-out
 Session listed; Details with its Error summary; Review, and Review with a refusal Notice; Confirmation; Terms; the
 Privacy notice; Sign-in, and Sign-in with its Error summary; the Booking list with a sold-out Session; the Outbox; and
-the not-available page. The one known gap is WCAG 1.4.10 Reflow, until the narrow layout of FR-51.
+the not-available page. There is no known gap: WCAG 1.4.10 Reflow is met by the narrow layout of FR-51, so axe runs at
+320 x 640 as well as at the laptop size.
 
 The stack runs on the real clock with the seed's sample Bookings: the session at today + 3, 19:00 is full.
 """
@@ -27,13 +28,21 @@ from .test_fr11_refusals import RAW_FILL, pay, refusal_notice
 
 FILL_NAME = "E2E fill"  # RAW_FILL's name; the fixture removes these rows
 
+# FR-51 edge case "Long values": they wrap at 320 px, and the page does not scroll sideways.
+LONG_NAME = "Ingrid Margrethe Oppegaard-Kristiansen Haugland"
+LONG_EMAIL = "ingrid.margrethe.oppegaard-kristiansen.haugland@longsubdomain.example.com"
+LONG_ROW = (
+    "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore) "
+    "VALUES (%s, 1, 'X' || lpad(%s::text, 7, '0'), %s, %s, 25000, 25000)"
+)
+
 
 @pytest.fixture
 def db(stack):
     with psycopg.connect(db_url(stack)) as c:
         yield c
         c.rollback()
-        c.execute("DELETE FROM bookings WHERE name = %s", (FILL_NAME,))
+        c.execute("DELETE FROM bookings WHERE name = %s OR email = %s", (FILL_NAME, LONG_EMAIL))
         c.commit()
 
 
@@ -48,12 +57,15 @@ def dotted(d: dt.date) -> str:
 
 
 def audit(page: Page) -> None:
+    """axe at the laptop size and at 320 x 640 (WCAG 1.4.10, FR-51), then the scroll check at every width."""
     a11y.check_axe(page)
+    a11y.check_axe_at_320(page)
     a11y.no_horizontal_scroll(page)
 
 
-def test_the_only_known_gap_is_reflow():
-    assert a11y.KNOWN_GAPS == {"wcag1410": "1.4.10 Reflow (until FR-51)"}
+def test_there_are_no_known_gaps():
+    assert a11y.KNOWN_GAPS == {}
+    assert 320 in a11y.WIDTHS
 
 
 # --- Guest pages ----------------------------------------------------------------------------------------------------
@@ -111,6 +123,15 @@ def _open_review(page: Page, base_url: str, window: dict) -> None:
 
 def _review(page: Page, base_url: str, _db) -> None:
     _open_review(page, base_url, free_windows(base_url)[0])
+
+
+def _review_long_values(page: Page, base_url: str, _db) -> None:
+    """FR-51 edge case: a long name and email in the Booking summary wrap, and the page does not scroll sideways."""
+    window = free_windows(base_url)[0]
+    open_session(page, base_url)
+    set_draft(page, {**review_draft(window, name=LONG_NAME), "email": LONG_EMAIL})
+    page.goto(base_url + "/book-seats/review")
+    page.get_by_role("button", name="Pay NOK 500").wait_for()
 
 
 def _review_refused(page: Page, base_url: str, db) -> None:
@@ -173,6 +194,17 @@ def _booking_list_sold_out(page: Page, base_url: str, _db) -> None:
     page.wait_for_load_state("networkidle")
 
 
+def _booking_list_long_values(page: Page, base_url: str, db) -> None:
+    """FR-51 edge case: a Booking with a long email; the table scrolls in its own box, the page does not."""
+    window = free_windows(base_url)[0]
+    db.execute(LONG_ROW, (window["id"], window["id"], LONG_NAME, LONG_EMAIL))
+    db.commit()
+    _signed_in(page, base_url)
+    page.goto(f"{base_url}/admin/bookings?date={window['date']}")
+    page.get_by_text(LONG_EMAIL).first.wait_for()
+    page.wait_for_load_state("networkidle")
+
+
 def _outbox(page: Page, base_url: str, _db) -> None:
     _signed_in(page, base_url)
     page.goto(base_url + "/admin/outbox")
@@ -188,6 +220,7 @@ STATES: dict[str, Callable] = {
     "book-seats-sold-out-session": _book_seats_sold_out,
     "details-error-summary": _details_error,
     "review": _review,
+    "review-long-values": _review_long_values,
     "review-refusal-notice": _review_refused,
     "confirmation": _confirmation,
     "terms": _terms,
@@ -196,6 +229,7 @@ STATES: dict[str, Callable] = {
     "sign-in": _sign_in,
     "sign-in-error-summary": _sign_in_error,
     "booking-list-sold-out-session": _booking_list_sold_out,
+    "booking-list-long-values": _booking_list_long_values,
     "outbox": _outbox,
 }
 

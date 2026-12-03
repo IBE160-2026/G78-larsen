@@ -28,6 +28,7 @@
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
+import { breakable } from './BookingSummary';
 import DayPickerPopup from './DayPickerPopup';
 import FieldError from './FieldError';
 import Notice from './Notice';
@@ -83,30 +84,45 @@ function countedText(p) {
   return BOOKING_LIST.counted(p.seats, p.capacity);
 }
 
+/**
+ * A table's own scroll box (FR-51, WCAG 1.4.10): on a narrow screen the table keeps its columns and scrolls inside
+ * this box, so the page never scrolls sideways. A region named after the table, reachable by keyboard so it can be
+ * scrolled without a pointer.
+ */
+function TableScroll({ label, children }) {
+  return (
+    <div className="table-scroll" tabIndex={0} role="region" aria-label={label}>
+      {children}
+    </div>
+  );
+}
+
 /** The "Saunas" table of a Session group: the API's Placement rows in Fill order (FR-31, AD-25). */
 function SaunaTable({ placement, start, end }) {
   return (
-    <table className="booking-table placement-table">
-      <caption className="visually-hidden">{BOOKING_LIST.saunasCaption(start, end)}</caption>
-      <colgroup>
-        <col className="col-sauna" />
-        <col />
-      </colgroup>
-      <thead>
-        <tr>
-          <th scope="col">{BOOKING_LIST.saunaColumns.sauna}</th>
-          <th scope="col">{BOOKING_LIST.saunaColumns.counted}</th>
-        </tr>
-      </thead>
-      <tbody>
-        {placement.map((p) => (
-          <tr key={p.sauna.id} className="placement-row">
-            <th scope="row">{p.sauna.name}</th>
-            <td className="tabular">{countedText(p)}</td>
+    <TableScroll label={BOOKING_LIST.saunasCaption(start, end)}>
+      <table className="booking-table placement-table">
+        <caption className="visually-hidden">{BOOKING_LIST.saunasCaption(start, end)}</caption>
+        <colgroup>
+          <col className="col-sauna" />
+          <col />
+        </colgroup>
+        <thead>
+          <tr>
+            <th scope="col">{BOOKING_LIST.saunaColumns.sauna}</th>
+            <th scope="col">{BOOKING_LIST.saunaColumns.counted}</th>
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {placement.map((p) => (
+            <tr key={p.sauna.id} className="placement-row">
+              <th scope="row">{p.sauna.name}</th>
+              <td className="tabular">{countedText(p)}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </TableScroll>
   );
 }
 
@@ -139,58 +155,60 @@ function SessionGroup({ session }) {
       </div>
       {(session.placement || []).length > 0 && <SaunaTable placement={session.placement} start={start} end={end} />}
       {session.bookings.length > 0 && (
-        <table className="booking-table">
-          <caption className="visually-hidden">{BOOKING_LIST.caption(start, end)}</caption>
-          <colgroup>
-            <col className="col-reference" />
-            <col className="col-name" />
-            <col />
-            <col className="col-seats" />
-            <col className="col-total" />
-            <col className="col-time" />
-            <col className="col-status" />
-          </colgroup>
-          <thead>
-            <tr>
-              <th scope="col">{C.reference}</th>
-              <th scope="col">{C.name}</th>
-              <th scope="col">{C.email}</th>
-              <th scope="col" className="num">
-                {C.seats}
-              </th>
-              <th scope="col" className="num">
-                {C.total}
-              </th>
-              <th scope="col" className="num">
-                {C.time}
-              </th>
-              <th scope="col">{C.status}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {session.bookings.map((b) => (
-              <Fragment key={b.reference}>
-                <tr className="booking-row">
-                  <td className="tabular">{b.reference}</td>
-                  <td>{b.name}</td>
-                  <td>{b.email}</td>
-                  {/* a Whole-sauna booking names its Sauna in the Seats column (Story 5.2, FR-16) */}
-                  {b.kind === 'whole' ? <td>{b.sauna?.name}</td> : <td className="num">{b.seats}</td>}
-                  <td className="num">{nok(b.total_ore)}</td>
-                  <td className="num">{dottedTime(b.created_at)}</td>
-                  <td>{statusText(b)}</td>
-                </tr>
-                {(b.history || []).map((entry, i) => (
-                  <tr className="booking-history" key={i}>
-                    <td colSpan={COLUMNS} className="tabular">
-                      {historyLine(entry)}
-                    </td>
+        <TableScroll label={BOOKING_LIST.caption(start, end)}>
+          <table className="booking-table">
+            <caption className="visually-hidden">{BOOKING_LIST.caption(start, end)}</caption>
+            <colgroup>
+              <col className="col-reference" />
+              <col className="col-name" />
+              <col />
+              <col className="col-seats" />
+              <col className="col-total" />
+              <col className="col-time" />
+              <col className="col-status" />
+            </colgroup>
+            <thead>
+              <tr>
+                <th scope="col">{C.reference}</th>
+                <th scope="col">{C.name}</th>
+                <th scope="col">{C.email}</th>
+                <th scope="col" className="num">
+                  {C.seats}
+                </th>
+                <th scope="col" className="num">
+                  {C.total}
+                </th>
+                <th scope="col" className="num">
+                  {C.time}
+                </th>
+                <th scope="col">{C.status}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {session.bookings.map((b) => (
+                <Fragment key={b.reference}>
+                  <tr className="booking-row">
+                    <td className="tabular">{b.reference}</td>
+                    <td>{b.name}</td>
+                    <td className="col-email">{breakable(b.email)}</td>
+                    {/* a Whole-sauna booking names its Sauna in the Seats column (Story 5.2, FR-16) */}
+                    {b.kind === 'whole' ? <td>{b.sauna?.name}</td> : <td className="num">{b.seats}</td>}
+                    <td className="num">{nok(b.total_ore)}</td>
+                    <td className="num">{dottedTime(b.created_at)}</td>
+                    <td>{statusText(b)}</td>
                   </tr>
-                ))}
-              </Fragment>
-            ))}
-          </tbody>
-        </table>
+                  {(b.history || []).map((entry, i) => (
+                    <tr className="booking-history" key={i}>
+                      <td colSpan={COLUMNS} className="tabular">
+                        {historyLine(entry)}
+                      </td>
+                    </tr>
+                  ))}
+                </Fragment>
+              ))}
+            </tbody>
+          </table>
+        </TableScroll>
       )}
     </section>
   );

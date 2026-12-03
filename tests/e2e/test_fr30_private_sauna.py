@@ -267,11 +267,13 @@ def test_axe_no_horizontal_scroll_and_every_request_on_the_origin_without_a_cook
     page.wait_for_selector("#saunas")
     page.locator("#saunas label.slot").first.click()
     a11y.check_axe(page)
+    a11y.check_axe_at_320(page)
     a11y.no_horizontal_scroll(page)
     page.locator("label.cell:has(#view-session)").click()
     page.locator("#sessions input[type=radio]").first.check()
     page.wait_for_selector("#saunas")
     a11y.check_axe(page)
+    a11y.check_axe_at_320(page)
     a11y.no_horizontal_scroll(page)
     page.wait_for_load_state("networkidle")
     others = [u for u in requests if not (u == base_url or u.startswith(base_url + "/"))]

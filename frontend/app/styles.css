@@ -1889,6 +1889,29 @@ a {
   border-top: 0;
 }
 
+/* Each Booking list table in its own scroll box (FR-51, WCAG 1.4.10): on a narrow screen a table keeps its columns
+   and scrolls inside the box, which is a named region in the tab order, so the page itself never scrolls sideways.
+   Data tables are exempt from Reflow; the page is not. */
+.table-scroll {
+  max-width: 100%;
+  overflow-x: auto;
+  /* Scroll hint (Lisa, 2026-12-02): a soft shadow on each side where more of the table lies beyond the edge. The
+     page-coloured covers scroll with the content (local) and hide a shadow once its edge is reached; the shadows
+     stay at the box's edges (scroll). Where nothing overflows, both covers sit over both shadows and nothing shows. */
+  background:
+    linear-gradient(to right, var(--color-page) 30%, transparent) left center / 40px 100% no-repeat local,
+    linear-gradient(to left, var(--color-page) 30%, transparent) right center / 40px 100% no-repeat local,
+    radial-gradient(farthest-side at 0 50%, color-mix(in srgb, var(--color-text) 28%, transparent), transparent)
+      left center / 16px 100% no-repeat scroll,
+    radial-gradient(farthest-side at 100% 50%, color-mix(in srgb, var(--color-text) 28%, transparent), transparent)
+      right center / 16px 100% no-repeat scroll;
+}
+
+.table-scroll:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
 /* The "Saunas" table of a Session group (Story 5.4): the Booking table's look, narrow, with the Sauna as row header. */
 .placement-table {
   width: auto;
@@ -1909,14 +1932,15 @@ a {
   border-top: 1px solid var(--color-border);
 }
 
-/* ------------------------------------------------------------------ simple stacked layout below 1024 px (WCAG 1.4.4) */
+/* ------------------------------------------------------------------ stacked layout below 1024 px (WCAG 1.4.4, 1.4.10) */
 
 /* At 200 % zoom a 1366 px screen is 683 CSS px wide, and the 320 px rail left the main column narrow enough to
    break an email mid-word (manual zoom pass, 2026-11-24). Below 1024 px the shell is one column: the rail is drawn
    above main, as it is drawn left of main on laptop, and stays last in tab order. On Book seats it goes below the
-   Session list instead, so the total and "Continue booking" come after the questions they sum up. This is the
-   simple stack EXPERIENCE.md (Zoom) allows for Core; the full narrow layout (fixed action bar, 320 px) is FR-51.
-   Kept last in the file so it wins over the page rules above with the same specificity. */
+   Session list instead, so the total and "Continue booking" come after the questions they sum up. The phone section
+   after this block (max-width: 599px) makes the same stack fit from 320 px with no sideways page scroll (FR-51,
+   WCAG 1.4.10, Lisa 2026-12-02: reflow only; the Fixed action bar is a later change, see deferred-work.md).
+   Both are kept last in the file so they win over the page rules above with the same specificity. */
 @media (max-width: 1023px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
@@ -1971,5 +1995,139 @@ a {
 
   .find-us > :last-child {
     grid-column: 1;
+  }
+
+  /* The Booking table keeps laptop-sized columns and scrolls in its own box (.table-scroll) instead of squeezing the
+     Email column to nothing. 960 px = the fixed columns (Reference 132, Seats 80, Total 120, Time 180, Status 104:
+     616 px) + Name at 160 px + about 184 px for Email. It still grows with its normal width rule when there is room. */
+  .booking-table:not(.placement-table) {
+    min-width: 960px;
+  }
+
+  .booking-table .col-name {
+    width: 160px;
+  }
+}
+
+/* ------------------------------------------------------------------ phones, 320 to 599 px (FR-51, WCAG 1.4.10) */
+
+/* The stack above, made to fit a 320 px screen: every side gutter is {spacing.gutter-narrow}, the {spacing.9} Landing and
+   Administrator margins go to that gutter, the Primary button may wrap, the Session and summary rows' first columns
+   shrink, the Seat picker goes to two rows of five and the Sauna cards to one column. Reading order, tab order and
+   the type tokens do not change (DESIGN.md, Narrow screens). */
+@media (max-width: 599px) {
+  .rail-inner {
+    padding: var(--space-5) var(--gutter-narrow) 0;
+  }
+
+  .shell:has(.rail-book) .rail-inner {
+    padding: 0 var(--gutter-narrow) var(--space-8);
+  }
+
+  .main,
+  .main.book {
+    padding: var(--space-5) var(--gutter-narrow) var(--space-8);
+  }
+
+  .main.landing {
+    padding: 0;
+  }
+
+  .button-primary {
+    white-space: normal;
+    text-align: center;
+  }
+
+  /* The Wordmark centred in the column, the logo over "Saunalöyly" as on laptop (Lisa, 2026-12-02). */
+  .wordmark {
+    margin-inline: auto;
+  }
+
+  /* Landing: the images, the text and the Before you come panel in the narrow gutter. */
+  .hero-tagline {
+    margin-inline: var(--gutter-narrow);
+  }
+
+  .landing .hero,
+  .landing .band {
+    width: calc(100% - 2 * var(--gutter-narrow));
+    margin-left: var(--gutter-narrow);
+  }
+
+  /* The photos at 16:9 and cropped from the centre, not at their laptop heights: a 468 px hero in a 288 px column
+     showed only its left 28 % (sky and water) and the towel image its right 31 % (the tray, not the grey towel).
+     At 16:9 the hero shows 80 % of its width, sauna and sun included (Lisa, 2026-12-02). */
+  .landing .hero,
+  .landing .before-image,
+  .landing .band {
+    height: auto;
+    aspect-ratio: 16 / 9;
+    object-position: center;
+  }
+
+  .venue-description {
+    padding-inline: var(--gutter-narrow);
+  }
+
+  .before {
+    margin-inline: var(--gutter-narrow);
+  }
+
+  .before > .heading-xl {
+    margin-left: var(--gutter-narrow);
+  }
+
+  .before-cols {
+    margin-inline: var(--gutter-narrow);
+  }
+
+  .saunas {
+    padding-inline: var(--gutter-narrow);
+  }
+
+  .sauna-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .sauna-card:nth-child(even) {
+    margin-top: 0;
+  }
+
+  .find-us {
+    margin-inline: var(--gutter-narrow);
+  }
+
+  /* Book seats: two rows of five seat cells; the Session row's radio and time columns shrink, and its text wraps. */
+  .seat-picker {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .session-row {
+    grid-template-columns: 24px minmax(min-content, max-content) minmax(0, 1fr) auto;
+    padding: 0 var(--space-2);
+  }
+
+  /* Booking summary: a narrower label column, so a long email or Sauna name wraps in the value. */
+  .summary-row,
+  .review-cols .summary-row {
+    grid-template-columns: 88px minmax(0, 1fr);
+  }
+
+  /* Administrator pages: the narrow gutter. The bar already wraps. */
+  .admin-bar {
+    padding-inline: var(--gutter-narrow);
+  }
+
+  .admin-main {
+    padding: var(--space-5) var(--gutter-narrow) var(--space-8);
+  }
+
+  .admin-notice {
+    padding-inline: var(--gutter-narrow);
+  }
+
+  /* The Saunas table needs no minimum inside its scroll box. */
+  .placement-table {
+    min-width: 0;
   }
 }
