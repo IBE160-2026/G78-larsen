@@ -285,6 +285,7 @@ Pay never ignores the Voucher field (Lisa, 2026-12-03, after the phone test; no 
 - While a quote is out, Pay says "Processing", waits for the answer and shows it: the Voucher rows and the new Pay label (focus stays on Pay), or the Field error (focus to the Error summary for an invalid code). It does not pay; the Guest presses Pay again.
 - A code typed but not applied is applied by Pay first, with the same outcome: the rows and the new Pay label, or the Field error. It does not pay; the Guest presses Pay again. An empty field pays the whole total by card, as before.
 - A quote with no answer within 10 seconds ends as "The voucher could not be checked, please try again." (Field error, no Voucher applied, input kept); focus stays on Pay, and the next Pay press quotes the code again.
+- A refused code left in the field is quoted again at every Pay press and nothing is charged: the Guest fixes or clears the field to pay by card alone (Lisa, 2026-12-03, after the phone check).
 The same holds on Book seats' and Private sauna's Review.
 
 **Private sauna wording (Epic 5; Lisa 2026-11-24 for prices and Saunas, the rest decided in Story 5.1 on Lisa's instruction to settle Epic 5's open wording without asking)**
