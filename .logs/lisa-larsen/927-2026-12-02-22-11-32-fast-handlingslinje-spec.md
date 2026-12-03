@@ -65,6 +65,7 @@ Teste den faste handlingslinja på Lisas egen mobil før PR-en.
 - **Book seats:** linja står fast nederst når siden rulles. Når tastaturet er oppe i datofeltet, dekker tastaturet linja. Linja dekker aldri feltet, så kalenderen er synlig. Linja kommer tilbake når gjesten ruller ned til «How many seats», og Lisa godtar det fordi kalenderen trenger plassen. Når antall plasser velges, kommer totalen uten at linja hopper. «Privacy notice» ligger over linja. I liggende format er linja borte, og knappen står i flyten.
 - **Private sauna:** samme oppførsel. Linja kommer tilbake ved logoen. «By sauna» og «By session» får ikke knappen til å hoppe.
 - Den utsatte posten om skjermtastaturet i `deferred-work.md` er merket løst (false).
+- Utseendet er kontrollert på mobilen: linja har strek øverst og ingen skygge. Dermed er den manuelle skjermbildesjekken i specen gjort.
 
 ### Åpne punkter
 - Plattformen kjører fortsatt med mobiloppsettet. Start den igjen med `docker compose up --build --wait` for å gå tilbake til localhost.
