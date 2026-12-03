@@ -130,9 +130,23 @@
 - source_spec: `.docs/implementation-artifacts/spec-fr-51-mobile-layout.md`
   summary: Fixed action bar on narrow screens for Book seats and Private sauna (Total and Continue always visible), as EXPERIENCE.md "Narrow layout" suggests; Landing wordmark-on-top ordering stays unbuilt with it.
   evidence: Lisa chose reflow first (2026-12-02) so 1.4.10 closes with the least risk; the bar comes in its own PR with three guards: fixed only when the window is tall enough (e.g. `min-height: 500px`, so 320×256 at 400 % zoom, landscape phones and the 200 % zoom test keep it in flow), `scroll-padding-bottom` so focus is never covered (2.4.11), and an e2e tab test at 320 px asserting the focused element never intersects the bar.
+  status: resolved 2026-12-02 in spec-fr-51-fixed-action-bar (all three guards: `(max-width: 599px) and (min-height: 500px)`, `scroll-padding-bottom` on `html:has(.action-bar)`, and `tests/e2e/test_fr51_action_bar.py`). The Landing reordering stays unbuilt; the Wordmark stays in the rail (Lisa, 2026-12-02).
 - source_spec: `.docs/implementation-artifacts/spec-fr-51-mobile-layout.md`
   summary: `a11y.no_horizontal_scroll` only compares the page's `scrollWidth` with `clientWidth`, so content clipped or overlapping inside the page at 320 px would pass, and axe has no 1.4.10 rule.
   evidence: Review of FR-51 (2026-12-02), maybe-false (medium if true). No clipped content has been shown, and the 320 px screenshots looked right. To settle it, add a check that no visible element outside `.table-scroll` has `getBoundingClientRect().right > innerWidth`, and run it over `STATES` at 320 × 640.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md`
+  summary: Landing is not reordered for narrow screens (EXPERIENCE.md Narrow layout: rail facts under the hero); below 600 px it keeps the simple stack.
+  evidence: The Fixed action bar spec built the bar only and kept Landing out of scope ("No Landing reordering (still deferred)", Lisa 2026-12-02). The Wordmark stays where it is on every page by Lisa's decision, so only the rail-facts placement on Landing is open.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md`
+  summary: The e2e layer, including `tests/e2e/test_fr51_action_bar.py`, does not run in CI, so a regression in the Fixed action bar can merge with green CI.
+  evidence: `.github/workflows/ci.yml` runs `uv run pytest --ignore=tests/e2e`; the mutation run in the spec showed 4 bar tests fail when the reserve and scroll padding are removed, and CI would not see it. Repo-wide decision predating this change.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md`
+  summary: `--action-bar-height` is a fixed token sum, so text-only zoom, WCAG 1.4.12 text spacing or a wrapped Total/Continue can make the bar taller than the room kept for it.
+  evidence: Review of the bar (2026-12-02), maybe-false (medium if true). Holds at default text size in the tests. To settle it, run `assert_end_clear_of_bar` and the Tab walk with a 1.4.12 text-spacing stylesheet injected; a fix would measure the bar at runtime.
+- source_spec: `.docs/implementation-artifacts/spec-fr-51-fixed-action-bar.md`
+  summary: On a real phone the on-screen keyboard shrinks the visual viewport, and the fixed bar may cover `#date` while the guest types.
+  evidence: Review of the bar (2026-12-02), maybe-false (medium if true). Browser-dependent and not reproducible in desktop Playwright. To settle it, check on a real Android and iOS phone with focus in `#date`.
+  status: resolved 2026-12-02, false. Lisa tested on her own phone (Book seats and Private sauna): the on-screen keyboard covers the bar, the bar never covers `#date`, and the date and calendar stay visible while typing. The bar shows again once the guest scrolls past the calendar, which Lisa accepts. With seats chosen the bar does not jump, Privacy notice sits above it, and in landscape the bar is gone and Continue is in the flow.
 - source_spec: `.docs/implementation-artifacts/spec-review-voucher-pay-feedback.md`
   summary: CI runs no e2e tests, so the Review.js Pay/Voucher behaviour (and every other frontend flow) is unguarded by the green-CI merge gate.
   evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; the only tests of Review.js are Playwright tests in `tests/e2e/`, run locally with Docker.

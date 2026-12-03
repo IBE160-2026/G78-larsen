@@ -252,8 +252,11 @@ export default function BookSeats({ pricePerSeatOre }) {
 
   const rail = (
     <div className="rail-book">
-      <TotalBlock pricePerSeatOre={pricePerSeatOre} seats={seats} />
-      <PrimaryButton onClick={onContinue}>{BOOK.continue}</PrimaryButton>
+      {/* The Fixed action bar on phones (FR-51): drawn at the bottom of the window, kept here in the DOM. */}
+      <div className="action-bar">
+        <TotalBlock pricePerSeatOre={pricePerSeatOre} seats={seats} />
+        <PrimaryButton onClick={onContinue}>{BOOK.continue}</PrimaryButton>
+      </div>
       {/* Lisa, 2026-12-02 (option A2): a label over each value, as on Landing; the group question links on. */}
       <dl className="rail-facts">
         {pricePerSeatOre != null && (

@@ -1939,8 +1939,9 @@ a {
    above main, as it is drawn left of main on laptop, and stays last in tab order. On Book seats it goes below the
    Session list instead, so the total and "Continue booking" come after the questions they sum up. The phone section
    after this block (max-width: 599px) makes the same stack fit from 320 px with no sideways page scroll (FR-51,
-   WCAG 1.4.10, Lisa 2026-12-02: reflow only; the Fixed action bar is a later change, see deferred-work.md).
-   Both are kept last in the file so they win over the page rules above with the same specificity. */
+   WCAG 1.4.10, Lisa 2026-12-02). Below 600 px, in a window at least 500 px tall, the Total block and Continue on Book
+   seats and Private sauna then go into the Fixed action bar (the last section of the file). All three are kept last
+   in the file so they win over the page rules above with the same specificity. */
 @media (max-width: 1023px) {
   .shell {
     grid-template-columns: minmax(0, 1fr);
@@ -2038,9 +2039,17 @@ a {
     text-align: center;
   }
 
-  /* The Wordmark centred in the column, the logo over "Saunalöyly" as on laptop (Lisa, 2026-12-02). */
+  /* The Wordmark centred in the column, the logo over "Saunalöyly" as on laptop (Lisa, 2026-12-02). It is compact on
+     every guest page: a 72 px logo, still centred over the name, with a {spacing.3} gap. Logo and name do not fit
+     side by side at 320 px, and the name keeps its 52 px type token (DESIGN.md, Narrow screens). On Details, Review
+     and Confirmation, where the rail is drawn above main, this gives about 50 px more of the first view. */
+  :root {
+    --wordmark-logo-size: 72px;
+  }
+
   .wordmark {
     margin-inline: auto;
+    gap: var(--space-3);
   }
 
   /* Landing: the images, the text and the Before you come panel in the narrow gutter. */
@@ -2129,5 +2138,63 @@ a {
   /* The Saunas table needs no minimum inside its scroll box. */
   .placement-table {
     min-width: 0;
+  }
+}
+
+/* ------------------------------------------------------------------ the Fixed action bar on phones (FR-51) */
+
+/* Book seats' Total block and "Continue booking", and Private sauna's Continue, are drawn in a bar fixed to the
+   bottom of the window (EXPERIENCE.md, Narrow layout; DESIGN.md, Fixed action bar): {colors.surface} fill, a 1 px
+   {colors.border} line on top, {spacing.3} padding, a full-width Primary button, no shadow. The bar stays where it is
+   in the DOM, first in .rail-book, so the rail is still last in tab order and the reading order does not change.
+   Only in windows at least 500 px tall: in a shorter one (400 % zoom, a landscape phone) a fixed bar would take a
+   large part of the screen, and the action stays in the flow as above.
+
+   --action-bar-height is the bar's height, worked out from the tokens: the line, the padding and the 48 px button,
+   plus on Book seats the one-line Total and its gap (the room is kept even while the Total is empty, so nothing
+   jumps when it appears), and more when the "could not be loaded" Notice stands in for the Total. The page keeps
+   that much room under the rail, and html's scroll-padding-bottom keeps every element scrolled into view (focus
+   included) clear of the bar plus a {spacing.3} margin for the focus ring (WCAG 2.4.11). The e2e test
+   test_fr51_action_bar.py fails if the bar is ever taller than the room kept for it. z-index 5 keeps the bar under
+   the date pop-up (z-index 10), which is not on these pages today. The empty Total line keeps its one-line height in
+   the bar, so the bar does not grow when seats are chosen. The whole section needs :has(): without it the bar would
+   be fixed with no room kept for it, so a browser without :has() keeps the action in the flow. */
+@supports selector(:has(a)) {
+  @media (max-width: 599px) and (min-height: 500px) {
+    html:has(.action-bar) {
+      --action-bar-height: calc(1px + 2 * var(--space-3) + var(--button-height));
+      scroll-padding-bottom: calc(var(--action-bar-height) + var(--space-3));
+    }
+
+    html:has(.action-bar .total-block) {
+      --action-bar-height: calc(
+        1px + 2 * var(--space-3) + var(--type-total-size) * var(--type-total-line) + var(--space-3) +
+          var(--button-height)
+      );
+    }
+
+    html:has(.action-bar .notice) {
+      --action-bar-height: 200px;
+    }
+
+    .action-bar {
+      position: fixed;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 5;
+      padding: var(--space-3);
+      background: var(--color-surface);
+      border-top: 1px solid var(--color-border);
+      box-shadow: none;
+    }
+
+    .action-bar .total {
+      min-height: calc(var(--type-total-size) * var(--type-total-line));
+    }
+
+    .shell:has(.action-bar) .rail-inner {
+      padding-bottom: calc(var(--space-8) + var(--action-bar-height));
+    }
   }
 }

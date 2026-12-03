@@ -453,7 +453,10 @@ export default function PrivateSauna() {
 
   const rail = (
     <div className="rail-book">
-      <PrimaryButton onClick={onContinue}>{PRIVATE.continue}</PrimaryButton>
+      {/* The Fixed action bar on phones (FR-51): drawn at the bottom of the window, kept here in the DOM. */}
+      <div className="action-bar">
+        <PrimaryButton onClick={onContinue}>{PRIVATE.continue}</PrimaryButton>
+      </div>
       <dl className="rail-facts">
         <div>
           <dt>{PRIVATE.railPrice}</dt>
