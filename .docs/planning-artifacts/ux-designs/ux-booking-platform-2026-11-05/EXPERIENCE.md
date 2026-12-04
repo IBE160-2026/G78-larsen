@@ -153,7 +153,7 @@ Microcopy. Brand voice lives in `DESIGN.md`, Brand & Style. Copy is short and co
 
 | Text | Where |
 |---|---|
-| "Heat, steam and the open sea" (no full stop) | Over the hero, as plain text, not a heading (Lisa, 2026-12-02, option 2 B) |
+| "A warm escape by the sea" (no full stop) | Over the hero, as plain text, not a heading (Lisa, 2026-12-02, option 2 B) |
 | "Löyly is the steam that rises when water meets the hot stones. At Saunalöyly you come to Finnish saunas by the sea, where you can swim all year round." | Venue description, under the hero |
 | "Swimwear to wear at the venue." "Two towels. One to sit on and one to dry yourself with." "A bottle for water." | Before you come, What to bring |
 | "Drink enough water to avoid dehydration." "Alcohol is not allowed in shared saunas." "Keep rounds in the sauna to 10 minutes at most, and leave if you feel unwell." "Ask the others before throwing water on the stones." "Swim preferably with others, and never ice-bathe alone." "Children must be supervised by an adult." | Before you come, Safety |
@@ -397,7 +397,7 @@ Behavioural. Visual specs live in `DESIGN.md`, Components.
 |---|---|---|
 | Rule list | "Before you come" | Static text. The section has its own address so Confirmation and emails can link to it (FR-1, FR-8) |
 | Sauna card | "The saunas" | Not a link and not selectable. Worded so a Seat booking never seems to choose a Sauna (FR-4). Sauna names appear here and never in the Seat booking flow |
-| Find us block | End of Landing | Static text and two Text links. "See you by the sea" under the heading (Lisa, 2026-12-02). Holds the Venue facts that Review also shows (FR-1, FR-5) |
+| Find us block | End of Landing | Static text and two Text links. "Come and visit us" under the heading (Lisa, 2026-12-02). Holds the Venue facts that Review also shows (FR-1, FR-5) |
 
 **Messages and confirmation**
 
@@ -579,7 +579,7 @@ Laptop sizes per FR-22. The layer from 1024 to 1365 px is part of Core (Lisa, 20
 Built (Lisa, 2026-12-02): the Fixed action bar on Book seats and Private sauna, below 600 px in a window at least 500 px tall (in a shorter one, such as 400 % zoom or a landscape phone, the action stays in the flow). It keeps its place in the DOM: the rail stays last in tab order, and Continue is the last stop before the rail facts. The page keeps room under its content and sets `scroll-padding-bottom`, so the bar never covers focus or content (`tests/e2e/test_fr51_action_bar.py`). Built (Lisa, 2026-12-03): the Landing order below 1024 px (`tests/e2e/test_fr51_landing_order.py`).
 
 - The Book seats control is fixed at the bottom of the screen in a window at least 500 px tall, always visible, and exists once. It must not hide focus or content.
-- On Landing, below 1024 px, the page reads top to bottom: the Wordmark, "Book seats" and "Book private sauna", the hero, the Venue description, the rail facts (opening hours, Sessions, Price and the note, in their rail look), then "Before you come" and the rest as on laptop (Lisa, 2026-12-02: the facts go directly above "Before you come" and the Booking choices directly above the tagline; 2026-12-03: below 1024 px, and the tagline "Heat, steam and the open sea" is laptop only, so stacked the hero follows the choices at `{spacing.6}`). The facts are shown and read once: they are rendered in the rail and in main, and the copy that is not shown is `display: none`. When the venue is not loaded, the Notice stands where the facts would be. There is no Fixed action bar on Landing; the Booking choices stay in the flow.
+- On Landing, below 1024 px, the page reads top to bottom: the Wordmark, "Book seats" and "Book private sauna", the hero, the Venue description, the rail facts (opening hours, Sessions, Price and the note, in their rail look), then "Before you come" and the rest as on laptop (Lisa, 2026-12-02: the facts go directly above "Before you come" and the Booking choices directly above the tagline; 2026-12-03: below 1024 px, and the tagline "A warm escape by the sea" is laptop only, so stacked the hero follows the choices at `{spacing.6}`). The facts are shown and read once: they are rendered in the rail and in main, and the copy that is not shown is `display: none`. When the venue is not loaded, the Notice stands where the facts would be. There is no Fixed action bar on Landing; the Booking choices stay in the flow.
 - On the Book seats page the Total block and Continue collapse into the same Fixed action bar, because this keeps the total and the action visible and each fact exists once. On Private sauna the bar holds Continue only. The rail facts, notes and links stay below the Session list. The Wordmark stays where it is, in the rail below the Session list, so the page starts with the task and what is seen matches the focus order (Lisa, 2026-12-02, for usability). Below 600 px it is compact on every guest page: a 72 px logo centred over the 52 px name.
 - [ASSUMPTION] The Sauna cards and "Before you come" go to one column, and the Find us block stacks.
 - [ASSUMPTION] Details, Review and Confirmation need no change beyond one column.

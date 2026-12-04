@@ -374,7 +374,7 @@ Rail padding is `{spacing.6}` top and bottom and `{spacing.7}` at the sides. The
 
 | Part | Geometry |
 |---|---|
-| Tagline | "Heat, steam and the open sea" in `{typography.tagline}` (Finlandica 44 / 1.15, 400) in `{colors.link}`, one colour, no full stop; `{spacing.6}` from the top, `{spacing.5}` above the hero, in the `{spacing.9}` margins. Plain text: the Wordmark stays the one h1 (Lisa, 2026-12-02, option 2 B) |
+| Tagline | "A warm escape by the sea" in `{typography.tagline}` (Finlandica 44 / 1.15, 400) in `{colors.link}`, one colour, no full stop; `{spacing.6}` from the top, `{spacing.5}` above the hero, in the `{spacing.9}` margins. Plain text: the Wordmark stays the one h1 (Lisa, 2026-12-02, option 2 B) |
 | Hero image | `{spacing.hero-height}` high, inside the `{spacing.9}` margins on both sides, like every Landing image and the Before you come panel: in from the rail's lines on the left, and on the right in line with the right Sauna card (Löyly). Cropped, not scaled, losing its right side (Lisa, 2026-12-02; full width of main before) |
 | Venue description | `{typography.lead}`, top gap `{spacing.6}`, side gutter `{spacing.9}`, so it starts and ends in line with the hero (Lisa, 2026-12-02) |
 | Before you come | Top gap `{spacing.11}`. A panel in `{colors.panel}` (light steam blue, 10.6:1 with `{colors.text}`) inside the `{spacing.9}` margins on both sides, in line with the images; the blue stops at the margin (Lisa, 2026-12-02, option 6 in colour 2). In it, `{spacing.9}` from its top and `{spacing.7}` in on both sides, the heading, then three equal columns, one per Rule list (What to bring, Safety, Practical), `{spacing.5}` under the heading, gap `{spacing.7}`. Under the columns, after `{spacing.9}`, one image `{spacing.before-image-height}` high across the panel's full width, cropped from the left, which closes the panel (Lisa, 2026-11-09). Below 1200 px the columns stack (`EXPERIENCE.md`, Responsive & Platform) |
@@ -435,7 +435,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 
 - **Rule list.** Group title in `{typography.heading-md}`, with a 1 px `{colors.border}` line under it. Items in `{typography.body}` with `{spacing.2}` padding, no lines between them and no bullets (Lisa).
 - **Sauna card.** Image `{spacing.sauna-image-height}` high, name in `{typography.heading-lg}` `{spacing.4}` below it, over a 1 px `{colors.border}` line with `{spacing.3}` above the text, as over the Rule list titles (Lisa, 2026-12-02, proposals 1 + 4), size line in `{colors.muted}`, one line of text in `{typography.body}`. No frame around the card, no fill.
-- **Find us block.** Heading in `{typography.heading-lg}` with "See you by the sea" under it in `{typography.small}` and `{colors.muted}`, `{spacing.1}` below (Lisa, 2026-12-02), then address and contact, then Text links, all in `{typography.small}`, one column each.
+- **Find us block.** Heading in `{typography.heading-lg}` with "Come and visit us" under it in `{typography.small}` and `{colors.muted}`, `{spacing.1}` below (Lisa, 2026-12-02), then address and contact, then Text links, all in `{typography.small}`, one column each.
 
 **Messages and confirmation**
 

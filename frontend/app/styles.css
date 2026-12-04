@@ -670,7 +670,7 @@ a {
   grid-column: 3;
 }
 
-/* "See you by the sea" under the heading (Lisa, 2026-12-02). */
+/* "Come and visit us" under the heading (Lisa, 2026-12-02). */
 .find-us-greeting {
   margin-top: var(--space-1);
   color: var(--color-muted);

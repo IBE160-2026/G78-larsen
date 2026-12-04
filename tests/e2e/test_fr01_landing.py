@@ -135,7 +135,7 @@ def test_main_holds_the_sections_top_to_bottom(page: Page, base_url):
         "img:/images/band-loyly-steam.jpg",
         "Find us",
     ]
-    assert _norm(page.locator(".hero-tagline").inner_text()) == "Heat, steam and the open sea"
+    assert _norm(page.locator(".hero-tagline").inner_text()) == "A warm escape by the sea"
     assert _norm(page.locator(".venue-description").inner_text()) == DESCRIPTION
     fi = page.locator("main [lang]")
     assert fi.count() == 1 and fi.get_attribute("lang") == "fi" and fi.inner_text() == "Löyly"
@@ -213,7 +213,7 @@ def test_find_us_shows_the_address_contact_and_the_two_links(page: Page, base_ur
     find = page.locator("section.find-us")
     assert _lines(find) == [
         "Find us",
-        "See you by the sea",
+        "Come and visit us",
         "Badstubrygga 4",
         "0000 Havbukta",
         "+47 01 23 45 67",
@@ -314,7 +314,7 @@ def test_with_the_backend_stopped_landing_shows_the_notice_and_book_seats_works(
         assert _norm(page.locator(".venue-description").inner_text()) == DESCRIPTION
         assert page.locator("#before-you-come .rule-list").count() == 3
         assert page.locator(".sauna-card").count() == 0
-        assert _lines(page.locator("section.find-us")) == ["Find us", "See you by the sea", "Terms", "Privacy notice"]
+        assert _lines(page.locator("section.find-us")) == ["Find us", "Come and visit us", "Terms", "Privacy notice"]
         text = _norm(page.locator("body").inner_text())
         for fact in ("NOK", "10:00", "1 h 30 min", "Holds", "Badstubrygga", "hello@saunaloyly.example"):
             assert fact not in text, fact
