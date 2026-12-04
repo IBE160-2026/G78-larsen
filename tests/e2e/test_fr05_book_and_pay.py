@@ -17,7 +17,7 @@ import pytest
 from playwright.sync_api import Page
 
 from . import a11y, trust
-from .guest import book_in_browser, free_windows, open_session  # noqa: F401 (also used by other modules)
+from .guest import book_in_browser, free_windows, open_session, sessions_read  # noqa: F401 (also used by other modules)
 
 REFERENCE = re.compile(r"[0-9A-HJKMNP-TV-Z]{8}")
 CHANGE_STATEMENT = (
@@ -81,13 +81,12 @@ def test_keyboard_alone_from_landing_to_confirmation(page: Page, base_url, windo
     a11y.tab_to(page, page.locator("#date"))
     y, m, d = window["date"].split("-")
     page.keyboard.type(f"{d}.{m}.{y}")
-    a11y.press(page, "Enter")
-    page.wait_for_selector(".session-rows")
+    with sessions_read(page):
+        a11y.press(page, "Enter")
     a11y.tab_to(page, page.locator("#seats-1"))
-    a11y.press(page, "ArrowRight")
+    with sessions_read(page, 2):  # the Sessions are read again for 2 Seats
+        a11y.press(page, "ArrowRight")
     assert page.locator("#seats-2").is_checked()
-    page.wait_for_load_state("networkidle")  # the Sessions are read again for 2 Seats
-    page.wait_for_selector(".session-rows")
     first = page.locator(f"#session-{window['id']}")
     a11y.tab_to(page, first)
     a11y.press(page, "Space")

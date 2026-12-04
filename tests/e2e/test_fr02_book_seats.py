@@ -21,6 +21,7 @@ import pytest
 from playwright.sync_api import Page
 
 from . import a11y, trust
+from .guest import sessions_read
 
 SLOTS = ["10:00", "11:30", "13:00", "14:30", "16:00", "17:30", "19:00", "20:30"]
 SEAT_STATEMENT = (
@@ -66,8 +67,8 @@ def choose_by_typing(page: Page, iso: str, seats: int) -> None:
     page.fill("#date", dotted(iso))
     page.locator("#date").focus()
     a11y.press(page, "Enter")
-    page.locator(f"label.cell:has(#seats-{seats})").click()
-    page.wait_for_selector(".session-rows")
+    with sessions_read(page, seats):
+        page.locator(f"label.cell:has(#seats-{seats})").click()
 
 
 def test_title_heading_and_nothing_pre_selected(page: Page, base_url):
@@ -153,14 +154,13 @@ def test_keyboard_alone_completes_the_three_choices_and_continues(page: Page, ba
     open_page(page, base_url)
     first_day = page.locator(".cal-grid input[type=radio]").first
     a11y.tab_to(page, first_day)
-    a11y.press(page, "Space")
+    with sessions_read(page):
+        a11y.press(page, "Space")
     assert first_day.is_checked()
-    page.wait_for_selector(".session-rows")
     a11y.tab_to(page, page.locator("#seats-1"))
-    a11y.press(page, "ArrowRight")
+    with sessions_read(page, 2):  # the Sessions are read again for 2 Seats before Tab reaches them
+        a11y.press(page, "ArrowRight")
     assert page.locator("#seats-2").is_checked()
-    page.wait_for_load_state("networkidle")  # the Sessions are read again for 2 Seats before Tab reaches them
-    page.wait_for_selector(".session-rows")
     session = page.locator(".session-row input:not([disabled])").first
     a11y.tab_to(page, session)
     a11y.press(page, "Space")
@@ -221,8 +221,8 @@ def test_a_reload_restores_the_draft_and_reads_the_sessions_again(page: Page, ba
     choose_by_typing(page, full_day, 3)
     page.locator(".session-row:not(.unavailable)").nth(1).click()
     chosen = page.locator(".session-row input:checked").get_attribute("id")
-    page.reload()
-    page.wait_for_selector(".session-rows")
+    with sessions_read(page, 3):
+        page.reload()
     page.wait_for_selector(".session-row input:checked")
     assert page.locator("#date").input_value() == dotted(full_day)
     assert page.locator("#seats-3").is_checked()
