@@ -1672,7 +1672,7 @@ a {
   border: 0;
 }
 
-/* The date Text field with "Previous day" and "Next day" beside it. */
+/* The date Text field with "Previous day", "Next day" and "Today" beside it. */
 .date-bar {
   display: flex;
   flex-wrap: wrap;
@@ -1778,8 +1778,8 @@ a {
   line-height: var(--control-height);
 }
 
-/* "Show cancelled ({n})" under Previous day and Next day (spec-admin-phone-goal-b): a native checkbox inside its
-   label, as the Terms checkbox, so the whole line is the target. */
+/* "Show cancelled ({n})" under Previous day, Next day and Today (spec-admin-phone-goal-b): a native checkbox inside
+   its label, as the Terms checkbox, so the whole line is the target. */
 .show-cancelled {
   display: inline-flex;
   align-items: center;

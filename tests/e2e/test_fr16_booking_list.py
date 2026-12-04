@@ -26,6 +26,11 @@
   Sign out and a new Sign-in, and still works in the page when `sessionStorage` throws. A Private sauna's name in
   Seats is right-aligned with the numbers and the header. A long email at 320 and 384 px takes two whole lines,
   broken only before its "@", and the page does not scroll sideways.
+- "Today" after Previous day and Next day (spec-booking-list-today-link) opens the API's today with the keyboard in
+  the same history entry, and the bar's Booking list link then returns to today. Every activation reads the API
+  afresh without `?date`: on today it reloads the list with the address and `history.length` unchanged, and past
+  the Venue's midnight it lands on the API's new today, not the one the page last knew. It is not rendered before
+  the first answer, stays after a failed read only if an earlier answer gave today, and fits at 320 px and 200 % zoom.
 
 The stack runs on the real clock with the sample Bookings of the seed.
 """
@@ -35,7 +40,9 @@ from __future__ import annotations
 import datetime as dt
 import re
 import secrets
+import time
 import uuid
+from urllib.parse import urlsplit
 
 import httpx
 import psycopg
@@ -896,3 +903,253 @@ def test_a_long_email_breaks_only_before_its_at_on_a_phone(page: Page, base_url,
             "atAtLineStart": True,
         }, (width, lines)
         a11y.no_horizontal_scroll(page)
+
+
+# ------------------------------------------------------------- the Today link (spec-booking-list-today-link)
+
+DATE_LINKS = ["Previous day", "Next day", "Today"]
+
+
+def date_links(page: Page) -> list[str]:
+    return [_norm(t) for t in page.locator(".date-bar-links a").all_inner_texts()]
+
+
+def today_link(page: Page):
+    return page.get_by_role("link", name="Today", exact=True)
+
+
+def is_today_read(request) -> bool:
+    """The list's read without `?date`: the API's own today."""
+    url = urlsplit(request.url)
+    return url.path == "/api/admin/bookings" and url.query == ""
+
+
+def a_list_is_shown(page: Page) -> None:
+    """The day's answer is on screen: a Session group, or "No sessions on this day"."""
+    page.locator("section.session-group, .session-groups-none").first.wait_for()
+
+
+def test_today_from_another_day_with_the_keyboard_alone(page: Page, base_url):
+    """Matrix row Other day: "Today" after Previous day and Next day opens the API's today in the same history entry
+    (AD-27); the bar's Booking list link then returns to today (B2), where "Today" is still shown."""
+    now = today(base_url)
+    nxt = now + dt.timedelta(days=1)
+    sign_in(page, base_url)
+    open_day(page, base_url, nxt)
+    g = group(page, "14:30", "16:00")  # the seeded Booking of today + 1
+    g.get_by_text("Ingrid Berg", exact=True).wait_for()
+    assert date_links(page) == DATE_LINKS
+    link = today_link(page)
+    assert link.get_attribute("href") == f"{BOOKINGS}?date={now.isoformat()}"
+    entries = page.evaluate("history.length")
+
+    a11y.tab_to(page, link)
+    reads = []
+    page.on("request", lambda r: reads.append(urlsplit(r.url)))
+    with page.expect_request(is_today_read):
+        a11y.press(page, "Enter")
+    wait_for_day(page, base_url, now)
+    page.wait_for_load_state("networkidle")
+    a_list_is_shown(page)
+    # the Today answer is shown as it is: the address it replaces is not read a second time
+    assert not [u for u in reads if u.path == "/api/admin/bookings" and u.query == f"date={now.isoformat()}"], reads
+    expect(page.get_by_text("Ingrid Berg", exact=True)).to_have_count(0)
+    assert page.locator(".notice").count() == 0
+    assert page.evaluate("history.length") == entries
+    assert page.evaluate("sessionStorage.getItem('admin:last-day')") == now.isoformat()
+
+    # Outbox and back through the bar's Booking list: today (B2's last day), and Today is still there
+    nav = page.get_by_role("navigation", name="Administrator")
+    nav.get_by_role("link", name="Outbox").click()
+    page.get_by_role("heading", level=1, name="Outbox").wait_for()
+    nav.get_by_role("link", name="Booking list").click()
+    page.get_by_role("heading", level=1, name="Booking list").wait_for()
+    page.locator("#date").wait_for()
+    wait_for_day(page, base_url, now)
+    page.wait_for_load_state("networkidle")
+    a_list_is_shown(page)
+    expect(page.locator(".date-bar-links a")).to_have_text(DATE_LINKS)
+    assert today_link(page).get_attribute("href") == f"{BOOKINGS}?date={now.isoformat()}"
+    assert page.evaluate("history.length") == entries
+    a11y.check_axe(page)
+
+
+def test_today_on_today_reads_the_api_again(page: Page, base_url):
+    """Matrix row On today: Today asks the API afresh and shows today's list anew; the address and `history.length`
+    stay as they were."""
+    now = today(base_url)
+    sign_in(page, base_url)
+    open_day(page, base_url, now)
+    a_list_is_shown(page)
+    url = page.url
+    entries = page.evaluate("history.length")
+    with page.expect_request(is_today_read):
+        today_link(page).click()
+    page.wait_for_load_state("networkidle")
+    a_list_is_shown(page)
+    assert page.locator(".notice").count() == 0
+    assert page.url == url
+    assert page.locator("#date").input_value() == dotted(now)
+    assert page.evaluate("history.length") == entries
+
+
+def test_today_past_midnight_opens_the_new_today(page: Page, base_url):
+    """Matrix row Past midnight: the page last heard that today was yesterday (as if left open past the Venue's
+    midnight); Today still asks the API and lands on its real today, not the remembered one."""
+    now = today(base_url)
+    yesterday = now - dt.timedelta(days=1)
+    sign_in(page, base_url)
+    rewritten = []
+
+    def stale_today(route):
+        if rewritten:
+            route.fallback()
+            return
+        response = route.fetch()
+        body = response.json()
+        body["today"] = yesterday.isoformat()
+        rewritten.append(True)
+        route.fulfill(response=response, json=body)
+
+    page.route("**/api/admin/bookings*", stale_today)
+    shown = now + dt.timedelta(days=2)
+    open_day(page, base_url, shown)
+    assert rewritten
+    link = today_link(page)
+    assert link.get_attribute("href") == f"{BOOKINGS}?date={yesterday.isoformat()}"
+    entries = page.evaluate("history.length")
+    with page.expect_request(is_today_read):
+        link.click()
+    wait_for_day(page, base_url, now)
+    page.wait_for_load_state("networkidle")
+    a_list_is_shown(page)
+    assert page.evaluate("history.length") == entries
+    assert page.evaluate("sessionStorage.getItem('admin:last-day')") == now.isoformat()
+    assert today_link(page).get_attribute("href") == f"{BOOKINGS}?date={now.isoformat()}"
+
+
+def test_today_from_the_bare_address_where_sign_in_lands(page: Page, base_url):
+    """Sign-in lands on `/admin/bookings` without `?date`: Today reads the API's today and the address becomes
+    `?date=<today>` in the same history entry."""
+    now = today(base_url)
+    sign_in(page, base_url)
+    assert page.url == base_url + BOOKINGS
+    today_link(page).wait_for()
+    page.wait_for_load_state("networkidle")
+    entries = page.evaluate("history.length")
+    with page.expect_request(is_today_read):
+        today_link(page).click()
+    wait_for_day(page, base_url, now)
+    page.wait_for_load_state("networkidle")
+    a_list_is_shown(page)
+    assert page.evaluate("history.length") == entries
+
+
+def test_a_late_today_answer_after_a_day_change_is_not_shown(page: Page, base_url):
+    """The `reads` guard: Today's read is held, Next day is taken and answers; Today's late answer then changes
+    neither the address, the field nor the list."""
+    now = today(base_url)
+    shown = now + dt.timedelta(days=3)
+    nxt = shown + dt.timedelta(days=1)
+    sign_in(page, base_url)
+    open_day(page, base_url, shown)
+    held = []
+
+    def hold_today(route):
+        if is_today_read(route.request):
+            held.append(route)
+        else:
+            route.fallback()
+
+    page.route("**/api/admin/bookings*", hold_today)
+    with page.expect_request(is_today_read):
+        today_link(page).click()
+    deadline = time.monotonic() + 5
+    while not held and time.monotonic() < deadline:
+        page.wait_for_timeout(20)
+    assert held, "Today's read was not held"
+
+    with page.expect_response(lambda r: urlsplit(r.url).query == f"date={nxt.isoformat()}"):
+        page.get_by_role("link", name="Next day").click()
+    wait_for_day(page, base_url, nxt)
+    a_list_is_shown(page)
+    groups = page.locator("section.session-group, .session-groups-none").count()
+
+    with page.expect_response(lambda r: is_today_read(r.request)):
+        held[0].continue_()
+    page.unroute("**/api/admin/bookings*")
+    page.wait_for_load_state("networkidle")
+    assert page.url == f"{base_url}{BOOKINGS}?date={nxt.isoformat()}"
+    assert page.locator("#date").input_value() == dotted(nxt)
+    assert page.locator("section.session-group, .session-groups-none").count() == groups
+    assert page.evaluate("sessionStorage.getItem('admin:last-day')") == nxt.isoformat()
+
+
+def test_today_is_not_rendered_before_the_first_answer(page: Page, base_url):
+    """Matrix rows First load and Load failed: no guessed date before the API has answered; after a failed read the
+    link stays only if a today was known from an earlier answer."""
+    now = today(base_url)
+    sign_in(page, base_url)
+    held = []
+    page.route("**/api/admin/bookings*", lambda route: held.append(route))
+    later = now + dt.timedelta(days=5)
+    with page.expect_request(lambda r: urlsplit(r.url).path == "/api/admin/bookings"):
+        page.goto(f"{base_url}{BOOKINGS}?date={later.isoformat()}")
+    page.get_by_role("link", name="Next day").wait_for()
+    # the read is out and held: no answer yet, so no Today
+    assert date_links(page) == ["Previous day", "Next day"]
+    deadline = time.monotonic() + 5
+    while not held and time.monotonic() < deadline:  # the handler runs once Playwright dispatches the request
+        page.wait_for_timeout(20)
+    assert held, "the read was not held"
+    for route in held:
+        route.continue_()
+    page.unroute("**/api/admin/bookings*")
+    today_link(page).wait_for()
+    assert date_links(page) == DATE_LINKS
+
+    # a failed read after an answer: the Notice, and Today from the earlier answer
+    page.route(
+        "**/api/admin/bookings*",
+        lambda route: route.fulfill(
+            status=500, content_type="application/json", body='{"detail": {"error": "internal_error"}}'
+        ),
+    )
+    page.get_by_role("link", name="Next day").click()
+    page.locator(".notice").wait_for()
+    assert today_link(page).get_attribute("href") == f"{BOOKINGS}?date={now.isoformat()}"
+    # Today failing too: the Notice, the address unchanged and the link kept
+    url = page.url
+    with page.expect_response(lambda r: is_today_read(r.request)) as failed:
+        today_link(page).click()
+    assert failed.value.status == 500
+    page.locator(".notice").wait_for()
+    assert page.url == url
+    assert date_links(page) == DATE_LINKS
+    # a failed first read (the 500 route stays on purpose): no answer, so no Today
+    page.goto(f"{base_url}{BOOKINGS}?date={later.isoformat()}")
+    page.locator(".notice").wait_for()
+    assert date_links(page) == ["Previous day", "Next day"]
+
+
+def test_the_date_bar_with_today_fits_at_320_and_200_percent_zoom(page: Page, base_url, browser: Browser):
+    """FR-51: the three links never push the page sideways; on a phone and at 200 % zoom they keep to the view."""
+    sign_in(page, base_url)
+    page.set_viewport_size({"width": 320, "height": 640})
+    open_day(page, base_url, today(base_url) + dt.timedelta(days=1))
+    today_link(page).wait_for()
+    for name in DATE_LINKS:
+        box = page.get_by_role("link", name=name, exact=True).bounding_box()
+        assert box["x"] >= 0 and box["x"] + box["width"] <= 320, (name, box)
+    a11y.no_horizontal_scroll(page)
+    with a11y.zoomed(browser, 1280, 800) as zoomed:
+        sign_in(zoomed, base_url)
+        today_link(zoomed).wait_for()
+        view = zoomed.viewport_size
+        for name in DATE_LINKS:
+            box = zoomed.get_by_role("link", name=name, exact=True).bounding_box()
+            assert box["x"] >= 0 and box["x"] + box["width"] <= view["width"], (name, box, view)
+        scroll, client = zoomed.evaluate(
+            "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
+        )
+        assert scroll <= client, (scroll, client)

@@ -1,14 +1,21 @@
 'use client';
 
-// The Booking list of one day (FR-16, UX-DR31, UX-DR37): a date Text field with "Previous day" and "Next day", then
-// one Session group per session in time order.
+// The Booking list of one day (FR-16, UX-DR31, UX-DR37): a date Text field with "Previous day", "Next day" and
+// "Today", then one Session group per session in time order.
 //
 // - The day lives in the address (`/admin/bookings?date=yyyy-mm-dd`), so a reload keeps it. Without `?date`
 //   the API answers for its own `today`; the browser clock is never read (AD-4, AD-16).
 // - "Previous day" and "Next day" are real Text links to the neighbouring dates. The date field commits on Enter or
 //   blur; a malformed date shows the Field error "Enter the date as dd.mm.yyyy". Every day change (link, typed date,
-//   calendar pick) replaces the history entry: the Administrator session keeps one entry (AD-27), so Back never
-//   moves between days and leaves no stored screenshot of a day with guest data behind.
+//   calendar pick, Today) replaces the history entry: the Administrator session keeps one entry (AD-27), so Back
+//   never moves between days and leaves no stored screenshot of a day with guest data behind.
+// - "Today" comes last, after Previous day and Next day (spec-booking-list-today-link, Lisa 2026-12-04): those move
+//   relative to the day shown, Today does not. It is rendered once an answer has given the API's `today` (never a
+//   guessed date), on today too, and stays after a failed read. Its `href` is that last known today, but a plain
+//   activation (click or Enter) always asks the API afresh without `?date` and shows that answer, so a page left
+//   open past the Venue's midnight opens the new today and Today on today reloads it. The address is replaced only
+//   if the answer's day differs from it, and that day is then not read a second time. A modifier click keeps the
+//   browser's own behaviour.
 // - "Choose from calendar" beside the field opens a pop-up month calendar (DayPickerPopup) where every day, past and
 //   future, can be picked; a pick clears any Field error and replaces the address exactly as a typed date does.
 // - Each group: the time in session-time-selected (named "Session 10:00 to 11:30") and the figures on one line in
@@ -26,7 +33,7 @@
 //   "Booked whole · {ref}", "Blocked" or "Private sauna only", always in words, never by colour alone. The rows are
 //   the API's `placement` as given; the page computes no Placement.
 // - Phone check (spec-admin-phone-goal-b, Lisa 2026-12-03): Status comes right after Reference. Cancelled Bookings
-//   are hidden until "Show cancelled ({n})" under Previous day and Next day is ticked (n = the day's cancelled
+//   are hidden until "Show cancelled ({n})" under the day links is ticked (n = the day's cancelled
 //   Bookings); the choice is kept per tab (`lib/admin-view`) and changes no address (AD-27) and no figure. Shown, they
 //   come last in their group, in a muted row class, with "Cancelled" in italics: said in words, never struck through.
 //   A group whose Bookings are all cancelled says "No active bookings" while they are hidden. An email never breaks
@@ -37,7 +44,7 @@
 // - Stored text (name, email) is rendered as React text, never as HTML (IV-5).
 // - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice.
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Fragment, useEffect, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
 import DayPickerPopup from './DayPickerPopup';
 import FieldError from './FieldError';
@@ -278,44 +285,80 @@ export default function BookingList() {
     writeShowCancelled(e.target.checked);
   };
 
-  useEffect(() => {
-    let live = true;
+  // every read takes the next number; only the latest one's answer is shown (a day change or Today while another
+  // read is under way, or leaving the page, makes the earlier one stale)
+  const reads = useRef(0);
+  // the day a Today answer has already shown, so the address it replaces is not read a second time
+  const answered = useRef(null);
+
+  // one read of the list: `?date=` the day, or without it for the API's today; `then` gets the answer once shown
+  const read = useCallback((day, then) => {
+    const mine = ++reads.current;
     // the previous day's sessions never stay on screen under the new address
     setResult({ status: 'loading', data: null });
-    if (asked) {
-      setText(dotted(asked));
-      setError(null);
-      writeLastDay(asked); // at once, so the bar's link returns here even before the day has loaded
-    }
-    api(asked ? `/api/admin/bookings?date=${asked}` : '/api/admin/bookings')
+    api(day ? `/api/admin/bookings?date=${day}` : '/api/admin/bookings')
       .then((data) => {
-        if (!live) return;
+        if (mine !== reads.current) return;
         setResult({ status: 'ok', data });
         writeLastDay(data.date); // without `?date`, the API's today
         setText(dotted(data.date));
         setError(null);
+        if (then) then(data);
       })
       .catch((err) => {
-        if (!live) return;
+        if (mine !== reads.current) return;
         if (err instanceof ApiError && err.status === 401) {
           window.location.replace(SIGN_IN_PATH);
           return;
         }
         setResult({ status: 'failed', data: null });
       });
-    return () => {
-      live = false;
+  }, []);
+
+  useEffect(() => {
+    const done = answered.current;
+    answered.current = null;
+    // leaving the page (or the next day change) makes any read still under way stale
+    const stale = () => {
+      reads.current += 1;
     };
-  }, [asked]);
+    if (asked && asked === done) return stale; // Today's answer is already on screen
+    if (asked) {
+      setText(dotted(asked));
+      setError(null);
+      writeLastDay(asked); // at once, so the bar's link returns here even before the day has loaded
+    }
+    read(asked);
+    return stale;
+  }, [asked, read]);
+
+  // Today: always the API's today afresh, also on today itself (spec-booking-list-today-link); a modifier or
+  // non-primary click keeps the browser's own handling of the link
+  const goToday = (e) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    setError(null);
+    read(null, (data) => {
+      if (data.date !== asked) {
+        answered.current = data.date;
+        router.replace(dayHref(data.date));
+      }
+    });
+  };
 
   const shown = asked || (result.data && result.data.date);
   // while the next day loads, the box keeps the last known count, so the date bar does not jump; only the first
   // load has none
   const lastCount = useRef(null);
+  // likewise the API's today, for rendering the Today link and its `href`: kept while a day loads or after a failed
+  // read, never guessed; activating the link reads today afresh
+  const lastToday = useRef(null);
   if (result.data) {
     lastCount.current = result.data.windows.reduce((n, w) => n + w.bookings.filter(isCancelled).length, 0);
+    lastToday.current = result.data.today;
   }
   const cancelledCount = lastCount.current;
+  const today = lastToday.current;
 
   const commit = () => {
     const iso = parseDotted(text);
@@ -373,6 +416,11 @@ export default function BookingList() {
               <TextLink href={dayHref(addDays(shown, 1))} replace>
                 {BOOKING_LIST.nextDay}
               </TextLink>
+              {today && (
+                <TextLink href={dayHref(today)} replace onClick={goToday}>
+                  {BOOKING_LIST.today}
+                </TextLink>
+              )}
             </p>
             {cancelledCount !== null && (
               <label className="show-cancelled">
