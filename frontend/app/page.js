@@ -122,7 +122,7 @@ export default async function Landing() {
     <GuestShell rail={rail} mainClass="landing">
       {/* Lisa, 2026-12-02 (option 2 B): a selling line over the hero, in the link blue. Plain text: the Wordmark stays the
           page's one h1. */}
-      <p className="hero-tagline">Heat, steam and the open sea</p>
+      <p className="hero-tagline">A warm escape by the sea</p>
       <img
         className="hero"
         src="/images/hero-sauna-by-the-water.jpg"

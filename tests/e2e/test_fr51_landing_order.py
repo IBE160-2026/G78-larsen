@@ -2,7 +2,7 @@
 
 Below 1024 px, wherever the layout stacks (a phone, 200 % zoom on a laptop), Landing reads top to bottom: the Wordmark,
 Book seats and Book private sauna, the hero, the Venue description, the rail facts (or the Notice when the venue is not
-loaded), then Before you come and the rest. The tagline "Heat, steam and the open sea" is laptop only (Lisa,
+loaded), then Before you come and the rest. The tagline "A warm escape by the sea" is laptop only (Lisa,
 2026-12-03): stacked it is `display: none`, and the hero takes its gap under the Booking choices. The facts are rendered
 twice, once in the rail and once in main, and each width shows one copy; the other is `display: none`, so the facts are
 shown once and read once. At 1024 px and up the rail is as before (Wordmark, facts, note, choices) and main is
@@ -144,10 +144,10 @@ def test_tagline_is_laptop_only_and_the_hero_keeps_its_gap(page: Page, base_url,
     tagline = page.locator(".hero-tagline")
     if width >= 1024:
         assert tagline.is_visible()
-        assert _norm(tagline.inner_text()) == "Heat, steam and the open sea"
+        assert _norm(tagline.inner_text()) == "A warm escape by the sea"
         return
     assert tagline.evaluate("el => getComputedStyle(el).display") == "none"  # not shown, not read
-    assert "Heat, steam and the open sea" not in page.locator("body").aria_snapshot()
+    assert "A warm escape by the sea" not in page.locator("body").aria_snapshot()
     # the hero sits {spacing.6} under the Booking choices, the gap the tagline had above it
     choices = page.locator(".rail .booking-choices").bounding_box()
     hero = page.locator(".landing .hero").bounding_box()

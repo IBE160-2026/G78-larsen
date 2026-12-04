@@ -135,7 +135,7 @@ def test_main_holds_the_sections_top_to_bottom(page: Page, base_url):
         "img:/images/band-loyly-steam.jpg",
         "Find us",
     ]
-    assert _norm(page.locator(".hero-tagline").inner_text()) == "Heat, steam and the open sea"
+    assert _norm(page.locator(".hero-tagline").inner_text()) == "A warm escape by the sea"
     assert _norm(page.locator(".venue-description").inner_text()) == DESCRIPTION
     fi = page.locator("main [lang]")
     assert fi.count() == 1 and fi.get_attribute("lang") == "fi" and fi.inner_text() == "Löyly"
