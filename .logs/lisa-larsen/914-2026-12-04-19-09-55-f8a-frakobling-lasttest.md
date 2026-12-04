@@ -23,5 +23,24 @@ Retro-tiltak 1: forklare hvorfor `test_mixed_load_keeps_every_window_consistent`
 - Repro-skriptene ligger utenfor repoet, i scratchpad (`ka/repro2.py`, `plug/idlegaps.py`).
 
 ### Åpne punkter
-- F8a-rettelse: øk `timeout_keep_alive` i `serve` (dekker også Caddy → backend i produksjon, der Caddy holder upstream-forbindelser i opptil 2 min), eller prøv på nytt i testklienten etter `RemoteProtocolError` på en gjenbrukt forbindelse. Lisa avgjør hvilken.
+- ~~F8a-rettelse~~ laget samme dag, se seksjonen under.
 - F8b-rettelse: `tests/test_fr29_whole_booking.py:174` må fjerne referansen fra linjene før «12»-sjekken (`line.replace(ref, "")`).
+
+## 2026-12-04 kl. 19:33 — Lisa Larsen
+
+### Oppgave
+Pushe og åpne PR, og rette F8a ved å sette `timeout_keep_alive` høyere i `serve` (Lisas valg av de to alternativene).
+
+### Plan
+- Én konstant `KEEP_ALIVE_SECONDS = 150` i `src/booking_platform/__init__.py`, brukt av både `serve` og `dev`. Den må være lengre enn Caddys ledigtid mot upstream (2 min).
+- En test som sender en ny forespørsel på samme socket etter 6 s ledig tid, og en mutasjonssjekk med 5 s.
+- Kjøre FR-10-lasttesten i løkke og hele API-suiten, og gi grenen nytt navn `fix/f8a-keep-alive` før push, fordi den nå inneholder en kodeendring.
+
+### Resultat
+- `src/booking_platform/__init__.py`: uvicorn startes med `timeout_keep_alive=KEEP_ALIVE_SECONDS` (150 s).
+- `tests/test_keep_alive.py`: to tester. Med `KEEP_ALIVE_SECONDS = 5` feiler begge, og med 150 s passerer de.
+- FR-10-lasttesten i løkke: 0 feil på 40 (før: 2 på 46). `uv run pytest --ignore=tests/e2e -q`: **688 passed**. `ruff check` er ren.
+- Retroen (F8a «Fixed», tiltak 1, vurderingen og spørsmålet) og `issues.md` (punktet om F8a-rettelsen er lukket) er oppdatert.
+
+### Åpne punkter
+- F8b (`tests/test_fr29_whole_booking.py:174`, «12» i referansen) er fortsatt åpen i `issues.md`.
