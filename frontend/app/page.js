@@ -191,7 +191,7 @@ export default async function Landing() {
           <h2 id="find-us-heading" className="heading-lg">
             Find us
           </h2>
-          <p className="find-us-greeting">Welcome to us</p>
+          <p className="find-us-greeting">Come and visit us</p>
         </div>
         {venue && (
           <p className="find-us-contact">

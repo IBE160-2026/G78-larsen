@@ -213,7 +213,7 @@ def test_find_us_shows_the_address_contact_and_the_two_links(page: Page, base_ur
     find = page.locator("section.find-us")
     assert _lines(find) == [
         "Find us",
-        "Welcome to us",
+        "Come and visit us",
         "Badstubrygga 4",
         "0000 Havbukta",
         "+47 01 23 45 67",
@@ -314,7 +314,7 @@ def test_with_the_backend_stopped_landing_shows_the_notice_and_book_seats_works(
         assert _norm(page.locator(".venue-description").inner_text()) == DESCRIPTION
         assert page.locator("#before-you-come .rule-list").count() == 3
         assert page.locator(".sauna-card").count() == 0
-        assert _lines(page.locator("section.find-us")) == ["Find us", "Welcome to us", "Terms", "Privacy notice"]
+        assert _lines(page.locator("section.find-us")) == ["Find us", "Come and visit us", "Terms", "Privacy notice"]
         text = _norm(page.locator("body").inner_text())
         for fact in ("NOK", "10:00", "1 h 30 min", "Holds", "Badstubrygga", "hello@saunaloyly.example"):
             assert fact not in text, fact
