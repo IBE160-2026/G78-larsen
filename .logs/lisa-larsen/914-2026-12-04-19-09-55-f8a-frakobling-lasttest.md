@@ -44,3 +44,17 @@ Pushe og åpne PR, og rette F8a ved å sette `timeout_keep_alive` høyere i `ser
 
 ### Åpne punkter
 - F8b (`tests/test_fr29_whole_booking.py:174`, «12» i referansen) er fortsatt åpen i `issues.md`.
+
+## 2026-12-04 kl. 19:41 — Lisa Larsen
+
+### Oppgave
+Merge PR #54.
+
+### Plan
+- Merge med merge-commit etter grønn CI (API-tester og ruff), og deretter loggen på egen gren `chore/logg-pr-54`.
+
+### Resultat
+- PR #54 er merget til `main` (`42ca00d`). F8a-forklaringen, `timeout_keep_alive` = 150 s og `tests/test_keep_alive.py` ligger nå på `main`.
+
+### Åpne punkter
+- F8b (`tests/test_fr29_whole_booking.py:174`) er fortsatt åpen i `issues.md`.
