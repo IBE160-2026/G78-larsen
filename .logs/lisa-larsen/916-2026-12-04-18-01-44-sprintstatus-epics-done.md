@@ -18,3 +18,18 @@ Lisa kjørte `bmad-help` for å se hvor prosjektet står, og ba så om at det me
 
 ### Åpne punkter
 Ingen nye. De som gjelder leveringen, står allerede i `issues.md` (README og ren klone, leveringstidspunktet, SC2–SC4-notatet, issues for store punkter).
+
+## 2026-12-04 kl. 18:07 — Lisa Larsen
+
+### Oppgave
+Lisa ba om å merge PR #51.
+
+### Plan
+- Vanlig merge av PR #51 (CI grønn: ruff og API tests).
+- Ny gren `chore/logg-pr-51` fra oppdatert `main` for denne loggen, siden `main` ikke tar imot commits direkte.
+
+### Resultat
+- PR #51 er merget med vanlig merge (`54bd79a`). Sprintstatusen med epic 1–5 som `done` ligger nå i `main`.
+
+### Åpne punkter
+Ingen nye.
