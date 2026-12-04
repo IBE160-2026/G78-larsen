@@ -45,3 +45,18 @@ Implementere B1 etter `spec-admin-phone-goal-b.md`: Seats-kolonnen, e-postbrudd 
 
 ### Åpne punkter
 - Telefonsjekk i Chrome på A57: Seats er justert, e-poster deles foran «@», kansellerte er skjult og lette å vise, og Outbox scroller ikke sidelengs.
+
+## 2026-12-03 kl. 23:05 — Lisa Larsen
+
+### Oppgave
+Starte stakken slik at Lisa kan ta telefonsjekken av B1 på A57.
+
+### Plan
+- Samme midlertidige LAN-oppsett som før, i scratchpad og ikke i repoet: `compose.lan.yml` binder proxy til `0.0.0.0:8443/8000`, `SITE_ADDRESS` er `localhost:8443, 192.168.0.3:8443`, `BP_BASE_URL` er `https://192.168.0.3:8443`, og `Caddyfile.lan` er repoets Caddyfile med `default_sni 192.168.0.3`.
+
+### Resultat
+- Stakken er bygget på nytt fra `fix/admin-phone-goal-b` (`22a7108`) og svarer på `https://192.168.0.3:8443`. Alle fire containere er healthy.
+- Testdata merket «PHONECHK» ligger i dev-databasen 05.12.2026. 10:00 har én kansellert, én aktiv og én med lang e-post. 11:30 har bare én kansellert. Outbox har en rad med lang mottaker. `phone_cleanup.py` i scratchpad sletter dataene.
+
+### Åpne punkter
+- Etter telefonsjekken: slett PHONECHK-dataene og sett stakken tilbake til localhost med `docker compose up -d`.
