@@ -155,3 +155,21 @@ Lage PR for `fix/admin-phone-findings`.
 
 ### Åpne punkter
 - Lisa leser diffen i PR #45, krysser av og merger.
+
+## 2026-12-03 kl. 21:17 — Lisa Larsen
+
+### Oppgave
+Krysse av for egen gjennomgang i PR #45 og merge den.
+
+### Plan
+- Avkrysningen er gjort i PR-beskrivelsen etter Lisas beskjed.
+- Før merge: sjekket at CI var grønn på siste commit (`d276b52`) og at PR-en var CLEAN. Merget med vanlig merge, låst til den commiten.
+
+### Resultat
+- PR #45 er merget til `main` med merge-commit `e6e4bc0`. Lokal `main` er oppdatert.
+- Ny gren `fix/admin-phone-goal-b` er laget fra `e6e4bc0` til mål B, og denne loggen er committet der.
+- Lukket i issues.md: punktet om å lese diffen i PR #45 og merge.
+
+### Åpne punkter
+- Stakken er fortsatt åpen på LAN. Sett den tilbake til localhost (eget punkt fra før).
+- Mål B på `fix/admin-phone-goal-b` (eget punkt fra før).
