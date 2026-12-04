@@ -45,3 +45,34 @@ Etter `bmad-help` (alle stories i Epic 1–5 er `done`, ship-fasen) ba Lisa om e
 ### Åpne punkter
 - Implementer den endrede spec-en (Today «alltid fersk») i en ny `bmad-build`-økt på `feat/booking-list-today-link`, deretter telefonsjekk på Samsung A57 (punktet står allerede i issues).
 - Sjekk om `test_sign_in_and_out_with_the_keyboard_alone` er ustabil, med gjentatte fulle e2e-kjøringer.
+
+## 2026-12-04 kl. 11:57 — Lisa Larsen
+
+### Oppgave
+`/bmad-build feat/booking-list-today-link`: implementere den endrede spec-en for «Today»-lenken, der Today alltid spør API-et på nytt.
+
+### Plan
+- Steg 3: en subagent implementerer fra spec-en, deretter kontroll av diff, oppgaver og matrise, og egen kjøring av verifiseringen.
+- Steg 4: tre uavhengige reviewere (blind, edge case, verifikasjonsgap), triage, og patcher via den samme subagenten.
+- Spec: [spec-booking-list-today-link.md](../../.docs/implementation-artifacts/spec-booking-list-today-link.md). Den står nå som `done`.
+
+### Resultat
+- **Kode:**
+  - `BookingList.js`: all lesing går gjennom én `read(day, then)` med et løpenummer (`reads`), slik at bare det siste svaret vises.
+  - `goToday` leser uten `?date` og bytter adresse bare når svaret gir en annen dag. Effekten hopper over den andre lesingen (`answered`).
+  - Med en modifikatortast beholder klikket nettleserens vanlige oppførsel.
+  - `copy.js` har fått `BOOKING_LIST.today`. I `styles.css` er bare to kommentarer endret.
+- **Tester:**
+  - I `test_fr16_booking_list.py`: annen dag med tastatur (ingen ny lesing av samme dag), i dag, over midnatt, første lasting og feilet lesing, sent Today-svar etter dagbytte, bar `/admin/bookings`, og layout ved 320 px og 200 % zoom.
+  - I `test_fr15_sign_in.py`: et nytt steg i `history.length`-testen.
+- **Review:** funnene er ført som rad 14–26 i specens triage-logg.
+  - Seks er rettet: oppryddingen i effektens hopp-over-gren, og fem tester.
+  - Ett er utsatt i `deferred-work.md`: modifikatorklikk på Today er ikke testet, og en ny fane kan åpne en gammel `today`.
+  - Fem er avvist, og raden for CI-dekning er overført fra rad 12.
+- **Verifisering:** 50 bestått i `test_fr16_booking_list.py` og `test_fr15_sign_in.py`, og ruff er ren. Dette er to fulle kjøringer på rad uten feil i `test_sign_in_and_out_with_the_keyboard_alone`.
+- **Commit:** `11e304778d4d5eec652114fdd685b9aaa75edee2` på `feat/booking-list-today-link`. Ikke pushet, ingen PR ennå.
+
+### Åpne punkter
+- Telefonsjekk på Samsung A57: datolinjen med Today får plass eller brytes pent, og Today virker fra en annen dag og på i dag.
+- Modifikatorklikk på Today er ikke testet, og en ny fane åpner sist kjente `today` (står i `deferred-work.md`).
+- Sjekk om `test_sign_in_and_out_with_the_keyboard_alone` er ustabil. Punktet står allerede, og to nye fulle kjøringer har bestått.
