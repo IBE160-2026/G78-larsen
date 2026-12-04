@@ -114,3 +114,27 @@ Sette opp LAN-stakken, så Lisa kan telefonsjekke tilbake-sveipet etter Sign out
 ### Åpne punkter
 - Telefonsjekken selv står fortsatt åpen (eget punkt fra forrige økt).
 - Sett stakken tilbake til bare localhost etter telefonsjekken (`docker compose up -d`). Den er nå åpen på LAN.
+
+## 2026-12-03 kl. 21:07 — Lisa Larsen
+
+### Oppgave
+Telefonsjekk på A57 (Chrome, LAN-stakken fra `8072868`) av tilbake-sveipet etter Sign out, nå med ett historikkinnslag for hele Administrator-økten.
+
+### Plan
+- Lisa kjørte sjekken: Booking list 30.11.2026 → Outbox → Sign out → sveip tilbake.
+- Funn målt med Playwright mot LAN-stakken i 384 × 832.
+
+### Resultat
+- **Tilbake-sveip: bestått.** Etter Sign out gikk sveipet til Google, altså siden før Sign-in, og Booking list ble ikke vist. Lisa godtar dette: spec-en sier «siden før Sign-in», og det var Google fordi hun ikke kom fra landingssiden.
+- **Nytt funn: Outbox ruller sidelengs.** Linjen «To {e-post}» over e-postboksen brytes ikke. Med en lang adresse er siden 397 px bred i 384 px (`p.reference-label`, 381 px i en boks på 352 px). Selve e-postteksten brytes allerede.
+- **Nytt funn: Booking list-lenken åpner alltid dagens dato.** Siden økten har ett historikkinnslag, kommer Back ikke lenger tilbake til 30.11.
+- Lisas beslutninger:
+  - «To»-linjen brytes bare foran @, som i Booking list.
+  - Lenken husker sist viste dato. Datoen ligger i `sessionStorage` og slettes ved Sign out. Lenken erstatter fortsatt innslaget.
+  - Begge tas i mål B på egen gren. `fix/admin-phone-findings` får sin PR uendret.
+  - Lisa ville ikke risikere at feilen kommer tilbake. Den sikringen er matrisetesten med `history.length` pluss en ny telefonsjekk.
+- Ført inn i `deferred-work.md` (commit `93c625f`).
+- Lukket i issues.md: telefonsjekken av tilbake-sveipet.
+
+### Åpne punkter
+- Mål B (spec + bmad-build på ny gren): Seats-kolonnen, e-postbrudd foran @ i Booking list og Outbox, tydelig Cancelled, Booking list-lenken husker sist viste dato. Deretter ny telefonsjekk av tilbake-sveipet.
