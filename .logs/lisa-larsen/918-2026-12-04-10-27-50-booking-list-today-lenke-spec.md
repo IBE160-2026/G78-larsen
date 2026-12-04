@@ -96,7 +96,8 @@ Klargjøre og gjennomføre telefonsjekken av «Today»-lenken på Samsung A57.
 - Lisa testet også Sign out. Sveipet fra høyre mot venstre viser innloggingssiden, ikke Booking list, og en ny innlogging går til dagens dato.
 - Stakken er satt tilbake til localhost med `docker compose up -d`. Proxy er på `127.0.0.1:8443/8000`, og `https://192.168.0.3:8443` svarer ikke lenger.
 - Lisa testet Ctrl-klikk og midtklikk på Today manuelt, og begge virker. Det finnes fortsatt ingen automatisk test; punktet står i `deferred-work.md`.
-- Lukket i `issues.md`: telefonsjekken av Today, LAN-oppsettet og modifikatorklikket (manuelt testet).
+- Innloggingstesten med tastatur: fire nye fulle kjøringer av `test_fr16_booking_list.py` og `test_fr15_sign_in.py`, med 50 bestått hver gang. Til sammen har den feilet én gang i sju fulle kjøringer, og det var på den forkastede første implementeringen. Siden har den bestått seks ganger på rad, og feilen er ikke reprodusert. Feilen var «no element has focus after the key press»: fokus ble liggende på `<body>` i 3 s etter et tastetrykk. En lignende enkeltfeil kom i en annen tastaturtest 2026-12-02 (se 936-…-badstue-logoforslag). Dukker den opp igjen, er stedet å se på ventingen i `a11y._focus_state`.
+- Lukket i `issues.md`: telefonsjekken av Today, LAN-oppsettet, modifikatorklikket (manuelt testet) og sjekken av innloggingstesten (ikke reprodusert).
 
 ### Åpne punkter
-- Sjekk om `test_sign_in_and_out_with_the_keyboard_alone` er ustabil. Punktet står allerede.
+Ingen.
