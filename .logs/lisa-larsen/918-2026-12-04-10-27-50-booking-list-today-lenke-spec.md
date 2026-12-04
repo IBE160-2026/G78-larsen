@@ -99,6 +99,7 @@ Klargjøre og gjennomføre telefonsjekken av «Today»-lenken på Samsung A57.
 - Innloggingstesten med tastatur: fire nye fulle kjøringer av `test_fr16_booking_list.py` og `test_fr15_sign_in.py`, med 50 bestått hver gang. Til sammen har den feilet én gang i sju fulle kjøringer, og det var på den forkastede første implementeringen. Siden har den bestått seks ganger på rad, og feilen er ikke reprodusert. Feilen var «no element has focus after the key press»: fokus ble liggende på `<body>` i 3 s etter et tastetrykk. En lignende enkeltfeil kom i en annen tastaturtest 2026-12-02 (se 936-…-badstue-logoforslag). Dukker den opp igjen, er stedet å se på ventingen i `a11y._focus_state`.
 - Lukket i `issues.md`: telefonsjekken av Today, LAN-oppsettet, modifikatorklikket (manuelt testet) og sjekken av innloggingstesten (ikke reprodusert).
 - Grenen `feat/booking-list-today-link` er pushet, og [PR #49](https://github.com/IBE160-2026/G78-larsen/pull/49) er opprettet etter PR-malen. CI er grønn: API-testene og ruff passerer. Lisa ba om at «Gjennomgått av meg selv» ble krysset av, og det er gjort i PR-beskrivelsen.
+- PR #49 er merget med merge-commit `e9cfbd60e381f828c0ca2b66a0988263222c2f25` etter grønn CI. Denne loggføringen ligger på grenen `chore/logg-pr-49`.
 
 ### Åpne punkter
-- Merge PR #49.
+Ingen.
