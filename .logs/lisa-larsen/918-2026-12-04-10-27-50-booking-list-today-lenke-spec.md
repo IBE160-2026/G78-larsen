@@ -78,3 +78,25 @@ Etter `bmad-help` (alle stories i Epic 1–5 er `done`, ship-fasen) ba Lisa om e
 - Modifikatorklikk på Today er ikke testet, og en ny fane åpner sist kjente `today` (står i `deferred-work.md`).
 - Sjekk om `test_sign_in_and_out_with_the_keyboard_alone` er ustabil. Punktet står allerede, og to nye fulle kjøringer har bestått.
 - Sett stakken tilbake til localhost med `docker compose up -d` etter telefonsjekken.
+
+## 2026-12-04 kl. 12:25 — Lisa Larsen
+
+### Oppgave
+Klargjøre og gjennomføre telefonsjekken av «Today»-lenken på Samsung A57.
+
+### Plan
+- LAN-stakken fra `feat/booking-list-today-link` (se forrige seksjon). Lisa sjekket punkt 1–5: plass i datolinjen, Today fra en annen dag, Today på i dag, Outbox og tilbake, og tilbake-sveip.
+
+### Resultat
+- Telefonsjekken på A57 er bestått, og alle fem punktene virker som beskrevet:
+  - Datolinjen med Previous day, Next day og Today får plass.
+  - Today fra en annen dag viser i dag, og Today på i dag laster listen på nytt.
+  - Outbox og så Booking list viser i dag.
+  - Tilbake-sveipet går ikke mellom dagene.
+- Lisa testet også Sign out. Sveipet fra høyre mot venstre viser innloggingssiden, ikke Booking list, og en ny innlogging går til dagens dato.
+- Stakken er satt tilbake til localhost med `docker compose up -d`. Proxy er på `127.0.0.1:8443/8000`, og `https://192.168.0.3:8443` svarer ikke lenger.
+- Lukket i `issues.md`: telefonsjekken av Today og LAN-oppsettet.
+
+### Åpne punkter
+- Modifikatorklikk på Today er ikke testet. Punktet står allerede i `issues.md` og `deferred-work.md`.
+- Sjekk om `test_sign_in_and_out_with_the_keyboard_alone` er ustabil. Punktet står allerede.
