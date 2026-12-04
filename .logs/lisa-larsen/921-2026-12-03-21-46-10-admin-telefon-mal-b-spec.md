@@ -27,20 +27,21 @@ Lage spec for mål B fra Administrator-telefonsjekken: bookinglisten og Outbox p
 - Implementer `spec-admin-phone-goal-b.md` (B1) i en ny `bmad-build`-økt på `fix/admin-phone-goal-b`. Ta deretter telefonsjekk.
 - B2: Booking list-lenken husker siste dag, på egen gren etter B1. Ny telefonsjekk av tilbake-sveipet (se `deferred-work.md`).
 
-## 2026-12-03 kl. 22:21 — Lisa Larsen
+## 2026-12-03 kl. 22:56 — Lisa Larsen
 
 ### Oppgave
 Implementere B1 etter `spec-admin-phone-goal-b.md`: Seats-kolonnen, e-postbrudd bare foran «@» i Booking list og Outbox, Status rett etter Reference, og kansellerte bookinger skjult bak «Show cancelled (n)».
 
 ### Plan
-- Fulgte spec-en: [spec-admin-phone-goal-b.md](../../.docs/implementation-artifacts/spec-admin-phone-goal-b.md). Implementasjonsnotatene står der.
+- `bmad-build` med underagenter: én implementerte etter spec-en [spec-admin-phone-goal-b.md](../../.docs/implementation-artifacts/spec-admin-phone-goal-b.md), så tre uavhengige gjennomganger (blind, grensetilfeller, testhull). Implementasjonsnotatene og triageloggen står i spec-en.
 
 ### Resultat
 - Ny `frontend/lib/admin-view.js` lagrer valget per fane i `sessionStorage`, med minne i siden som reserve. `forgetAdminView()` kalles ved Sign out og ved ny innlogging.
 - `BookingList.js`: Status kommer rett etter Reference. Avkrysningsboksen står under Previous day og Next day. Kansellerte bookinger kommer sist, i dempet farge (6,2:1), med «Cancelled» i kursiv. Når de er skjult, står det «No active bookings». E-posten deles bare foran «@», og badstuenavnet i Seats er høyrejustert.
 - Outbox-linjen «To …» deles foran «@» via `breakable`. `styles.css`: Bookings-tabellen bruker `table-layout: auto`, slik at Email-kolonnen kan bli bredere.
 - Nye e2e-tester for matrisen er lagt til i fr16 og fr17. Fr26, fr27, fr30 og fr33 er oppdatert for den nye kolonnerekkefølgen og for skjulte kansellerte bookinger. EXPERIENCE.md og DESIGN.md er oppdatert.
-- Verifisert: `npm run build` og `ruff check` er OK. Fr15, fr16 og fr17 ga 49 passed, og hele `uv run pytest -q` ga 990 passed. Koden er ikke committet ennå.
+- Gjennomgangen ga 19 funn: 7 rettet (avkrysningsboksen blir stående mens neste dag lastes, strengere tester for blokkert lagring, dempede historikklinjer og lagret avkryssing, Outbox-testen sletter raden sin, CSS-kommentar og DESIGN.md), 12 avvist med begrunnelse i triageloggen. Ingenting utsatt.
+- Verifisert etter rettelsene: `npm run build`, `ruff check` og formatsjekk er OK, og hele `uv run pytest -q` ga 990 passed. Committet i `22a71083743ee828cefb6e1c1d86cbeeed905ba0`; spec-en står som `done`.
 
 ### Åpne punkter
 - Telefonsjekk i Chrome på A57: Seats er justert, e-poster deles foran «@», kansellerte er skjult og lette å vise, og Outbox scroller ikke sidelengs.
