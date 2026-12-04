@@ -4,11 +4,18 @@
 // On Sign-in it shows the name only (`links={false}`); on every other Administrator page it holds Booking list,
 // Outbox and Sign out, with `current` marking the page shown (aria-current).
 //
-// Sign out (FR-15) calls `POST /api/admin/sign-out` and replaces the page with Sign-in, so neither the page nor the
-// browser's Back reaches an Administrator page with the old sign-in. A 401 means it is already over, so it also goes
-// to Sign-in; any other failure keeps the page and shows a Notice under the bar.
+// The whole Administrator session keeps one history entry (AD-27): the bar's links replace it instead of adding one,
+// as do sign-in and every day change on the Booking list. Chrome on Android shows a stored screenshot of each entry
+// while the Back swipe runs, so an entry left behind would show guest data after Sign out. Back therefore does not
+// move between Booking list and Outbox; after Sign out it leaves for the page before Sign-in.
+//
+// Sign out (FR-15) calls `POST /api/admin/sign-out` and replaces the page with Sign-in loaded as a new document
+// (`window.location.replace`), so the signed-in document ends and neither the page nor the browser's Back reaches an
+// Administrator page with the old sign-in. Caddy sends `no-store` on Administrator pages, which asks the browser to
+// keep no copy of them either (AD-27); a browser may still restore one from its back/forward cache, so
+// `AdminGuard`'s `pageshow` re-check stays the backstop. A 401 means it is already over, so it also goes to Sign-in the same way; any other
+// failure keeps the page and shows a Notice under the bar.
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
 import { useRef, useState } from 'react';
 import Notice from './Notice';
 import { ApiError, api } from '@/lib/api';
@@ -22,7 +29,6 @@ const LINKS = [
 ];
 
 export default function AdminBar({ links = true, current }) {
-  const router = useRouter();
   const busy = useRef(false);
   const [failed, setFailed] = useState(0);
 
@@ -31,11 +37,11 @@ export default function AdminBar({ links = true, current }) {
     busy.current = true;
     try {
       await api('/api/admin/sign-out', { method: 'POST' });
-      router.replace(SIGN_IN_PATH);
+      window.location.replace(SIGN_IN_PATH);
       return;
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        router.replace(SIGN_IN_PATH);
+        window.location.replace(SIGN_IN_PATH);
         return;
       }
       setFailed((n) => n + 1);
@@ -52,7 +58,7 @@ export default function AdminBar({ links = true, current }) {
             <ul className="admin-bar-links">
               {LINKS.map((l) => (
                 <li key={l.key}>
-                  <Link href={l.href} aria-current={current === l.key ? 'page' : undefined}>
+                  <Link href={l.href} replace aria-current={current === l.key ? 'page' : undefined}>
                     {l.text}
                   </Link>
                 </li>

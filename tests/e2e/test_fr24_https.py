@@ -172,6 +172,11 @@ def test_every_https_response_carries_hsts_and_the_core_headers(base_url, tls):
         assert_hsts(asset)
         assert "cache-control" not in asset.headers
 
+        admin = client.get("/admin/sign-in")
+        assert admin.status_code == 200 and "text/html" in admin.headers["content-type"]
+        assert_hsts(admin)
+        assert admin.headers.get_list("cache-control") == ["no-store"]  # the browser keeps no copy (AD-27)
+
 
 def test_caddys_own_502_carries_hsts(stack, base_url, tls):
     stack.compose("stop", "frontend")

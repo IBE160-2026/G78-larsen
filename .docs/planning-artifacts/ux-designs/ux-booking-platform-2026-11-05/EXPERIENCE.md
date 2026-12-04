@@ -518,7 +518,7 @@ The draft holds everything the Guest has entered, plus the one key for the booki
 | Wrong email or password | Same message for both, in an Error summary with no Field error, so it does not say which was wrong (FR-15) |
 | Sign-in throttled | Same message as a wrong password (FR-15, AD-11) |
 | Anonymous at an Administrator address | Sent to Sign-in |
-| After Sign out | Back at Sign-in. The sign-in grants nothing after this, so the browser back button leads to Sign-in too (FR-15) |
+| After Sign out | Back at Sign-in, loaded as a new page. The sign-in grants nothing after this. The Administrator pages share one history entry (signing in, every day change and Booking list ↔ Outbox replace it), so Back does not move between days or between Booking list and Outbox. After Sign out, Back (by button or by swipe) goes to the page before Sign-in (FR-15; Lisa 2026-12-03). No page with guest data is left in the history, and the browser keeps no copy of an Administrator page, so Back never shows guest data, not even for a moment. Known limit: an address the Administrator types or opens from a bookmark during the session still adds an entry of its own |
 | Sign-in expires during work | [ASSUMPTION] Sent to Sign-in on the next action, same as anonymous, without using the word "session" |
 | Date with no Bookings | All Sessions with their figures and "No bookings" |
 | Session with no Seats left | Session group header in `{colors.unavailable}`, with "Sold out" and "Seats left 0" in weight 600, so a full Session reads at a glance (Lisa) |

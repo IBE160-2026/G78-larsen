@@ -3,10 +3,12 @@
 // The Booking list of one day (FR-16, UX-DR31, UX-DR37): a date Text field with "Previous day" and "Next day", then
 // one Session group per session in time order.
 //
-// - The day lives in the address (`/admin/bookings?date=yyyy-mm-dd`), so reload and Back keep it. Without `?date`
+// - The day lives in the address (`/admin/bookings?date=yyyy-mm-dd`), so a reload keeps it. Without `?date`
 //   the API answers for its own `today`; the browser clock is never read (AD-4, AD-16).
 // - "Previous day" and "Next day" are real Text links to the neighbouring dates. The date field commits on Enter or
-//   blur and replaces the address; a malformed date shows the Field error "Enter the date as dd.mm.yyyy".
+//   blur; a malformed date shows the Field error "Enter the date as dd.mm.yyyy". Every day change (link, typed date,
+//   calendar pick) replaces the history entry: the Administrator session keeps one entry (AD-27), so Back never
+//   moves between days and leaves no stored screenshot of a day with guest data behind.
 // - "Choose from calendar" beside the field opens a pop-up month calendar (DayPickerPopup) where every day, past and
 //   future, can be picked; a pick clears any Field error and replaces the address exactly as a typed date does.
 // - Each group: the time in session-time-selected (named "Session 10:00 to 11:30") and the figures on one line in
@@ -24,7 +26,7 @@
 //   "Booked whole · {ref}", "Blocked" or "Private sauna only", always in words, never by colour alone. The rows are
 //   the API's `placement` as given; the page computes no Placement.
 // - Stored text (name, email) is rendered as React text, never as HTML (IV-5).
-// - A 401 goes to Sign-in; any other failure shows the "please try again" Notice.
+// - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice.
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useEffect, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
@@ -242,7 +244,7 @@ export default function BookingList() {
       .catch((err) => {
         if (!live) return;
         if (err instanceof ApiError && err.status === 401) {
-          router.replace(SIGN_IN_PATH);
+          window.location.replace(SIGN_IN_PATH);
           return;
         }
         setResult({ status: 'failed', data: null });
@@ -250,7 +252,7 @@ export default function BookingList() {
     return () => {
       live = false;
     };
-  }, [asked, router]);
+  }, [asked]);
 
   const shown = asked || (result.data && result.data.date);
 
@@ -303,8 +305,12 @@ export default function BookingList() {
             <FieldError id="date-error">{error}</FieldError>
           </div>
           <p className="date-bar-links">
-            <TextLink href={dayHref(addDays(shown, -1))}>{BOOKING_LIST.previousDay}</TextLink>
-            <TextLink href={dayHref(addDays(shown, 1))}>{BOOKING_LIST.nextDay}</TextLink>
+            <TextLink href={dayHref(addDays(shown, -1))} replace>
+              {BOOKING_LIST.previousDay}
+            </TextLink>
+            <TextLink href={dayHref(addDays(shown, 1))} replace>
+              {BOOKING_LIST.nextDay}
+            </TextLink>
           </p>
         </div>
       )}

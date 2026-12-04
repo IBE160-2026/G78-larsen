@@ -157,3 +157,19 @@
 - source_spec: `.docs/implementation-artifacts/spec-review-voucher-pay-feedback.md`
   summary: CI runs no e2e tests, so the Review.js Pay/Voucher behaviour (and every other frontend flow) is unguarded by the green-CI merge gate.
   evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; the only tests of Review.js are Playwright tests in `tests/e2e/`, run locally with Docker.
+- source_spec: none
+  summary: Booking list on phones: align the Seats column (numbers and Sauna names), break long emails only before "@", and make Cancelled easy to see (Lisa: red tint on the whole row; maybe Status further left), as found in Lisa's Administrator phone check on 2026-12-03.
+  evidence: Split from the Administrator phone-findings intent (Lisa, 2026-12-03) so the sign-out privacy fix ships first; the findings are logged in `.logs/lisa-larsen/923-2026-12-03-17-48-11-samlet-telefonsjekk-main.md`.
+- source_spec: `.docs/implementation-artifacts/spec-admin-single-history-entry.md`
+  summary: Two more Administrator phone findings, for the same Goal B spec as the Booking list entry above (Lisa, 2026-12-03). (1) The Outbox scrolls sideways on a phone: the "To {email}" line above the email body has no wrap, so a long address makes the page 397 px wide at 384 px; break it only before "@", as on the Booking list. (2) The Administrator bar's Booking list link always opens today, and since the session keeps one history entry, Back no longer returns to the day shown; the link goes to the last day shown instead (kept per tab in `sessionStorage`, cleared at Sign out, so a new sign-in starts on today). It must still replace the history entry. The `history.length` matrix test in `tests/e2e/test_fr15_sign_in.py` gains the step "Outbox, then Booking list returns to the last day", and the Back swipe is checked on the phone again.
+  evidence: Lisa's phone check on 2026-12-03 (A57, Chrome, LAN stack at `8072868`): after Sign out the Back swipe left for the page before Sign-in, never the Booking list (passed). Measured at 384 × 832: `main.admin-main` scrollWidth 397, from `p.reference-label` "To fredrikkelangtnavnkjempelangeposttestidag@testepost.no" (381 px in 352 px). Logged in `.logs/lisa-larsen/922-2026-12-03-18-30-28-utlogging-tilbake-spec.md`.
+- source_spec: `.docs/implementation-artifacts/spec-admin-sign-out-back-preview.md`
+  summary: CI runs no e2e, so neither the `no-store` header on `/admin*` nor the Sign-in-as-a-new-document behaviour is checked by the green-CI merge gate.
+  evidence: `.github/workflows/ci.yml:39` runs `uv run pytest --ignore=tests/e2e -q`; every test of this fix is under `tests/e2e/`, and the phone's Back preview cannot be reproduced in headless Chromium at all.
+- source_spec: `.docs/implementation-artifacts/spec-admin-sign-out-back-preview.md`
+  summary: `test_back_after_sign_out_never_shows_guest_data` may be flaky if `page.go_back()` is interrupted by the guard's `window.location.replace` (unverified, medium if real).
+  evidence: Passed in two full runs; repeated runs (e.g. 20x) would settle it; if it flakes, `go_back(wait_until="commit")` before `_wait_for_sign_in` is the likely fix.
+
+- source_spec: `.docs/implementation-artifacts/spec-admin-single-history-entry.md`
+  summary: The e2e layer (including the Administrator history-entry tests in `tests/e2e/test_fr15_sign_in.py`) is not run by CI, so a regression from `replace` back to `push` would pass a green PR.
+  evidence: `.github/workflows/ci.yml:2` and `:39` (`pytest --ignore=tests/e2e`); the only guard is a local `uv run pytest` with Docker and Playwright.
