@@ -75,7 +75,7 @@ action_items:
     action: "Explain the dropped connection in the FR-10 mixed-load test (CI run 47423974981):
       server crash or CI limits (F8a)"
     owner: "Lisa"
-    status: open
+    status: done  # 2026-12-04: keep-alive race, not a crash; the fix is tracked in .logs/lisa-larsen/issues.md
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-2-extract-the-shared-change-page-logic-loa"
     epic: 5
