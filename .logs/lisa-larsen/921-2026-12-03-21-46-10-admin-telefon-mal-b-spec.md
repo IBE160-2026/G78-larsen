@@ -59,6 +59,7 @@ Starte stakken slik at Lisa kan ta telefonsjekken av B1 på A57.
 - Testdata merket «PHONECHK» ligger i dev-databasen 05.12.2026. 10:00 har én kansellert, én aktiv og én med lang e-post. 11:30 har bare én kansellert. Outbox har en rad med lang mottaker. `phone_cleanup.py` i scratchpad sletter dataene.
 - Telefonsjekk på A57 bestått: «Show cancelled (2)» står uavkrysset under dag-lenkene, kansellerte kommer sist i grått med «Cancelled» i kursiv, valget huskes, og det nullstilles ved Sign out og ny innlogging. Lang e-post deles foran «@», Seats er justert, og Outbox ruller ikke sidelengs. Datoen huskes ikke; det er B2. Funksjonen gjelder også på laptop, fordi stilene ikke ligger i noen `@media`-regel.
 - Grenen er pushet, og PR #46 er åpnet mot `main`: https://github.com/IBE160-2026/G78-larsen/pull/46.
+- CI på PR #46 er grønn (ruff og API-testene), og PR-en er merget til `main` med merge-commit `bd4e974d29c44d3ed3cde1a6d238fc8a78b7b307`.
 
 ### Åpne punkter
 - Ingen. Laptop-visningen er også testet OK av Lisa. PHONECHK-dataene er slettet (4 bookinger og 1 Outbox-rad), og stakken er satt tilbake til localhost (`127.0.0.1:8443/8000`).
