@@ -16,11 +16,21 @@ context:
 
 **Problem:** Lisa's phone check of the Administrator pages (2026-12-03, Samsung A57, Chrome) found: in the Booking list's Seats column numbers and Sauna names do not line up; long emails break inside the name as well as before "@"; a Cancelled Booking is hard to spot because Status is far right; the Outbox scrolls sideways because the "To {email}" line never wraps; and the bar's Booking list link always opens today, so after Outbox the day shown is lost (Back no longer helps, since the session keeps one history entry, AD-27).
 
-**Approach:** Line up the Seats column; break emails before "@" in both pages; mark a Cancelled Booking so it is seen without scrolling, never by colour alone; and let the Booking list link return to the last day shown in this tab, forgotten at Sign out and at a new Sign-in.
+**Approach:** Line up the Seats column; break emails before "@" in both pages; give the Administrator an overview of who holds an active Booking; and let the Booking list link return to the last day shown in this tab, forgotten at Sign out and at a new Sign-in.
+
+**Decisions (Lisa, 2026-12-03):**
+- Cancelled Bookings are hidden by default, so the list shows at a glance who holds an active Booking. A clearly visible "Show cancelled" toggle shows them on request.
+- When shown, the cancelled Bookings come last in their Session group, after every active one.
+- The Status column moves to the left, right after Reference.
+- A cancelled Booking's row (and its history lines) is in a muted, greyer text colour that still meets 4.5:1; the word "Cancelled" in its Status is in italics. Never strikethrough.
+- The toggle is a native checkbox, "Show cancelled ({n})" with the day's number of cancelled Bookings, in the date bar under Previous day and Next day.
+- Its state is kept per tab like the day (across days and Outbox and back) and starts off again at Sign out and at a new Sign-in.
+- A Session group whose Bookings are all cancelled shows "No active bookings" while they are hidden, instead of an empty table.
+- An email in the Booking table never breaks inside its name or domain, only before "@": the Email column grows to fit and the table scrolls further in its own box.
 
 ## Boundaries & Constraints
 
-**Always:** Keep AD-27: every Administrator navigation still replaces the history entry and `history.length` never grows. The remembered day lives only in this tab's `sessionStorage` (a date, never guest data). Cancelled stays said in words (WCAG 1.4.1); any tint keeps text at 4.5:1. Nothing scrolls the page sideways from 320 px; tables still scroll in their own box.
+**Always:** Keep AD-27: every Administrator navigation still replaces the history entry and `history.length` never grows. The remembered day lives only in this tab's `sessionStorage` (a date, never guest data). Cancelled stays said in words (WCAG 1.4.1); muted text keeps 4.5:1. Nothing scrolls the page sideways from 320 px; tables still scroll in their own box.
 
 **Never:** No API or database change. No new dependency. Do not change the guest pages' email breaking (`breakable` keeps its behaviour). Do not remember the day across tabs or sign-ins (no `localStorage`, no cookie).
 
@@ -37,16 +47,12 @@ context:
 
 </frozen-after-approval>
 
-## Open Questions
-
-1. **Long email in the Booking table** — the column is about 184 px on a phone, so a long name before "@" does not fit. Options: (A, recommended) never break inside the name or domain: each part stays whole, the Email column grows to fit, and the table scrolls further in its own box; (B) break before "@" first, and only when a part is wider than the column break inside it (today's look for very long names, shorter tables).
-2. **Cancelled Booking** — options: (A) light red tint on the whole Booking (its row and its history lines), Status stays last; (B, recommended) tint as A, and Status moves to right after Reference so it shows without scrolling on a phone; (C) Status moves after Reference, no tint.
-
 ## Code Map
 
 - `frontend/components/BookingList.js` -- Booking table (columns, `col-email` cell with `breakable`, whole-sauna Seats cell is a plain `<td>` while numbers are `td.num`); `shown` day; write remembered day here when a day loads.
-- `frontend/components/AdminBar.js` -- `LINKS` with `<Link replace>`; `signOut` → clear remembered day before `window.location.replace`.
-- `frontend/components/SignIn.js:67` -- successful sign-in `router.replace(BOOKING_LIST_PATH)` → clear remembered day first. Line 43 (already signed in) keeps it.
+- `frontend/lib/copy.js:408` -- `BOOKING_LIST` copy; add "Show cancelled ({n})" and "No active bookings".
+- `frontend/components/AdminBar.js` -- `LINKS` with `<Link replace>`; `signOut` → clear remembered day and toggle before `window.location.replace`.
+- `frontend/components/SignIn.js:67` -- successful sign-in `router.replace(BOOKING_LIST_PATH)` → clear remembered day and toggle first. Line 43 (already signed in) keeps it.
 - `frontend/components/Outbox.js` -- `OUTBOX.to(recipient)` line passed to `EmailAsSent` `lines`.
 - `frontend/components/EmailAsSent.js` -- renders `lines` as `p.reference-label`; Confirmation also uses it (no lines there).
 - `frontend/components/BookingSummary.js:7` -- `breakable(text)` puts `<wbr>` before "@"; reuse, do not change.
@@ -59,14 +65,14 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/lib/admin-day.js` -- new: `rememberDay(iso)`, `rememberedDay()` (ISO-validated or null), `forgetDay()`; one `sessionStorage` key, every call guarded -- one place for the rule.
-- [ ] `frontend/components/BookingList.js` -- whole-sauna Seats cell aligned with the numbers (`num`); email cell per Open Question 1; Cancelled per Open Question 2 (row class, column order); `rememberDay` on each successful load -- findings 1-3, 5.
-- [ ] `frontend/components/AdminBar.js` -- Booking list link `href` from `rememberedDay()` read in an effect (server render stays `/admin/bookings`), still `replace`; `forgetDay()` before both Sign-out redirects.
-- [ ] `frontend/components/SignIn.js` -- `forgetDay()` before the post-sign-in redirect.
+- [ ] `frontend/lib/admin-day.js` -- new: remembered day (`rememberDay`, `rememberedDay` ISO-validated or null) and "Show cancelled" state, with `forgetAdminView()` clearing both; guarded `sessionStorage` -- one place for the rule.
+- [ ] `frontend/components/BookingList.js` -- whole-sauna Seats cell aligned with the numbers (`num`); email cell never breaks inside a part (Email column grows); Status after Reference; cancelled Bookings last, hidden unless "Show cancelled" is on, muted, "Cancelled" in italics; `rememberDay` on each successful load -- findings 1-3, 5.
+- [ ] `frontend/components/AdminBar.js` -- Booking list link `href` from `rememberedDay()` read in an effect (server render stays `/admin/bookings`), still `replace`; `forgetAdminView()` before both Sign-out redirects.
+- [ ] `frontend/components/SignIn.js` -- `forgetAdminView()` before the post-sign-in redirect.
 - [ ] `frontend/components/Outbox.js` -- recipient through `breakable`; `EmailAsSent` lines accept nodes.
 - [ ] `frontend/app/styles.css` -- Seats/email/Cancelled rules; Outbox recipient line wraps (fallback `overflow-wrap: anywhere`).
 - [ ] `tests/e2e/test_fr15_sign_in.py` -- matrix: after Outbox, Booking list returns to the last day with `history.length` unchanged; after Sign out and Sign in, today.
-- [ ] `tests/e2e/test_fr16_booking_list.py` -- Seats cells share one alignment; a long-email row (raw insert) obeys Open Question 1; a Cancelled row is marked per Open Question 2 and passes axe.
+- [ ] `tests/e2e/test_fr16_booking_list.py` -- Seats cells share one alignment; a long-email row (raw insert) breaks only before "@"; cancelled Bookings hidden by default with "Show cancelled (n)", shown last and muted when on, the state kept across days and reset at Sign in, "No active bookings" when all are hidden, and the page passes axe.
 - [ ] `tests/e2e/test_fr17_outbox.py` -- long recipient at 384 and 320 px: breaks before "@", no sideways page scroll.
 - [ ] `EXPERIENCE.md`, `DESIGN.md` -- record the remembered day, the Cancelled mark and the email rule.
 
