@@ -29,13 +29,13 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-19-2026 22:10
-last_updated: 12-01-2026 14:00
+last_updated: 12-04-2026 18:00
 project: Booking platform
 project_key: NOKEY
 tracking_system: file-system
 story_location: .docs\implementation-artifacts
 development_status:
-  epic-1: in-progress
+  epic-1: done
   1-1-the-capacity-slice-runs-on-the-spine-s-backend-structure: done
   1-2-the-platform-starts-with-one-command-and-shows-its-terms-and: done
   1-3-the-landing-page-presents-the-venue: done
@@ -44,25 +44,25 @@ development_status:
   1-6-a-guest-who-cannot-get-the-seats-is-told-why-and-charged-not: done
   epic-1-retrospective: optional
 
-  epic-2: in-progress
+  epic-2: done
   2-1-administrator-signs-in-and-out: done
   2-2-booking-list-for-a-chosen-day: done
   2-3-outbox: done
   2-4-core-done-the-examiner-can-run-sign-in-and-check-everything: done
   epic-2-retrospective: optional
 
-  epic-3: in-progress
+  epic-3: done
   3-1-serve-the-website-and-the-api-over-https-only: done
   epic-3-retrospective: optional
 
-  epic-4: in-progress
+  epic-4: done
   4-1-the-manage-link-opens-the-booking: done
   4-2-move-all-or-some-seats-to-another-session: done
   4-3-give-up-seats-for-a-voucher: done
   4-4-pay-with-a-voucher: done
   epic-4-retrospective: optional
 
-  epic-5: in-progress
+  epic-5: done
   5-1-a-guest-sees-which-saunas-can-be-booked-whole: done
   5-2-book-and-pay-for-a-private-sauna: done
   5-3-cancel-or-move-a-private-sauna: done
