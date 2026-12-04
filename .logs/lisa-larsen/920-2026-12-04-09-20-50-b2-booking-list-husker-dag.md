@@ -1,0 +1,28 @@
+# B2: Booking list-lenken husker siste dag
+
+## 2026-12-04 kl. 09:20 — Lisa Larsen
+
+### Oppgave
+B2 fra Administrator-telefonsjekken: Booking list-lenken i Administrator-linjen skal gå til dagen som sist ble vist i fanen, ikke alltid til i dag. Grunnen er at økten bare har ett historikkinnslag, så Back kan ikke gå tilbake. Startet med `bmad-build`, og beslutningene var tatt på forhånd (Lisa, 2026-12-03, i `deferred-work.md`).
+
+### Plan
+- Ny gren `fix/booking-list-remembers-day` fra HEAD på `chore/logg-pr-46`, slik at den upushede loggcommiten `eb99ba4` blir med (Lisas valg).
+- Oneshot-spec: [spec-b2-booking-list-remembers-day.md](../../.docs/implementation-artifacts/spec-b2-booking-list-remembers-day.md). Ingen åpne valg og ingenting som ikke kan angres.
+- Blind Hunter-review med subagent (Lisa sa ja til subagenter).
+
+### Resultat
+- `frontend/lib/admin-view.js`: `readLastDay()` og `writeLastDay()` lagrer dagen i `sessionStorage` (nøkkel `admin:last-day`, i minnet hvis lagringen er blokkert). `forgetAdminView()` sletter den ved Sign out og ved ny innlogging.
+- `frontend/components/BookingList.js`: dagen fra adressen lagres med en gang, og API-ets dag lagres når svaret kommer.
+- `frontend/components/AdminBar.js`: et vanlig klikk på Booking list gir `router.replace('/admin/bookings?date=<siste dag>')`. Ctrl-klikk og ny fane gir fortsatt bare stien, altså i dag. Historikken får fortsatt ikke flere innslag.
+- Tester:
+  - Matrisetesten i `test_fr15_sign_in.py` har fått steget «Outbox, så Booking list tilbake til siste dag», med samme `history.length`.
+  - Ny test: etter Sign out og ny innlogging går lenken til i dag.
+  - Testen med blokkert lagring i `test_fr16_booking_list.py` sjekker at dagen huskes i minnet.
+- e2e: fr15 og fr16, 43 bestått. Etter review-rettelsene: fr15 og testen med blokkert lagring, 19 bestått. Ruff er rent. Docker Desktop måtte startes først.
+- Review: 11 funn. To småting ble rettet: lenken avhenger ikke lenger av rekkefølgen i `LINKS`, og kommentaren i SignIn er oppdatert. Resten ble avvist med begrunnelse i spec-ens Review Triage Log. Ingenting er utsatt.
+- Commit `7ce74ff`.
+- Lukket i issues.md: B2-punktet fra 2026-12-03, med telefonsjekken flyttet til et nytt punkt.
+
+### Åpne punkter
+- Telefonsjekk på A57: gå fra Booking list på en annen dag til Outbox og tilbake til Booking list, som skal vise samme dag. Sjekk så at sveipet tilbake etter Sign out fortsatt går til siden før Sign-in.
+- Bevisst valg: man kommer ikke lenger tilbake til i dag med ett klikk på lenken. I dag nås med kalenderen, datofeltet eller ny innlogging. Hvis det blir tungvint på telefon, kan en «Today»-lenke vurderes.
