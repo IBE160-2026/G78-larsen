@@ -71,8 +71,10 @@ Etter `bmad-help` (alle stories i Epic 1–5 er `done`, ship-fasen) ba Lisa om e
   - Fem er avvist, og raden for CI-dekning er overført fra rad 12.
 - **Verifisering:** 50 bestått i `test_fr16_booking_list.py` og `test_fr15_sign_in.py`, og ruff er ren. Dette er to fulle kjøringer på rad uten feil i `test_sign_in_and_out_with_the_keyboard_alone`.
 - **Commit:** `11e304778d4d5eec652114fdd685b9aaa75edee2` på `feat/booking-list-today-link`. Ikke pushet, ingen PR ennå.
+- **Telefonsjekk klargjort:** stakken er bygget fra `feat/booking-list-today-link` med det samme midlertidige LAN-oppsettet som før. Det ligger i scratchpad: `compose.lan.yml` og `Caddyfile.lan` med `default_sni 192.168.0.3`, `SITE_ADDRESS` er `localhost:8443, 192.168.0.3:8443`, og `BP_BASE_URL` er `https://192.168.0.3:8443`. Alle fire containere er healthy, og `https://192.168.0.3:8443` svarer 200.
 
 ### Åpne punkter
 - Telefonsjekk på Samsung A57: datolinjen med Today får plass eller brytes pent, og Today virker fra en annen dag og på i dag.
 - Modifikatorklikk på Today er ikke testet, og en ny fane åpner sist kjente `today` (står i `deferred-work.md`).
 - Sjekk om `test_sign_in_and_out_with_the_keyboard_alone` er ustabil. Punktet står allerede, og to nye fulle kjøringer har bestått.
+- Sett stakken tilbake til localhost med `docker compose up -d` etter telefonsjekken.
