@@ -84,8 +84,7 @@ def test_sign_in_and_out_with_the_keyboard_alone(page: Page, base_url):
     # focus is on the heading, the last stop of the page for now; Sign out is the stop before it
     a11y.press(page, "Shift+Tab")
     assert nav.get_by_role("button", name="Sign out").evaluate("el => el === document.activeElement")
-    a11y.press(page, "Enter")
-    page.wait_for_url(base_url + SIGN_IN)
+    a11y.press_to_leave(page, "Enter", base_url + SIGN_IN)  # Sign out loads Sign-in as a new document
     page.wait_for_selector("#password")
     assert page.context.cookies() == [] or page.context.cookies()[0]["value"] != admin_token
 

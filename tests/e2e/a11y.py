@@ -8,6 +8,8 @@ Every keyboard step "with the keyboard alone", in this story and every later one
 - `no_horizontal_scroll(page)`: at 320 x 640 (WCAG 1.4.10 Reflow, FR-51) and at 1024, 1366 and 1920 px wide.
 - `press(page, key)` and `tab_to(page, locator)`: after every key press, the focused element shows the 3 px focus
   ring (its computed outline) and is not hidden: inside the viewport and the topmost element at its centre.
+- `press_to_leave(page, key, url)`: a key press that loads `url` as a new document (Sign out). The focus ring is
+  checked on the element before the press, since the new document has no focus to check after it.
 - `tab_order(page, steps)`: the focus stops in order, as (role, accessible name).
 - `zoomed(browser, width, height)`: a page laid out as at 200 % browser zoom (WCAG 1.4.4).
 """
@@ -88,6 +90,14 @@ def press(page: Page, key: str) -> None:
     """Press one key, then assert that focus is visible (WCAG 2.4.7, 2.4.11)."""
     page.keyboard.press(key)
     assert_focus_visible(page)
+
+
+def press_to_leave(page: Page, key: str, url: str) -> None:
+    """Press one key that loads `url` as a new document, after asserting that the focused element shows its ring.
+    `press` would race the navigation: once the new document has loaded, nothing has focus."""
+    assert_focus_visible(page)
+    with page.expect_navigation(url=url):
+        page.keyboard.press(key)
 
 
 def _is_focused(locator: Locator) -> bool:
