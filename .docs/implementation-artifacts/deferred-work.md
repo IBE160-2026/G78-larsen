@@ -176,3 +176,9 @@
 - source_spec: `.docs/implementation-artifacts/spec-admin-phone-goal-b.md`
   summary: The Administrator bar's Booking list link returns to the last day shown in this tab (kept in `sessionStorage` through `frontend/lib/admin-view.js` from Goal B, forgotten at Sign out and at a new Sign-in, still replacing the history entry), with the step "Outbox, then Booking list returns to the last day" added to the `history.length` matrix test in `tests/e2e/test_fr15_sign_in.py`, and the Back swipe checked on the phone again.
   evidence: Split from Goal B by Lisa (2026-12-03) because the spec reached about 2 100 tokens after the "Show cancelled" toggle was added; the remembered day is shippable on its own and reuses Goal B's per-tab storage helper.
+- source_spec: `.docs/implementation-artifacts/spec-booking-list-today-link.md`
+  summary: The Today link's behaviour (fresh today, replace, not rendered before an answer) is covered only by e2e, which CI does not run, so a regression would pass a green PR.
+  evidence: `.github/workflows/ci.yml` runs `uv run pytest --ignore=tests/e2e -q`; the guard is a local `uv run pytest` with Docker and Playwright before the PR.
+- source_spec: `.docs/implementation-artifacts/spec-booking-list-today-link.md`
+  summary: `test_sign_in_and_out_with_the_keyboard_alone` may be flaky ("no element has focus after the key press") (unverified, medium if real).
+  evidence: Failed once in a full run of `test_fr16_booking_list.py` + `test_fr15_sign_in.py` on 2026-12-04, then passed 3/3 alone, 18/18 in its module and on the baseline; repeated full runs would settle it.

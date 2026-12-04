@@ -4,7 +4,8 @@ type: 'feature'
 created: '2026-12-04'
 status: 'ready-for-dev'
 route: 'dispatch'
-review_loop_iteration: 0
+baseline_commit: '49d93cf0469ff1652306de8d59f588616d5debd0'
+review_loop_iteration: 1
 context: []
 ---
 
@@ -20,6 +21,7 @@ context: []
 - All widths: one date bar for phone and laptop, no breakpoint rule.
 - Always shown once today is known, also on today itself (then it just reloads today); the row never changes width.
 - Order: Previous day · Next day · Today. Today in the middle would read as if Previous and Next meant yesterday and tomorrow, while they move relative to the day shown.
+- Always fresh (review loop 1): activating Today asks the API for its today again and loads that list, also when today is already shown. A page left open past the Venue's midnight therefore opens the new today, not the day before.
 
 ## Boundaries & Constraints
 
@@ -32,6 +34,8 @@ context: []
 | Scenario | Input / State | Expected Output / Behavior | Error Handling |
 |----------|--------------|---------------------------|----------------|
 | Other day | `?date=` a day other than today | "Today" opens `?date=<today>`; list, field and last day (B2) show today | N/A |
+| On today | `?date=<today>` shown | "Today" reads the API again and shows today's list anew; address and `history.length` unchanged | N/A |
+| Past midnight | last answer's `today` is now yesterday | "Today" opens the API's new today, not the remembered one | N/A |
 | First load | list not yet answered | link not rendered until `today` is known (no guessed date) | N/A |
 | Load failed | API error | link only if a `today` was known from an earlier answer | Notice as today |
 
@@ -39,25 +43,50 @@ context: []
 
 ## Code Map
 
-- `frontend/components/BookingList.js` -- `BookingList()` renders `.date-bar-links` (Previous day / Next day as `<TextLink href={dayHref(...)} replace>`); `result.data.today` is available after load; keep the last known `today` in a ref like `lastCount` so the bar does not jump while the next day loads. Update the header comment.
-- `frontend/lib/copy.js` -- `BOOKING_LIST` (line ~408): add `today: 'Today'`.
-- `frontend/app/styles.css` -- `.date-bar-links` (line ~1774), flex with `gap: var(--space-4)`.
-- `src/booking_platform/services/booking_list.py` -- `day()` already returns `today`; do not change.
-- `tests/e2e/test_fr16_booking_list.py` -- day-link tests (keyboard, ~264, ~594) and the date-bar layout check (~731) to extend.
-- `tests/e2e/test_fr15_sign_in.py` -- `history.length` matrix; add the Today step.
+- `frontend/components/BookingList.js` -- `BookingList()`: the `[asked]` effect reads `/api/admin/bookings?date=…` (or without `?date` for the API's today), writes the last day (B2) and the field; `.date-bar-links` holds Previous day / Next day as `<TextLink href={dayHref(...)} replace>`. Keep the last known `today` in a ref like `lastCount` (only for rendering the link and its `href`). `dayHref`, `BOOKINGS_PATH`, `api`, `ApiError`, `SIGN_IN_PATH`, `writeLastDay` are already imported. Update the header comment.
+- `frontend/components/TextLink.js` -- wraps `next/link`; `onClick` runs before navigation, so `e.preventDefault()` in it stops Next's navigation. A same-URL `next/link` click does not re-run the `[asked]` effect (why "On today" needs its own read). Do not change.
+- `frontend/lib/copy.js` -- `BOOKING_LIST` (~408): add `today: 'Today'`.
+- `frontend/app/styles.css` -- `.date-bar` comment (~1675) and `.show-cancelled` comment (~1781) name "Previous day and Next day": add Today. `.date-bar-links` (~1774) needs no rule if the 320 px / 200 % tests pass.
+- `src/booking_platform/services/booking_list.py` -- `day()` already returns `today` and `date`; do not change.
+- `tests/e2e/test_fr16_booking_list.py` -- helpers `today()`, `wait_for_day()` (URL + `#date`), `open_day()`, `group()`, `a11y.tab_to/press/zoomed/no_horizontal_scroll`.
+- `tests/e2e/test_fr15_sign_in.py` -- `history.length` matrix test (~174): add the Today step.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/lib/copy.js` -- add `BOOKING_LIST.today` -- copy lives in one place.
-- [ ] `frontend/components/BookingList.js` -- render the Today `TextLink` to `dayHref(today)` with `replace`, last in `.date-bar-links`; header comment -- the feature.
-- [ ] `frontend/app/styles.css` -- only if the three links need wrapping at 320 px / 200 % zoom -- layout.
-- [ ] `tests/e2e/test_fr16_booking_list.py` -- Today from another day shows today (field, URL, list); not rendered before the first answer; shown on today too and order is Previous day, Next day, Today; no horizontal overflow at 320 px -- behaviour.
-- [ ] `tests/e2e/test_fr15_sign_in.py` -- matrix step: Next day, then Today; `history.length` unchanged -- AD-27.
+- [ ] `frontend/lib/copy.js` -- add `BOOKING_LIST.today`.
+- [ ] `frontend/components/BookingList.js` -- render Today last in `.date-bar-links` as `<TextLink href={dayHref(lastToday)} replace onClick=…>` once a today is known. On a plain activation (no modifier key, primary button; Enter counts) `preventDefault`, then read `/api/admin/bookings` without `?date` through the same path as the effect (list shows loading, then the answer; 401 → Sign-in; failure → the Notice, address unchanged, link kept). On the answer: show it, write last day and field, and if its `date` differs from the address `router.replace(dayHref(date))` without a second read of that day (e.g. a ref the `[asked]` effect checks). A modifier click keeps the browser default. Header comment.
+- [ ] `frontend/app/styles.css` -- the two comments; a wrap rule only if the layout test needs it.
+- [ ] `tests/e2e/test_fr16_booking_list.py` -- (a) Other day with the keyboard: URL, field, a today element present (a Session group or "No sessions on this day", not only another day's name absent), `history.length`, last day, then Outbox → Booking list shows today, order Previous day, Next day, Today, axe. (b) On today: Today triggers a new `/api/admin/bookings` read (`page.expect_request`), list shown, URL and `history.length` unchanged. (c) Past midnight: `page.route` rewrites the first answer's `today` to yesterday; Today's read without `?date` lands on the real today. (d) First load / Load failed: hold the first read and wait on the request itself (no fixed timeout) — no Today; after a 500 the link stays; failed first read — no Today. (e) Layout at 320 px and 200 % zoom: all three links inside the view, no horizontal scroll.
+- [ ] `tests/e2e/test_fr15_sign_in.py` -- matrix step: Next day, then Today; `history.length` unchanged; take today from the Today link's `href` or the admin answer.
 
 **Acceptance Criteria:**
 - Given the Administrator on another day, when they activate "Today" with the keyboard, then today's list shows and `history.length` is unchanged.
 - Given Today was used, when they go to Outbox and back through the bar's "Booking list", then today shows (B2's last day is today).
+
+## Spec Change Log
+
+- Loop 1 (2026-12-04). Trigger: review findings 1 and 2 (intent_gap) — Today kept the remembered `today` past midnight, and on `?date=<today>` a same-URL `next/link` click reloaded nothing although the intent says it reloads today. Lisa chose "always fresh"; recorded as a decision, matrix rows On today and Past midnight added. Amended: Code Map (TextLink, effect), Tasks (fresh read on activation, tests b–c). Known-bad state avoided: a Today link whose `href` is the only source of today, which goes stale and is a no-op on today. KEEP: `BOOKING_LIST.today` copy; `lastToday` ref beside `lastCount` for rendering; link last in the row with `replace`; no CSS rule needed (fits at 320 px / 200 %); the tests for other day (keyboard, Outbox round trip, axe), first load, failed read and layout, with review patches 4–7 applied (assert today's list is present; `.show-cancelled` comment; wait on the held request instead of 300 ms; check all three links at zoom). Previous implementation saved outside the repo as a reference patch.
+
+## Implementation Notes
+
+## Review Triage Log
+
+| # | Source | Finding | Verdict | Evidence | Route |
+|---|--------|---------|---------|----------|-------|
+| 1 | edge-case | Page open past the Venue's midnight: Today still opens the previous day, since `lastToday` holds the earlier answer's `today` | medium | `BookingList.js` sets `lastToday` only from an answer; with no new answer the href stays on the old date. The intent says "opens the API's today" but fixes no freshness rule | intent_gap |
+| 2 | edge-case + blind | On `?date=<today>` clicking Today does nothing (intent: "then it just reloads today"); a failed or stale list is not reloaded | medium | `TextLink` is `next/link`; same URL → same `searchParams` → the `[asked]` effect does not run, so nothing reloads | intent_gap |
+| 3 | edge-case | On `/admin/bookings` without `?date`, Today blanks and reloads the same day | false | `asked` goes null → today and the list reloads; that is the intent's "reloads today", not a defect | rejected |
+| 4 | blind + edge-case | Main Today test checks the list only by Ingrid Berg's absence | low | `wait_for_day` checks URL and `#date` (field claim false), but nothing asserts today's list rendered | patch |
+| 5 | blind | `.show-cancelled` comment still says "under Previous day and Next day" | low | `styles.css` ~1780 | patch |
+| 6 | blind | Held-request test asserts `held` after a fixed 300 ms wait | low | `wait_for_timeout(300)` then `assert held`; a slow runner can fail falsely | patch |
+| 7 | blind | 200 % zoom check covers only the Today link | low | Previous/Next day boxes unchecked at zoom; one-loop fix | patch |
+| 8 | blind | `.date-bar-links` has no `flex-wrap`; styles task ticked with no CSS change | false | The task was conditional; the 320 px and 200 % tests pass with no overflow | rejected |
+| 9 | blind | Failed-read check thin; 500 route not unrouted before the last `goto` | false | The last `goto` relies on the 500 route on purpose (failed first read) | rejected |
+| 10 | blind | Sign-in test reads `today` from `/api/windows`, not the admin answer | false | Verification-gap layer traced both to the same service `today` | rejected |
+| 11 | blind | Session log missing from the diff | false | Logged at the end of the workflow, before the PR | rejected |
+| 12 | verification-gap | Today behaviour only covered by e2e, which CI does not run | medium | `ci.yml` runs `pytest --ignore=tests/e2e`; repo-wide decision | defer |
+| 13 | run (orchestrator) | `test_sign_in_and_out_with_the_keyboard_alone` failed once in the full run, passed 3/3 alone and 18/18 in its module | maybe-false | Untouched by this diff; needs repeated full runs to settle flakiness | defer |
 
 ## Verification
 
