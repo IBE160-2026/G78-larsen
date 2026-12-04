@@ -47,7 +47,7 @@ Rett kappløpet i `test_sign_in_and_out_with_the_keyboard_alone` på en `fix/`-g
   - Hele `test_fr15_sign_in.py`: 18 av 18 bestått.
   - `ruff check` og `ruff format --check` er rene.
 - Lukket i `issues.md`: rettingen av kappløpet.
-- Ikke pushet, og ingen PR er opprettet.
+- Pushet og PR opprettet: [#50](https://github.com/IBE160-2026/G78-larsen/pull/50). CI (ruff og API-tester) er grønn. Lisa merger.
 
 ### Åpne punkter
 Ingen.
