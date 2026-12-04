@@ -182,3 +182,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-booking-list-today-link.md`
   summary: `test_sign_in_and_out_with_the_keyboard_alone` may be flaky ("no element has focus after the key press") (unverified, medium if real).
   evidence: Failed once in a full run of `test_fr16_booking_list.py` + `test_fr15_sign_in.py` on 2026-12-04, then passed 3/3 alone, 18/18 in its module and on the baseline; repeated full runs would settle it.
+- source_spec: `.docs/implementation-artifacts/spec-booking-list-today-link.md`
+  summary: A modifier or middle click on the Booking list's Today link keeps the browser default and opens the link's `href`, the last known `today`, which is untested and can be stale past the Venue's midnight.
+  evidence: `goToday` in `frontend/components/BookingList.js` returns early on a modifier or non-primary button; no test in `tests/e2e/` clicks Today with a modifier. A test would wrap `link.click(modifiers=["ControlOrMeta"])` in `context.expect_page()`.

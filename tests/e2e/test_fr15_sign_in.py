@@ -5,10 +5,10 @@
   with Booking list, Outbox and Sign out and has focus on its heading; Sign out leads back to Sign-in, and the
   browser's Back then leaves for the page before Sign-in.
 - The Administrator session keeps one history entry (AD-27): signing in, every day change (typed, picked from the
-  calendar, Previous day, Next day) and Booking list <-> Outbox replace it, so `history.length` never grows, and the
-  bar's Booking list link returns to the last day shown (forgotten at Sign out and Sign-in, so a new sign-in opens
-  today); after Sign out, Back once lands on Landing and no guest name or Reference from the Booking list is ever in
-  the DOM. Guest pages still add an entry.
+  calendar, Previous day, Next day, Today) and Booking list <-> Outbox replace it, so `history.length` never grows,
+  and the bar's Booking list link returns to the last day shown (forgotten at Sign out and Sign-in, so a new sign-in
+  opens today); after Sign out, Back once lands on Landing and no guest name or Reference from the Booking list is
+  ever in the DOM. Guest pages still add an entry.
 - Sign out, and a 401 on the Booking list or the Outbox, load Sign-in as a new document.
 - A wrong password shows the Error summary "Wrong email or password" with no Field error, and the title starts with
   "Error: ".
@@ -173,6 +173,21 @@ def test_back_after_sign_out_never_shows_guest_data(page: Page, base_url, browse
     assert page.evaluate(LENGTH) == entries
     page.get_by_text("Solveig Haugland", exact=True).wait_for()
     assert page.get_by_text(reference, exact=True).count() == 1
+
+    # Next day, then Today (spec-booking-list-today-link), then the Booking's day typed again
+    page.get_by_role("link", name="Next day").click()
+    _wait_for_day(page, base_url, day + dt.timedelta(days=1))
+    assert page.evaluate(LENGTH) == entries
+    link = page.get_by_role("link", name="Today", exact=True)
+    now = dt.date.fromisoformat(link.get_attribute("href").split("?date=")[1])  # the admin answer's today
+    link.click()
+    _wait_for_day(page, base_url, now)
+    assert page.evaluate(LENGTH) == entries
+    field.fill(_dotted(day))
+    field.press("Enter")
+    _wait_for_day(page, base_url, day)
+    assert page.evaluate(LENGTH) == entries
+    page.get_by_text("Solveig Haugland", exact=True).wait_for()
 
     nav = page.get_by_role("navigation", name="Administrator")
     nav.get_by_role("link", name="Outbox").click()
