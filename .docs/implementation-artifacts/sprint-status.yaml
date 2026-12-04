@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-19-2026 22:10
-last_updated: 12-04-2026 18:00
+last_updated: 12-04-2026 18:24
 project: Booking platform
 project_key: NOKEY
 tracking_system: file-system
@@ -42,25 +42,25 @@ development_status:
   1-4-a-guest-picks-a-date-a-number-of-seats-and-a-session: done
   1-5-a-guest-pays-and-gets-a-confirmation: done
   1-6-a-guest-who-cannot-get-the-seats-is-told-why-and-charged-not: done
-  epic-1-retrospective: optional
+  epic-1-retrospective: done
 
   epic-2: done
   2-1-administrator-signs-in-and-out: done
   2-2-booking-list-for-a-chosen-day: done
   2-3-outbox: done
   2-4-core-done-the-examiner-can-run-sign-in-and-check-everything: done
-  epic-2-retrospective: optional
+  epic-2-retrospective: done
 
   epic-3: done
   3-1-serve-the-website-and-the-api-over-https-only: done
-  epic-3-retrospective: optional
+  epic-3-retrospective: done
 
   epic-4: done
   4-1-the-manage-link-opens-the-booking: done
   4-2-move-all-or-some-seats-to-another-session: done
   4-3-give-up-seats-for-a-voucher: done
   4-4-pay-with-a-voucher: done
-  epic-4-retrospective: optional
+  epic-4-retrospective: done
 
   epic-5: done
   5-1-a-guest-sees-which-saunas-can-be-booked-whole: done
@@ -68,4 +68,54 @@ development_status:
   5-3-cancel-or-move-a-private-sauna: done
   5-4-the-administrator-sees-where-seats-are-counted: done
   5-5-placement-and-private-saunas-hold-under-any-sequence-and-any: done
-  epic-5-retrospective: optional
+  epic-5-retrospective: done
+action_items:
+  - id: "epic-5-retro-item-1-explain-the-dropped-connection-in-the-fr"
+    epic: 5
+    action: "Explain the dropped connection in the FR-10 mixed-load test (CI run 47423974981):
+      server crash or CI limits (F8a)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-2-extract-the-shared-change-page-logic-loa"
+    epic: 5
+    action: "Extract the shared Change-page logic (load, idempotent submit, refusal
+      focus) into one hook (F2)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-3-make-e2e-count-in-the-pr-gate-ci-job-or"
+    epic: 5
+    action: "Make e2e count in the PR gate: CI job or fixed PR-template line with
+      the local e2e result (F4)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-4-ask-an-ibe160-2026-org-admin-for-branch"
+    epic: 5
+    action: "Ask an IBE160-2026 org admin for branch protection on main: PR and green
+      CI required (F3)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-5-reconcile-the-spine-ad-21-split-into-sto"
+    epic: 5
+    action: "Reconcile the spine: AD-21 split into Story 1.1 and 1.2, Hypothesis 6.170.22
+      in the stack table (F5, F6)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-6-triage-deferred-work-md-and-issues-md-be"
+    epic: 5
+    action: "Triage deferred-work.md and issues.md before 15 December; move undelivered
+      items to README Ikke levert (F9)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
+  - id: "epic-5-retro-item-7-replace-time-based-waits-in-the-tab-afte"
+    epic: 5
+    action: "Replace time-based waits in the Tab-after-seat-change and error-summary
+      e2e tests with state waits (F8)"
+    owner: "Lisa"
+    status: open
+    ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
