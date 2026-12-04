@@ -11,6 +11,11 @@ import sys
 from pathlib import Path
 from typing import NoReturn
 
+# How long uvicorn keeps an idle connection open. uvicorn's default is 5 s; a request that arrives as that timer closes
+# the connection is lost without a response (retro F8a, CI run 47423974981). It must outlast the idle time of every
+# client that reuses connections: Caddy keeps upstream connections idle for up to 2 minutes, so 150 s.
+KEEP_ALIVE_SECONDS = 150
+
 
 def main(argv: list[str] | None = None) -> None:
     parser = argparse.ArgumentParser(prog="booking-platform", description="Saunalöyly booking platform backend")
@@ -51,9 +56,16 @@ def main(argv: list[str] | None = None) -> None:
             reload=True,
             reload_dirs=[str(Path(__file__).resolve().parent)],
             log_config=log_config,
+            timeout_keep_alive=KEEP_ALIVE_SECONDS,
         )
     else:
-        uvicorn.run("booking_platform.app:app", host=settings.host, port=settings.port, log_config=log_config)
+        uvicorn.run(
+            "booking_platform.app:app",
+            host=settings.host,
+            port=settings.port,
+            log_config=log_config,
+            timeout_keep_alive=KEEP_ALIVE_SECONDS,
+        )
 
 
 def _fail(message: str) -> NoReturn:
