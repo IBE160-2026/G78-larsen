@@ -48,7 +48,7 @@ Rett kappløpet i `test_sign_in_and_out_with_the_keyboard_alone` på en `fix/`-g
   - `ruff check` og `ruff format --check` er rene.
   - Hele e2e-suiten én gang etter rettingen: 312 av 312 bestått på 17 min. Stakken ble tatt ned etterpå.
 - Lukket i `issues.md`: rettingen av kappløpet.
-- Pushet og PR opprettet: [#50](https://github.com/IBE160-2026/G78-larsen/pull/50). CI (ruff og API-tester) er grønn. Lisa merger.
+- Pushet og PR opprettet: [#50](https://github.com/IBE160-2026/G78-larsen/pull/50). CI (ruff og API-tester) er grønn. Merget med merge-commit `c7f5837` etter Lisas beskjed.
 
 ### Åpne punkter
 Ingen.
