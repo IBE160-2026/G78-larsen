@@ -60,4 +60,4 @@ Starte stakken slik at Lisa kan ta telefonsjekken av B1 på A57.
 - Telefonsjekk på A57 bestått: «Show cancelled (2)» står uavkrysset under dag-lenkene, kansellerte kommer sist i grått med «Cancelled» i kursiv, valget huskes, og det nullstilles ved Sign out og ny innlogging. Lang e-post deles foran «@», Seats er justert, og Outbox ruller ikke sidelengs. Datoen huskes ikke; det er B2. Funksjonen gjelder også på laptop, fordi stilene ikke ligger i noen `@media`-regel.
 
 ### Åpne punkter
-- Etter telefonsjekken: slett PHONECHK-dataene og sett stakken tilbake til localhost med `docker compose up -d`.
+- Ingen. Laptop-visningen er også testet OK av Lisa. PHONECHK-dataene er slettet (4 bookinger og 1 Outbox-rad), og stakken er satt tilbake til localhost (`127.0.0.1:8443/8000`).
