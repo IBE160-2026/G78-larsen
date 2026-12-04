@@ -3,7 +3,8 @@
 // The Outbox (FR-17, FR-21, UX-DR32): every simulated email, newest first, one entry per email and always open.
 //
 // - Each entry is Email as sent with the subject as its heading and "Sent dd.mm.yyyy HH:MM" (Venue time, as the API
-//   writes it) and "To {recipient}" in `label` above the body.
+//   writes it) and "To {recipient}" in `label` above the body. The recipient may break only before its "@"
+//   (`breakable`, as in the Booking summary), so the line wraps on a phone instead of scrolling the page sideways.
 // - A recipient or body masked for retention arrives as '' and shows as "To Anonymised" and "Removed after 12
 //   months.", never as the original.
 // - Stored text is rendered as React text, never as HTML (IV-5).
@@ -11,6 +12,7 @@
 //   "No emails".
 import { useEffect, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
+import { breakable } from './BookingSummary';
 import EmailAsSent from './EmailAsSent';
 import Notice from './Notice';
 import { ApiError, api } from '@/lib/api';
@@ -18,6 +20,14 @@ import { OUTBOX } from '@/lib/copy';
 import { dottedTime } from '@/lib/dates';
 
 export const OUTBOX_PATH = '/admin/outbox';
+
+/** "To {recipient}" with a line-break opportunity before the recipient's "@". */
+const recipientLine = (recipient) => (
+  <>
+    {OUTBOX.to('')}
+    {breakable(recipient)}
+  </>
+);
 
 export default function Outbox() {
   const [result, setResult] = useState({ status: 'loading', emails: null });
@@ -50,7 +60,7 @@ export default function Outbox() {
       id={`outbox-email-${e.id}`}
       className="outbox-entry"
       heading={e.subject}
-      lines={[OUTBOX.sent(dottedTime(e.created_at)), OUTBOX.to(e.recipient || OUTBOX.anonymised)]}
+      lines={[OUTBOX.sent(dottedTime(e.created_at)), recipientLine(e.recipient || OUTBOX.anonymised)]}
       email={{ body: e.body || OUTBOX.removed }}
     />
   ));

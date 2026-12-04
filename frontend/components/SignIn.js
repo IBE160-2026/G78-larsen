@@ -6,7 +6,8 @@
 // - Opening the page calls `POST /api/session` once (AD-8): the sign-in needs a browser session to rotate. If that
 //   session is already an Administrator's, the page goes to the Booking list.
 // - A successful sign-in replaces Sign-in's history entry with the Booking list: the Administrator session keeps one
-//   entry (AD-27), so after Sign out the browser's Back leaves for the page before Sign-in.
+//   entry (AD-27), so after Sign out the browser's Back leaves for the page before Sign-in. It first forgets the view
+//   choices of `lib/admin-view`, so a new sign-in starts with the default view (already signed in keeps them).
 // - Every refusal (wrong password, unknown email, too many attempts, an empty field) shows the one Error summary
 //   "Wrong email or password" with no Field error (PW-5), so it never says which was wrong. The title then starts
 //   with "Error: " (FocusMover).
@@ -19,6 +20,7 @@ import AdminBar from './AdminBar';
 import ErrorSummary from './ErrorSummary';
 import Notice from './Notice';
 import PrimaryButton from './PrimaryButton';
+import { forgetAdminView } from '@/lib/admin-view';
 import { ApiError, api } from '@/lib/api';
 import { SIGN_IN } from '@/lib/copy';
 
@@ -64,6 +66,7 @@ export default function SignIn() {
         await openSession();
         await send();
       }
+      forgetAdminView();
       router.replace(BOOKING_LIST_PATH);
       return;
     } catch (err) {

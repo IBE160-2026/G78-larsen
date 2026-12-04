@@ -2,7 +2,8 @@
 title: 'Booking list and Outbox on a phone: Seats, emails, and an overview of active Bookings'
 type: 'bugfix'
 created: '2026-12-03'
-status: 'ready-for-dev'
+status: 'done'
+baseline_commit: 'aea0d3793b3ddf6584f6cf8fef34cd422edcb309'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
@@ -64,15 +65,15 @@ context:
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/lib/admin-view.js` -- new: per-tab "Show cancelled" get/set and `forgetAdminView()`; guarded `sessionStorage` -- one home for Administrator view state.
-- [ ] `frontend/lib/copy.js` -- the two new strings.
-- [ ] `frontend/components/BookingList.js` -- Status after Reference; checkbox with count; active first, cancelled last and hidden unless on; muted row class; "Cancelled" in `<em>`; "No active bookings"; Seats name `num`; email cell parts unbreakable.
-- [ ] `frontend/components/AdminBar.js`, `SignIn.js` -- `forgetAdminView()` before the Sign-out redirects and the post-sign-in redirect.
-- [ ] `frontend/components/Outbox.js`, `EmailAsSent.js` -- recipient through `breakable`; lines accept nodes.
-- [ ] `frontend/app/styles.css` -- muted cancelled rows, email column sizing, Outbox recipient wrap with `overflow-wrap: anywhere` fallback.
-- [ ] `tests/e2e/test_fr16_booking_list.py` -- the matrix rows above (raw inserts for cancelled and long-email Bookings), Seats alignment, axe with the toggle on.
-- [ ] `tests/e2e/test_fr17_outbox.py` -- long recipient at 320 and 384 px.
-- [ ] `EXPERIENCE.md`, `DESIGN.md` -- record the decisions.
+- [x] `frontend/lib/admin-view.js` -- new: per-tab "Show cancelled" get/set and `forgetAdminView()`; guarded `sessionStorage` -- one home for Administrator view state.
+- [x] `frontend/lib/copy.js` -- the two new strings.
+- [x] `frontend/components/BookingList.js` -- Status after Reference; checkbox with count; active first, cancelled last and hidden unless on; muted row class; "Cancelled" in `<em>`; "No active bookings"; Seats name `num`; email cell parts unbreakable.
+- [x] `frontend/components/AdminBar.js`, `SignIn.js` -- `forgetAdminView()` before the Sign-out redirects and the post-sign-in redirect.
+- [x] `frontend/components/Outbox.js`, `EmailAsSent.js` -- recipient through `breakable`; lines accept nodes.
+- [x] `frontend/app/styles.css` -- muted cancelled rows, email column sizing, Outbox recipient wrap with `overflow-wrap: anywhere` fallback.
+- [x] `tests/e2e/test_fr16_booking_list.py` -- the matrix rows above (raw inserts for cancelled and long-email Bookings), Seats alignment, axe with the toggle on.
+- [x] `tests/e2e/test_fr17_outbox.py` -- long recipient at 320 and 384 px.
+- [x] `EXPERIENCE.md`, `DESIGN.md` -- record the decisions.
 
 **Acceptance Criteria:**
 - Given a cancelled Booking shown, when its text colour is measured, then contrast with the page is at least 4.5:1.
@@ -82,6 +83,28 @@ context:
 ## Spec Change Log
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Route | Evidence |
+|---|-------|---------|---------|-------|----------|
+| 1 | verification-gap | Blocked-storage test never remounts the list, so the in-memory fallback is untested | medium | patch | "Next day" keeps `BookingList` mounted; only the Outbox trip calls `readShowCancelled` with `memory` set |
+| 2 | verification-gap | Muted colour of a cancelled Booking's history lines is not asserted | low | patch | Only `tr.booking-row` cells are checked; fr27 shows a cancelled Booking with history but checks text only |
+| 3 | edge-case | Checkbox unmounts on every day change (`cancelledCount` null while loading) | low | patch | `setResult({status:'loading', data:null})` at BookingList.js:282; the date bar jumps on every Previous/Next day |
+| 4 | edge-case + blind | Raw Outbox row in fr17 long-recipient test is never deleted | low | patch | `module_leaves_no_rows` deletes outbox rows only by booking_id/change_id (conftest.py:185) |
+| 5 | blind | CSS comment still says the Booking table has fixed columns and wraps emails | low | patch | Bookings table is now `table-layout: auto`; the first sentence contradicts the rule below it |
+| 6 | blind | Test never shows unticking is stored | low | patch | Unchecked is the default, so the final assert passes without `writeShowCancelled(false)` |
+| 7 | blind | DESIGN.md lacks the Outbox caveat that an over-long part may break | low | patch | EXPERIENCE.md, CSS and fr17 accept it; DESIGN.md says only "breaks before @" |
+| 8 | edge-case | `setItem` quota error leaves a stale stored value over `memory` | low | reject | A one-word value under quota pressure is not met in everyday use; fix adds a nested guard |
+| 9 | edge-case | Non-email text in Email cell cannot wrap | low | reject | Emails are validated on booking; worst case the table scrolls in its own box, never the page |
+| 10 | blind | `statusText` slices on the "Cancelled" prefix | false | reject | fr27/fr33/fr16 assert the full Status text by regex, so a copy drift fails CI |
+| 11 | blind | `emailText` duplicates `breakable` | low | reject | Spec keeps `breakable` unchanged on guest pages; merging adds a parameter for no user harm |
+| 12 | blind | `OUTBOX.to('')` depends on the template's shape | false | reject | fr17 asserts the full "To {email}" text, so a template change fails CI |
+| 13 | blind | No per-group hint that cancelled Bookings are hidden | low | reject | Out of scope by intent: Lisa chose a day count in the date bar and "No active bookings" only for all-cancelled groups |
+| 14 | blind | 401 Sign-out branch is untested | low | reject | `SignIn.js` forgets the view on the next sign-in anyway; no user-visible effect |
+| 15 | blind | Outbox test at 320 px is weak; `LONG_EMAIL` duplicated | low | reject | The matrix allows a mid-name break at 320 px; duplication is two test constants |
+| 16 | blind | Contrast helper ignores scroll-shadow gradients; colours pinned | low | reject | Shadows are only at the box edges; the 4.5:1 floor is the acceptance criterion |
+| 17 | blind | Other e2e tests not checked for hidden cancelled rows | false | reject | Full suite ran: 990 passed |
+| 18 | blind | Spec/log look unfinished ("not committed") | low | reject | The log is updated and committed with the code at the end of the session |
+| 19 | edge-case | Rerun on the same stack finds an earlier LONGMAIL row | low | patch | Same root cause as #4; deleting the row fixes both |
 
 ## Verification
 
@@ -94,3 +117,9 @@ context:
 - Phone (Chrome): Seats aligned, emails break before "@", cancelled hidden by default and easy to show, Outbox has no sideways scroll.
 
 ## Implementation Notes
+
+- The Bookings table (not the Saunas table) uses `table-layout: auto`: every column but Email keeps its width, so Email takes the rest as before and grows only when an email's name or "@domain" is wider. Email parts are `.email-part` spans (`white-space: nowrap`) around a `<wbr>`; `breakable` is unchanged and still used by the Booking summary and now the Outbox recipient.
+- `lib/admin-view.js` keeps "Show cancelled" in `sessionStorage` (`admin:show-cancelled`) with an in-memory fallback when storage throws; `forgetAdminView()` runs before both Sign-out redirects and before the post-sign-in redirect (not when already signed in).
+- The checkbox renders once the day's data is loaded (the count needs it), inside `.date-bar-nav` under the day links.
+- Existing e2e tests updated for the new column order and for cancelled Bookings being hidden (`admin.show_cancelled`): fr26, fr27, fr30 (Seats name now `num`), fr33 cancel.
+- Verified: `npm run build` OK; `ruff check` and format check OK; fr15+fr16+fr17 e2e 49 passed; full `uv run pytest -q` 990 passed after the review patches (2026-12-03).

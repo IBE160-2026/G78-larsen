@@ -17,8 +17,9 @@ import re
 from playwright.sync_api import Page
 
 from . import a11y
-from .admin import BOOKINGS, LOGIN, no_throttle, open_sign_in, type_login  # noqa: F401 (fixture)
+from .admin import BOOKINGS, LOGIN, no_throttle, open_sign_in, show_cancelled, type_login  # noqa: F401 (fixture)
 from .guest import book_in_browser, free_windows, open_session
+from .test_fr16_booking_list import CONTRAST
 from .test_fr26_move import db  # noqa: F401 (fixture)
 
 LINK = re.compile(r"(?m)^(https://\S+/manage#t=[A-Za-z0-9_-]{43})$")
@@ -166,7 +167,7 @@ def test_a_guest_gives_up_seats_for_a_voucher_with_the_keyboard_alone(page: Page
         row = _group(admin, window).locator("tr.booking-row").filter(has_text=reference)
         row.wait_for()
         cells = [_norm(c) for c in row.locator("td").all_inner_texts()]
-        assert cells[0] == reference and cells[3] == "1" and cells[4] == "NOK 250" and cells[6] == "Active"
+        assert cells[0] == reference and cells[1] == "Active" and cells[4] == "1" and cells[5] == "NOK 250"
         history = _norm(_group(admin, window).locator("tr.booking-history").inner_text())
         assert re.fullmatch(r"Gave up 1 seat on \d\d\.\d\d\.\d{4} \d\d:\d\d for a voucher of NOK 250", history), history
         assert code not in admin.locator("main").inner_text()
@@ -217,15 +218,23 @@ def test_a_guest_gives_up_seats_for_a_voucher_with_the_keyboard_alone(page: Page
     a11y.check_axe(page)
     a11y.no_horizontal_scroll(page)
 
-    # the Booking list: cancelled by the Guest with a Voucher, outside Seats booked
+    # the Booking list: cancelled by the Guest with a Voucher, outside Seats booked; shown on request
     admin = _booking_list(browser, base_url, window["date"])
     try:
+        show_cancelled(admin)
         row = _group(admin, window).locator("tr.booking-row").filter(has_text=reference)
         row.wait_for()
         cells = [_norm(c) for c in row.locator("td").all_inner_texts()]
-        assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Voucher", cells[6]), cells[6]
+        assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Voucher", cells[1]), cells[1]
         lines = [_norm(t) for t in _group(admin, window).locator("tr.booking-history").all_inner_texts()]
         assert len(lines) == 2 and all(x.startswith("Gave up 1 seat on ") for x in lines)
+        # its history lines are muted with it (spec-admin-phone-goal-b), still at 4.5:1 or more
+        history = _group(admin, window).locator("tr.booking-history")
+        for i in range(history.count()):
+            assert "booking-cancelled" in history.nth(i).get_attribute("class")
+            cell = history.nth(i).locator("td")
+            assert cell.evaluate("el => getComputedStyle(el).color") == "rgb(76, 93, 102)"  # muted
+            assert cell.evaluate(CONTRAST) >= 4.5
         assert (
             _norm(_group(admin, window).locator(".session-group-figures").inner_text())
             == "Seat capacity 44 · Seats booked 0 · Seats left 44"

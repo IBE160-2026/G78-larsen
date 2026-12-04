@@ -569,9 +569,10 @@ def test_a_whole_booking_on_the_manage_page_and_in_the_booking_list(page: Page, 
         open_day(admin, base_url, dt.date.fromisoformat(booking_day))
         row = group(admin, "16:00", "17:30").locator("tr.booking-row").filter(has_text=reference)
         cells = row.locator("td")
-        assert _norm(cells.nth(3).inner_text()) == "Löyly"  # the Seats column names the Sauna
-        assert "num" not in (cells.nth(3).get_attribute("class") or "")
-        assert _norm(cells.nth(4).inner_text()) == "NOK 2600"
+        assert _norm(cells.nth(4).inner_text()) == "Löyly"  # the Seats column names the Sauna
+        # right-aligned like the numbers (spec-admin-phone-goal-b)
+        assert cells.nth(4).evaluate("el => getComputedStyle(el).textAlign") == "right"
+        assert _norm(cells.nth(5).inner_text()) == "NOK 2600"
     finally:
         admin.context.close()
 

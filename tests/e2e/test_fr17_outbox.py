@@ -10,6 +10,8 @@
   "Removed after 12 months.", and a 401 goes to Sign-in (all through `page.route`).
 - The title is "Outbox – Saunalöyly", axe reports no A or AA failure, and nothing scrolls sideways at 1024, 1366 or
   1920 px.
+- A long recipient (spec-admin-phone-goal-b) at 320 and 384 px: "To {recipient}" wraps instead of scrolling the
+  page sideways, and at 384 px it breaks before the "@", with the name whole on the line above.
 
 The stack runs on the real clock with the sample Bookings of the seed.
 """
@@ -184,3 +186,50 @@ def test_a_401_on_the_read_goes_to_sign_in(page: Page, base_url):
     page.wait_for_url(base_url + SIGN_IN)
     page.wait_for_selector("#password")
     assert page.get_by_text("please try again").count() == 0
+
+
+LONG_EMAIL = "fredrikkelangtnavnkjempelangeposttestidag@testepost.no"
+
+
+def test_a_long_recipient_wraps_on_a_phone(page: Page, base_url, stack):
+    """Matrix row Long email, Outbox: breaks before "@"; a part longer than the line may break (320 px)."""
+    subject = "Booking confirmed: LONGMAIL"
+    with psycopg.connect(db_url(stack)) as c:
+        email_id = c.execute(
+            "INSERT INTO outbox_emails (recipient, subject, body) VALUES (%s, %s, %s) RETURNING id",
+            (LONG_EMAIL, subject, "Booking confirmed"),
+        ).fetchone()[0]
+    try:
+        _check_long_recipient(page, base_url, subject)
+    finally:  # the module cleanup deletes only rows tied to its Bookings
+        with psycopg.connect(db_url(stack)) as c:
+            c.execute("DELETE FROM outbox_emails WHERE id = %s", (email_id,))
+
+
+def _check_long_recipient(page: Page, base_url: str, subject: str) -> None:
+    sign_in(page, base_url)
+    for width in (320, 384):
+        page.set_viewport_size({"width": width, "height": 640})
+        open_outbox(page, base_url)
+        line = entry(page, subject).locator("p.reference-label").nth(1)
+        assert _norm(line.inner_text()) == f"To {LONG_EMAIL}"
+        a11y.no_horizontal_scroll(page)
+        layout = line.evaluate("""p => {
+            const tops = node => {
+                const r = document.createRange(); r.selectNodeContents(node);
+                return [...new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top)))];
+            };
+            const texts = [...p.childNodes].filter(n => n.nodeType === 3);
+            const at = texts.find(n => n.textContent.startsWith('@'));
+            const name = texts.find(n => n.textContent.startsWith('fredrikke'));
+            const r = document.createRange(); r.setStart(at, 0); r.setEnd(at, 1);
+            const left = p.getBoundingClientRect().left + parseFloat(getComputedStyle(p).paddingLeft);
+            return {lines: tops(p).length, nameLines: tops(name).length,
+                    atAtLineStart: Math.abs(r.getBoundingClientRect().left - left) < 2,
+                    fits: p.scrollWidth <= p.clientWidth};
+        }""")
+        assert layout["fits"], (width, layout)
+        if width == 384:
+            assert layout == {"lines": 2, "nameLines": 1, "atAtLineStart": True, "fits": True}, layout
+        else:
+            assert layout["lines"] >= 2, layout

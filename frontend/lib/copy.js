@@ -412,6 +412,10 @@ export const BOOKING_LIST = Object.freeze({
   chooseFromCalendar: 'Choose from calendar', // spec-booking-list-date-picker, Lisa 2026-11-26
   noSessions: 'No sessions on this day', // Lisa, 2026-11-21
   noBookings: 'No bookings',
+  // spec-admin-phone-goal-b (Lisa, 2026-12-03): cancelled Bookings are hidden until this is ticked; the count is the
+  // day's cancelled Bookings. A Session whose Bookings are all cancelled says so while they are hidden.
+  showCancelled: (n) => `Show cancelled (${n})`,
+  noActiveBookings: 'No active bookings',
   soldOut: 'Sold out',
   seatCapacity: (n) => `Seat capacity ${n}`,
   seatsBooked: (n) => `Seats booked ${n}`,
