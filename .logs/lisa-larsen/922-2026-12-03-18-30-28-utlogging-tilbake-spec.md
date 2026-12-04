@@ -173,3 +173,22 @@ Krysse av for egen gjennomgang i PR #45 og merge den.
 ### Åpne punkter
 - Stakken er fortsatt åpen på LAN. Sett den tilbake til localhost (eget punkt fra før).
 - Mål B på `fix/admin-phone-goal-b` (eget punkt fra før).
+
+## 2026-12-03 kl. 21:18 — Lisa Larsen
+
+### Oppgave
+Sette stakken tilbake til bare localhost etter telefonsjekken.
+
+### Plan
+- Kjøre `docker compose up -d --wait` uten LAN-overstyringen, så proxy og backend lages på nytt med repoets innstillinger.
+
+### Resultat
+- Proxy lytter igjen bare på `127.0.0.1:8443` og `127.0.0.1:8000`.
+- Backend har `BP_BASE_URL=https://localhost:8443`.
+- `https://localhost:8443/` svarer 200, og `https://192.168.0.3:8443/` svarer ikke lenger.
+- Databasen er beholdt.
+- Lukket i issues.md: punktet om å sette stakken tilbake til localhost.
+- Neste telefonsjekk trenger nytt LAN-oppsett. Overstyringen ligger i scratchpad og ikke i repoet; se seksjonen kl. 20:54.
+
+### Åpne punkter
+Ingen nye.
