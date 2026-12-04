@@ -32,6 +32,8 @@
 //   A group whose Bookings are all cancelled says "No active bookings" while they are hidden. An email never breaks
 //   inside its name or domain, only before "@": the column grows and the table scrolls in its own box. A Private
 //   sauna's name in Seats is right-aligned like the numbers.
+// - The day shown is kept per tab (`lib/admin-view`), so the Administrator bar's Booking list link returns to it
+//   (spec-b2-booking-list-remembers-day); it is the API's answer, so the browser clock is still never read.
 // - Stored text (name, email) is rendered as React text, never as HTML (IV-5).
 // - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice.
 import { useRouter, useSearchParams } from 'next/navigation';
@@ -41,7 +43,7 @@ import DayPickerPopup from './DayPickerPopup';
 import FieldError from './FieldError';
 import Notice from './Notice';
 import TextLink from './TextLink';
-import { readShowCancelled, writeShowCancelled } from '@/lib/admin-view';
+import { readShowCancelled, writeLastDay, writeShowCancelled } from '@/lib/admin-view';
 import { ApiError, api } from '@/lib/api';
 import { BOOK, BOOKING_LIST } from '@/lib/copy';
 import { addDays, clockTime, dotted, dottedTime, parseDotted } from '@/lib/dates';
@@ -283,11 +285,13 @@ export default function BookingList() {
     if (asked) {
       setText(dotted(asked));
       setError(null);
+      writeLastDay(asked); // at once, so the bar's link returns here even before the day has loaded
     }
     api(asked ? `/api/admin/bookings?date=${asked}` : '/api/admin/bookings')
       .then((data) => {
         if (!live) return;
         setResult({ status: 'ok', data });
+        writeLastDay(data.date); // without `?date`, the API's today
         setText(dotted(data.date));
         setError(null);
       })
