@@ -27,3 +27,27 @@ Finn ut om e2e-testen `test_sign_in_and_out_with_the_keyboard_alone` er ustabil.
 
 ### Åpne punkter
 - Rett `test_sign_in_and_out_with_the_keyboard_alone` (`tests/e2e/test_fr15_sign_in.py:87`): trykk Enter på Sign out med `page.keyboard.press` i `page.expect_navigation()` (eller vent på `SIGN_IN`), og sjekk fokusringen på knappen før trykket. Oppdater også punktet i `deferred-work.md` med årsaken.
+
+## 2026-12-04 kl. 17:15 — Lisa Larsen
+
+### Oppgave
+Rett kappløpet i `test_sign_in_and_out_with_the_keyboard_alone` på en `fix/`-gren.
+
+### Plan
+- Lag en hjelper i `tests/e2e/a11y.py` for et tastetrykk som laster en ny side. Den sjekker fokusringen før trykket og venter på navigeringen, slik at regelen om at hvert tastetrykk går gjennom `a11y` fortsatt holder.
+- Bruk hjelperen på Enter på Sign out, og kjør testen gjentatte ganger med raskt og sakte svar.
+
+### Resultat
+- Gren `fix/sign-out-keyboard-race`, laget fra `chore/logg-ustabil-tastaturtest`, så loggcommitene `eef97f5` og `2744dfb` er også med. Commit `a815f3e`:
+  - `tests/e2e/a11y.py`: ny `press_to_leave(page, key, url)`. Den kaller `assert_focus_visible` før trykket og trykker så inne i `page.expect_navigation(url=url)`.
+  - `tests/e2e/test_fr15_sign_in.py:87`: `a11y.press_to_leave(page, "Enter", base_url + SIGN_IN)` erstatter `a11y.press` og `wait_for_url`.
+  - `deferred-work.md`: punktet om testen har fått `status: resolved 2026-12-04` med årsaken.
+- Verifisering:
+  - Testen ble kjørt 13 ganger fra en midlertidig fil som er slettet. Alle 13 besto, også de 3 der `/api/admin/sign-out` var forsinket med 2 s.
+  - Hele `test_fr15_sign_in.py`: 18 av 18 bestått.
+  - `ruff check` og `ruff format --check` er rene.
+- Lukket i `issues.md`: rettingen av kappløpet.
+- Ikke pushet, og ingen PR er opprettet.
+
+### Åpne punkter
+Ingen.
