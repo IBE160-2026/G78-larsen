@@ -5,9 +5,10 @@
   with Booking list, Outbox and Sign out and has focus on its heading; Sign out leads back to Sign-in, and the
   browser's Back then leaves for the page before Sign-in.
 - The Administrator session keeps one history entry (AD-27): signing in, every day change (typed, picked from the
-  calendar, Previous day, Next day) and Booking list <-> Outbox replace it, so `history.length` never grows; after
-  Sign out, Back once lands on Landing and no guest name or Reference from the Booking list is ever in the DOM. Guest
-  pages still add an entry.
+  calendar, Previous day, Next day) and Booking list <-> Outbox replace it, so `history.length` never grows, and the
+  bar's Booking list link returns to the last day shown (forgotten at Sign out and Sign-in, so a new sign-in opens
+  today); after Sign out, Back once lands on Landing and no guest name or Reference from the Booking list is ever in
+  the DOM. Guest pages still add an entry.
 - Sign out, and a 401 on the Booking list or the Outbox, load Sign-in as a new document.
 - A wrong password shows the Error summary "Wrong email or password" with no Field error, and the title starts with
   "Error: ".
@@ -33,6 +34,7 @@ from .guest import book_in_browser, free_windows, open_session
 OUTBOX = "/admin/outbox"
 LANDING = "/"
 LENGTH = "history.length"
+LAST_DAY = "admin:last-day"  # `lib/admin-view`'s key for the last day the Booking list showed
 
 # Set in the signed-in document; a page that still has it after Sign-in shows was never left (router.replace).
 MARK = "window.__signedInDocument = true"
@@ -178,11 +180,11 @@ def test_back_after_sign_out_never_shows_guest_data(page: Page, base_url, browse
     page.get_by_role("heading", level=1, name="Outbox").wait_for()
     page.wait_for_load_state("networkidle")
     assert page.evaluate(LENGTH) == entries
+    # Outbox, then Booking list returns to the last day (spec-b2-booking-list-remembers-day), still in the one entry
     nav.get_by_role("link", name="Booking list").click()
-    page.wait_for_url(base_url + BOOKINGS)
-    page.locator("#date").wait_for()
-    page.wait_for_load_state("networkidle")
+    _wait_for_day(page, base_url, day)
     assert page.evaluate(LENGTH) == entries
+    page.get_by_text("Solveig Haugland", exact=True).wait_for()
 
     page.evaluate(MARK)
     nav.get_by_role("button", name="Sign out").click()
@@ -197,6 +199,34 @@ def test_back_after_sign_out_never_shows_guest_data(page: Page, base_url, browse
     html = page.content()
     assert not any(s in html for s in guest_data)
     assert page.evaluate("sessionStorage.getItem('e2e-leak')") is None
+
+
+def test_the_booking_list_link_starts_on_today_after_a_new_sign_in(page: Page, base_url):
+    """spec-b2-booking-list-remembers-day: Sign out forgets the last day, and so does a new Sign-in (a day left in the
+    tab before it), so the Booking list link then opens today, not the day shown before Sign out."""
+    page.goto(base_url + LANDING)
+    open_sign_in(page, base_url)
+    type_login(page, LOGIN["password"])
+    page.wait_for_url(base_url + BOOKINGS)
+    page.wait_for_function(f"sessionStorage.getItem('{LAST_DAY}')")  # the API's today, once it has answered
+    today = dt.date.fromisoformat(page.evaluate(f"sessionStorage.getItem('{LAST_DAY}')"))
+    page.wait_for_function("d => document.querySelector('#date').value === d", arg=_dotted(today))
+
+    page.get_by_role("link", name="Next day").click()
+    _wait_for_day(page, base_url, today + dt.timedelta(days=1))
+    assert page.evaluate(f"sessionStorage.getItem('{LAST_DAY}')") == (today + dt.timedelta(days=1)).isoformat()
+
+    page.get_by_role("navigation", name="Administrator").get_by_role("button", name="Sign out").click()
+    _wait_for_sign_in(page, base_url)
+    assert page.evaluate(f"sessionStorage.getItem('{LAST_DAY}')") is None
+    page.wait_for_load_state("networkidle")
+    page.evaluate(f"sessionStorage.setItem('{LAST_DAY}', '{(today + dt.timedelta(days=1)).isoformat()}')")
+
+    type_login(page, LOGIN["password"])
+    page.wait_for_url(base_url + BOOKINGS)
+    page.locator("#date").wait_for()
+    page.get_by_role("navigation", name="Administrator").get_by_role("link", name="Booking list").click()
+    _wait_for_day(page, base_url, today)
 
 
 def test_guest_pages_still_add_a_history_entry(page: Page, base_url):

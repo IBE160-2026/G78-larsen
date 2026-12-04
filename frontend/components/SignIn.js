@@ -7,7 +7,8 @@
 //   session is already an Administrator's, the page goes to the Booking list.
 // - A successful sign-in replaces Sign-in's history entry with the Booking list: the Administrator session keeps one
 //   entry (AD-27), so after Sign out the browser's Back leaves for the page before Sign-in. It first forgets the view
-//   choices of `lib/admin-view`, so a new sign-in starts with the default view (already signed in keeps them).
+//   choices of `lib/admin-view`, so a new sign-in starts with the default view: cancelled Bookings hidden, and the
+//   Administrator bar's Booking list link on today (already signed in keeps them).
 // - Every refusal (wrong password, unknown email, too many attempts, an empty field) shows the one Error summary
 //   "Wrong email or password" with no Field error (PW-5), so it never says which was wrong. The title then starts
 //   with "Error: " (FocusMover).

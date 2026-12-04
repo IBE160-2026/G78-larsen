@@ -860,12 +860,14 @@ def test_show_cancelled_works_when_storage_is_blocked(browser: Browser, base_url
         expect(box).to_be_checked()
         page.get_by_role("link", name="Next day").click()
         page.wait_for_url(re.compile(r".*\?date=\d{4}-\d\d-\d\d$"))
+        next_day = page.url
         expect(show_box(page)).to_be_checked()
-        # the list is mounted again (Outbox and back): the choice in memory is kept
+        # the list is mounted again (Outbox and back): the choice and the last day in memory are kept
         nav = page.get_by_role("navigation", name="Administrator")
         nav.get_by_role("link", name="Outbox").click()
         page.get_by_role("heading", level=1, name="Outbox").wait_for()
         nav.get_by_role("link", name="Booking list").click()
+        page.wait_for_url(next_day)
         page.get_by_role("heading", level=1, name="Booking list").wait_for()
         expect(show_box(page)).to_be_checked()
         show_box(page).uncheck()
