@@ -63,3 +63,19 @@ Lisas telefonsjekk av B2 på A57 (Chrome), og så tilbake til localhost.
 
 ### Åpne punkter
 - Ingen nye. Det åpne punktet om en «Today»-lenke står fortsatt.
+## 2026-12-04 kl. 09:38 — Lisa Larsen
+
+### Oppgave
+Pushe `fix/booking-list-remembers-day` og lage PR.
+
+### Plan
+- Fylle ut PR-malen med test- og review-resultater og telefonsjekken, og vente på CI.
+
+### Resultat
+- [PR #47](https://github.com/IBE160-2026/G78-larsen/pull/47) er opprettet mot `main`.
+- Den har med seg loggcommiten `eb99ba4` fra `chore/logg-pr-46`.
+- CI er grønn: ruff (9 s) og API tests (3 min 59 s).
+- I PR-malen er «Gjennomgått av meg selv» ikke krysset av. Den er Lisas.
+
+### Åpne punkter
+- Les diffen i PR #47, kryss av for egen gjennomgang og merge.
