@@ -435,7 +435,7 @@ Rendered in [`directions-3.html`](mockups/directions-3.html) unless marked. Beha
 
 - **Rule list.** Group title in `{typography.heading-md}`, with a 1 px `{colors.border}` line under it. Items in `{typography.body}` with `{spacing.2}` padding, no lines between them and no bullets (Lisa).
 - **Sauna card.** Image `{spacing.sauna-image-height}` high, name in `{typography.heading-lg}` `{spacing.4}` below it, over a 1 px `{colors.border}` line with `{spacing.3}` above the text, as over the Rule list titles (Lisa, 2026-12-02, proposals 1 + 4), size line in `{colors.muted}`, one line of text in `{typography.body}`. No frame around the card, no fill.
-- **Find us block.** Heading in `{typography.heading-lg}` with "See you by the sea" under it in `{typography.small}` and `{colors.muted}`, `{spacing.1}` below (Lisa, 2026-12-02), then address and contact, then Text links, all in `{typography.small}`, one column each.
+- **Find us block.** Heading in `{typography.heading-lg}` with "Welcome to us" under it in `{typography.small}` and `{colors.muted}`, `{spacing.1}` below (Lisa, 2026-12-02), then address and contact, then Text links, all in `{typography.small}`, one column each.
 
 **Messages and confirmation**
 

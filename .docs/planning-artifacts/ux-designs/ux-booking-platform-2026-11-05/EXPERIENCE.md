@@ -397,7 +397,7 @@ Behavioural. Visual specs live in `DESIGN.md`, Components.
 |---|---|---|
 | Rule list | "Before you come" | Static text. The section has its own address so Confirmation and emails can link to it (FR-1, FR-8) |
 | Sauna card | "The saunas" | Not a link and not selectable. Worded so a Seat booking never seems to choose a Sauna (FR-4). Sauna names appear here and never in the Seat booking flow |
-| Find us block | End of Landing | Static text and two Text links. "See you by the sea" under the heading (Lisa, 2026-12-02). Holds the Venue facts that Review also shows (FR-1, FR-5) |
+| Find us block | End of Landing | Static text and two Text links. "Welcome to us" under the heading (Lisa, 2026-12-02). Holds the Venue facts that Review also shows (FR-1, FR-5) |
 
 **Messages and confirmation**
 
