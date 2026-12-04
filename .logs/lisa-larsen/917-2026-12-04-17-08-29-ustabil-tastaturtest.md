@@ -46,6 +46,7 @@ Rett kappløpet i `test_sign_in_and_out_with_the_keyboard_alone` på en `fix/`-g
   - Testen ble kjørt 13 ganger fra en midlertidig fil som er slettet. Alle 13 besto, også de 3 der `/api/admin/sign-out` var forsinket med 2 s.
   - Hele `test_fr15_sign_in.py`: 18 av 18 bestått.
   - `ruff check` og `ruff format --check` er rene.
+  - Hele e2e-suiten én gang etter rettingen: 312 av 312 bestått på 17 min. Stakken ble tatt ned etterpå.
 - Lukket i `issues.md`: rettingen av kappløpet.
 - Pushet og PR opprettet: [#50](https://github.com/IBE160-2026/G78-larsen/pull/50). CI (ruff og API-tester) er grønn. Lisa merger.
 
