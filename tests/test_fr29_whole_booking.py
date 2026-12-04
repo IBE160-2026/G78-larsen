@@ -171,7 +171,8 @@ def test_the_email_names_the_sauna_and_the_whole_sauna_terms(api, world):
     ]
     assert not any(line.startswith("Seats") for line in lines)
     assert not any("Holds" in line or "capacity" in line.lower() for line in lines)  # never the Sauna's Capacity
-    assert not any("12" in line for line in lines[: lines.index("Manage your booking")])
+    # Kajo's Capacity (12) never shows; the random booking reference may contain "12", so it is taken out first (F8b)
+    assert not any("12" in line.replace(ref, "") for line in lines[: lines.index("Manage your booking")])
     terms = lines.index("Booking terms")
     assert lines[terms + 1 : terms + 4] == TERMS_WHOLE
     assert "Keep your booking reference and give it at reception when you arrive." in lines
