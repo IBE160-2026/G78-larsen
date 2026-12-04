@@ -2,7 +2,7 @@
 title: 'Booking list and Outbox on a phone: Seats, emails, and an overview of active Bookings'
 type: 'bugfix'
 created: '2026-12-03'
-status: 'draft'
+status: 'ready-for-dev'
 route: 'dispatch'
 review_loop_iteration: 0
 context:
