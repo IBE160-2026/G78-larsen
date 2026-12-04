@@ -138,3 +138,20 @@ Telefonsjekk på A57 (Chrome, LAN-stakken fra `8072868`) av tilbake-sveipet ette
 
 ### Åpne punkter
 - Mål B (spec + bmad-build på ny gren): Seats-kolonnen, e-postbrudd foran @ i Booking list og Outbox, tydelig Cancelled, Booking list-lenken husker sist viste dato. Deretter ny telefonsjekk av tilbake-sveipet.
+
+## 2026-12-03 kl. 21:12 — Lisa Larsen
+
+### Oppgave
+Lage PR for `fix/admin-phone-findings`.
+
+### Plan
+- Pushe grenen, fylle ut PR-malen (inkludert at e2e er kjørt lokalt), og vente på CI.
+
+### Resultat
+- PR #45: https://github.com/IBE160-2026/G78-larsen/pull/45, med grunnlag i `d27c035`.
+- CI er grønn: ruff, og API-testene på 3m34s. CI kjører ikke e2e. PR-en sier at hele suiten med e2e er kjørt lokalt (985 passed).
+- Avkrysningen «Gjennomgått av meg selv (diff lest linje for linje)» står åpen for Lisa.
+- Lukket i issues.md: punktet om å si i PR-en at e2e er kjørt lokalt.
+
+### Åpne punkter
+- Lisa leser diffen i PR #45, krysser av og merger.
