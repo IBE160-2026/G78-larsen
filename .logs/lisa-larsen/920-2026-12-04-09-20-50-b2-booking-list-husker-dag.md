@@ -26,3 +26,22 @@ B2 fra Administrator-telefonsjekken: Booking list-lenken i Administrator-linjen 
 ### Åpne punkter
 - Telefonsjekk på A57: gå fra Booking list på en annen dag til Outbox og tilbake til Booking list, som skal vise samme dag. Sjekk så at sveipet tilbake etter Sign out fortsatt går til siden før Sign-in.
 - Bevisst valg: man kommer ikke lenger tilbake til i dag med ett klikk på lenken. I dag nås med kalenderen, datofeltet eller ny innlogging. Hvis det blir tungvint på telefon, kan en «Today»-lenke vurderes.
+
+## 2026-12-04 kl. 09:24 — Lisa Larsen
+
+### Oppgave
+Gjøre klart for Lisas telefonsjekk av B2.
+
+### Plan
+- Samme midlertidige LAN-oppsett som i [admin-telefon-mal-b-spec](921-2026-12-03-21-46-10-admin-telefon-mal-b-spec.md). Det ligger i scratchpad, ikke i repoet:
+  - `compose.lan.yml` binder proxy til `0.0.0.0:8443/8000`.
+  - `SITE_ADDRESS` er `localhost:8443, 192.168.0.3:8443`.
+  - `BP_BASE_URL` er `https://192.168.0.3:8443`.
+  - `Caddyfile.lan` har `default_sni 192.168.0.3`.
+
+### Resultat
+- Stakken er bygget fra `fix/booking-list-remembers-day` (`faa02cc`). Alle fire containere er healthy, og `https://192.168.0.3:8443` svarer 200.
+- Det trengs ingen testdata: dev-databasen har bookinger på flere dager, blant annet 16.12 (5) og 18.12 (4). Ingenting er lagt inn.
+
+### Åpne punkter
+- Sett stakken tilbake til localhost med `docker compose up -d` etter telefonsjekken.
