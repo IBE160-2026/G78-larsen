@@ -45,3 +45,21 @@ Gjøre klart for Lisas telefonsjekk av B2.
 
 ### Åpne punkter
 - Sett stakken tilbake til localhost med `docker compose up -d` etter telefonsjekken.
+## 2026-12-04 kl. 09:33 — Lisa Larsen
+
+### Oppgave
+Lisas telefonsjekk av B2 på A57 (Chrome), og så tilbake til localhost.
+
+### Plan
+- Lisa testet mot LAN-stakken fra `faa02cc`.
+
+### Resultat
+- **Telefonsjekk: bestått.**
+  - Lisa byttet dag med Next day, Previous day og kalenderen, og gikk flere ganger til Outbox og tilbake. Booking list viste hver gang dagen hun sist valgte.
+  - Sign out gikk til innloggingssiden. Når hun sveipet tilbake, ble hun stående på innloggingssiden, og bookinglisten ble ikke vist. Lisa: «Dette er korrekt oppførsel.»
+  - Etter ny innlogging viste listen dagens dato.
+- Stakken er satt tilbake til localhost med `docker compose up -d`. Proxy er på `127.0.0.1:8443/8000`, og `https://192.168.0.3:8443` svarer ikke lenger.
+- Lukket i issues.md: telefonsjekken av B2 og LAN-oppsettet.
+
+### Åpne punkter
+- Ingen nye. Det åpne punktet om en «Today»-lenke står fortsatt.
