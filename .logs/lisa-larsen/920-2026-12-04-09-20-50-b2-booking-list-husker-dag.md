@@ -79,3 +79,16 @@ Pushe `fix/booking-list-remembers-day` og lage PR.
 
 ### Åpne punkter
 - Les diffen i PR #47, kryss av for egen gjennomgang og merge.
+## 2026-12-04 kl. 09:41 — Lisa Larsen
+
+### Oppgave
+Krysse av for «Gjennomgått av meg selv» i PR #47.
+
+### Plan
+- Endre bare den ene avkrysningsboksen i PR-beskrivelsen. Resten av teksten står uendret.
+
+### Resultat
+- Boksen er krysset av etter Lisas beskjed.
+
+### Åpne punkter
+- Merge PR #47.
