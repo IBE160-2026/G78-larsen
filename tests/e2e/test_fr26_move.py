@@ -145,7 +145,7 @@ def test_a_guest_moves_one_of_two_seats_with_the_keyboard_alone(page: Page, brow
         original = group(current).locator("tr.booking-row").filter(has_text=reference)
         original.wait_for()
         cells = [_norm(c) for c in original.locator("td").all_inner_texts()]
-        assert cells[0] == reference and cells[3] == "1" and cells[4] == "NOK 250" and cells[6] == "Active"
+        assert cells[0] == reference and cells[1] == "Active" and cells[4] == "1" and cells[5] == "NOK 250"
         history = _norm(group(current).locator("tr.booking-history").inner_text())
         assert re.fullmatch(
             rf"Moved 1 seat on \d\d\.\d\d\.\d{{4}} \d\d:\d\d from {re.escape(_session(current))} "
@@ -154,7 +154,7 @@ def test_a_guest_moves_one_of_two_seats_with_the_keyboard_alone(page: Page, brow
         ), history
         moved = group(target).locator("tr.booking-row").filter(has_text=new_reference)
         cells = [_norm(c) for c in moved.locator("td").all_inner_texts()]
-        assert cells[0] == new_reference and cells[3] == "1" and cells[6] == "Active"
+        assert cells[0] == new_reference and cells[1] == "Active" and cells[4] == "1"
         assert (
             _norm(group(target).locator(".session-group-figures").inner_text())
             == "Seat capacity 44 · Seats booked 1 · Seats left 43"

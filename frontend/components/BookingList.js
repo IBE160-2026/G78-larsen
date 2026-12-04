@@ -25,16 +25,23 @@
 //   Bookings) has the "Saunas" table: one row per Sauna in Fill order with its Seats counted ("7 of 7", "0 of 12"),
 //   "Booked whole · {ref}", "Blocked" or "Private sauna only", always in words, never by colour alone. The rows are
 //   the API's `placement` as given; the page computes no Placement.
+// - Phone check (spec-admin-phone-goal-b, Lisa 2026-12-03): Status comes right after Reference. Cancelled Bookings
+//   are hidden until "Show cancelled ({n})" under Previous day and Next day is ticked (n = the day's cancelled
+//   Bookings); the choice is kept per tab (`lib/admin-view`) and changes no address (AD-27) and no figure. Shown, they
+//   come last in their group, in a muted row class, with "Cancelled" in italics: said in words, never struck through.
+//   A group whose Bookings are all cancelled says "No active bookings" while they are hidden. An email never breaks
+//   inside its name or domain, only before "@": the column grows and the table scrolls in its own box. A Private
+//   sauna's name in Seats is right-aligned like the numbers.
 // - Stored text (name, email) is rendered as React text, never as HTML (IV-5).
 // - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice.
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Fragment, useEffect, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { SIGN_IN_PATH } from './AdminBar';
-import { breakable } from './BookingSummary';
 import DayPickerPopup from './DayPickerPopup';
 import FieldError from './FieldError';
 import Notice from './Notice';
 import TextLink from './TextLink';
+import { readShowCancelled, writeShowCancelled } from '@/lib/admin-view';
 import { ApiError, api } from '@/lib/api';
 import { BOOK, BOOKING_LIST } from '@/lib/copy';
 import { addDays, clockTime, dotted, dottedTime, parseDotted } from '@/lib/dates';
@@ -69,13 +76,38 @@ function historyLine(entry) {
   return entry.new_reference ? line + BOOKING_LIST.newBooking(entry.new_reference) : line;
 }
 
-/** The Status cell: "Active", or "Cancelled 24.11.2026 14:05 · Guest · Voucher" (Story 4.3). */
+const isCancelled = (b) => b.status === 'cancelled';
+
+/** The Status cell: "Active", or "Cancelled 24.11.2026 14:05 · Guest · Voucher" (Story 4.3) with the word
+ * "Cancelled" in italics (spec-admin-phone-goal-b). */
 function statusText(b) {
-  if (b.status === 'cancelled' && b.cancelled_at) {
-    return BOOKING_LIST.cancelledAt(dottedTime(b.cancelled_at), BOOKING_LIST.cause[b.cancel_cause],
-      BOOKING_LIST.remedy[b.cancel_remedy]);
-  }
-  return BOOKING_LIST.status[b.status] ?? b.status;
+  if (!isCancelled(b)) return BOOKING_LIST.status[b.status] ?? b.status;
+  const word = BOOKING_LIST.status.cancelled;
+  const full = b.cancelled_at
+    ? BOOKING_LIST.cancelledAt(dottedTime(b.cancelled_at), BOOKING_LIST.cause[b.cancel_cause],
+      BOOKING_LIST.remedy[b.cancel_remedy])
+    : word;
+  return (
+    <>
+      <em>{word}</em>
+      {full.slice(word.length)}
+    </>
+  );
+}
+
+/** An email that may break only before its "@": the name and the "@domain" are each kept whole (`.email-part`),
+ * so the column grows to the longer part instead of splitting it. Other text stays as it is. */
+function emailText(text) {
+  if (typeof text !== 'string') return text;
+  const at = text.indexOf('@');
+  if (at < 1 || /\s/.test(text)) return text;
+  return (
+    <>
+      <span className="email-part">{text.slice(0, at)}</span>
+      <wbr />
+      <span className="email-part">{text.slice(at)}</span>
+    </>
+  );
 }
 
 /** The "Seats counted" cell of one Placement row (Story 5.4). */
@@ -128,10 +160,16 @@ function SaunaTable({ placement, start, end }) {
   );
 }
 
-function SessionGroup({ session }) {
+function SessionGroup({ session, showCancelled }) {
   const start = clockTime(session.start);
   const end = clockTime(session.end);
   const full = session.seats_left <= 0;
+  // active first in the API's order (oldest first), then the cancelled ones, only when shown
+  const active = session.bookings.filter((b) => !isCancelled(b));
+  const cancelled = session.bookings.filter(isCancelled);
+  const rows = showCancelled ? [...active, ...cancelled] : active;
+  const none = session.bookings.length === 0 ? BOOKING_LIST.noBookings
+    : rows.length === 0 ? BOOKING_LIST.noActiveBookings : null;
   return (
     <section className={full ? 'session-group session-group-full' : 'session-group'}>
       <div className="session-group-header">
@@ -153,25 +191,26 @@ function SessionGroup({ session }) {
             <span>{BOOKING_LIST.seatsLeft(session.seats_left)}</span>
           )}
         </p>
-        {session.bookings.length === 0 && <p className="session-group-none">{BOOKING_LIST.noBookings}</p>}
+        {none && <p className="session-group-none">{none}</p>}
       </div>
       {(session.placement || []).length > 0 && <SaunaTable placement={session.placement} start={start} end={end} />}
-      {session.bookings.length > 0 && (
+      {rows.length > 0 && (
         <TableScroll label={BOOKING_LIST.caption(start, end)}>
           <table className="booking-table">
             <caption className="visually-hidden">{BOOKING_LIST.caption(start, end)}</caption>
             <colgroup>
               <col className="col-reference" />
+              <col className="col-status" />
               <col className="col-name" />
               <col />
               <col className="col-seats" />
               <col className="col-total" />
               <col className="col-time" />
-              <col className="col-status" />
             </colgroup>
             <thead>
               <tr>
                 <th scope="col">{C.reference}</th>
+                <th scope="col">{C.status}</th>
                 <th scope="col">{C.name}</th>
                 <th scope="col">{C.email}</th>
                 <th scope="col" className="num">
@@ -183,24 +222,24 @@ function SessionGroup({ session }) {
                 <th scope="col" className="num">
                   {C.time}
                 </th>
-                <th scope="col">{C.status}</th>
               </tr>
             </thead>
             <tbody>
-              {session.bookings.map((b) => (
+              {rows.map((b) => (
                 <Fragment key={b.reference}>
-                  <tr className="booking-row">
+                  <tr className={isCancelled(b) ? 'booking-row booking-cancelled' : 'booking-row'}>
                     <td className="tabular">{b.reference}</td>
+                    <td>{statusText(b)}</td>
                     <td>{b.name}</td>
-                    <td className="col-email">{breakable(b.email)}</td>
-                    {/* a Whole-sauna booking names its Sauna in the Seats column (Story 5.2, FR-16) */}
-                    {b.kind === 'whole' ? <td>{b.sauna?.name}</td> : <td className="num">{b.seats}</td>}
+                    <td className="col-email">{emailText(b.email)}</td>
+                    {/* a Whole-sauna booking names its Sauna in the Seats column (Story 5.2, FR-16), right-aligned
+                        like the numbers */}
+                    <td className="num">{b.kind === 'whole' ? b.sauna?.name : b.seats}</td>
                     <td className="num">{nok(b.total_ore)}</td>
                     <td className="num">{dottedTime(b.created_at)}</td>
-                    <td>{statusText(b)}</td>
                   </tr>
                   {(b.history || []).map((entry, i) => (
-                    <tr className="booking-history" key={i}>
+                    <tr className={isCancelled(b) ? 'booking-history booking-cancelled' : 'booking-history'} key={i}>
                       <td colSpan={COLUMNS} className="tabular">
                         {historyLine(entry)}
                       </td>
@@ -225,6 +264,17 @@ export default function BookingList() {
   const [result, setResult] = useState({ status: 'loading', data: null });
   const [text, setText] = useState(asked ? dotted(asked) : '');
   const [error, setError] = useState(null);
+  const [showCancelled, setShowCancelled] = useState(false);
+
+  // the tab's choice, read after mounting (no storage while rendering on the server)
+  useEffect(() => {
+    setShowCancelled(readShowCancelled());
+  }, []);
+
+  const toggleCancelled = (e) => {
+    setShowCancelled(e.target.checked);
+    writeShowCancelled(e.target.checked);
+  };
 
   useEffect(() => {
     let live = true;
@@ -255,6 +305,13 @@ export default function BookingList() {
   }, [asked]);
 
   const shown = asked || (result.data && result.data.date);
+  // while the next day loads, the box keeps the last known count, so the date bar does not jump; only the first
+  // load has none
+  const lastCount = useRef(null);
+  if (result.data) {
+    lastCount.current = result.data.windows.reduce((n, w) => n + w.bookings.filter(isCancelled).length, 0);
+  }
+  const cancelledCount = lastCount.current;
 
   const commit = () => {
     const iso = parseDotted(text);
@@ -304,14 +361,22 @@ export default function BookingList() {
             </div>
             <FieldError id="date-error">{error}</FieldError>
           </div>
-          <p className="date-bar-links">
-            <TextLink href={dayHref(addDays(shown, -1))} replace>
-              {BOOKING_LIST.previousDay}
-            </TextLink>
-            <TextLink href={dayHref(addDays(shown, 1))} replace>
-              {BOOKING_LIST.nextDay}
-            </TextLink>
-          </p>
+          <div className="date-bar-nav">
+            <p className="date-bar-links">
+              <TextLink href={dayHref(addDays(shown, -1))} replace>
+                {BOOKING_LIST.previousDay}
+              </TextLink>
+              <TextLink href={dayHref(addDays(shown, 1))} replace>
+                {BOOKING_LIST.nextDay}
+              </TextLink>
+            </p>
+            {cancelledCount !== null && (
+              <label className="show-cancelled">
+                <input type="checkbox" checked={showCancelled} onChange={toggleCancelled} />
+                {BOOKING_LIST.showCancelled(cancelledCount)}
+              </label>
+            )}
+          </div>
         </div>
       )}
       {result.status === 'failed' && <Notice>{BOOKING_LIST.failed}</Notice>}
@@ -321,7 +386,7 @@ export default function BookingList() {
       {result.data && result.data.windows.length > 0 && (
         <div className="session-groups">
           {result.data.windows.map((w) => (
-            <SessionGroup key={w.id} session={w} />
+            <SessionGroup key={w.id} session={w} showCancelled={showCancelled} />
           ))}
         </div>
       )}

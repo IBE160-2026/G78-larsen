@@ -1586,6 +1586,9 @@ a {
 /* An Outbox entry (UX-DR32): Email as sent with the subject, time and recipient in label above the body. */
 .outbox-entry .reference-label {
   margin-bottom: var(--space-1);
+  /* "To {recipient}" breaks before the "@" (a <wbr>); a part longer than the line may still break, so the page never
+     scrolls sideways (spec-admin-phone-goal-b) */
+  overflow-wrap: anywhere;
 }
 
 .outbox-entry .email-body {
@@ -1763,13 +1766,41 @@ a {
   outline-offset: var(--focus-offset);
 }
 
+.date-bar-nav {
+  /* level with the input: the label's line plus its gap above */
+  margin-top: calc(var(--type-label-size) * var(--type-label-line) + var(--space-1));
+}
+
 .date-bar-links {
   display: flex;
   gap: var(--space-4);
-  /* level with the input: the label's line plus its gap above */
-  margin-top: calc(var(--type-label-size) * var(--type-label-line) + var(--space-1));
   font-size: var(--type-body-sm-size);
   line-height: var(--control-height);
+}
+
+/* "Show cancelled ({n})" under Previous day and Next day (spec-admin-phone-goal-b): a native checkbox inside its
+   label, as the Terms checkbox, so the whole line is the target. */
+.show-cancelled {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 24px;
+  font-size: var(--type-body-sm-size);
+  line-height: var(--type-body-sm-line);
+  cursor: pointer;
+}
+
+.show-cancelled input {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  margin: 0;
+  accent-color: var(--color-link);
+}
+
+.show-cancelled input:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
 }
 
 .admin-main > .notice,
@@ -1834,7 +1865,9 @@ a {
   line-height: var(--type-body-sm-line);
 }
 
-/* Booking table: fixed columns, so a long email wraps instead of widening the page; numbers right-aligned. */
+/* Booking table: set column widths and numbers right-aligned. The Saunas table keeps the fixed layout; the Bookings
+   table is laid out automatically (below), so its Email column can grow to the longer part of an email and the
+   table scrolls in its own box instead of widening the page. */
 .booking-table {
   /* a small indent under the session's header, so the rows read as belonging to it */
   width: calc(100% - var(--space-4));
@@ -1858,6 +1891,32 @@ a {
   padding: 2px var(--space-3);
   border-top: 1px solid var(--color-border);
   overflow-wrap: anywhere;
+}
+
+/* Every column but Email has its width, so Email takes the rest, as in a fixed layout, and grows past it only when
+   the name or the "@domain" of an email is longer: the table then scrolls further in its own box
+   (spec-admin-phone-goal-b, Lisa 2026-12-03). */
+.booking-table:not(.placement-table) {
+  table-layout: auto;
+}
+
+/* An email breaks only before its "@" (a <wbr> between two parts that never break). */
+.booking-table td.col-email {
+  overflow-wrap: normal;
+}
+
+.booking-table .email-part {
+  white-space: nowrap;
+}
+
+/* A cancelled Booking (shown only on request): its row and history lines in --color-muted (6.2:1 on the page), with
+   "Cancelled" said in words and set in italics; never struck through. */
+.booking-table .booking-cancelled td {
+  color: var(--color-muted);
+}
+
+.booking-table .booking-cancelled em {
+  font-style: italic;
 }
 
 .booking-table .num {
@@ -2036,8 +2095,9 @@ a {
   }
 
   /* The Booking table keeps laptop-sized columns and scrolls in its own box (.table-scroll) instead of squeezing the
-     Email column to nothing. 960 px = the fixed columns (Reference 132, Seats 80, Total 120, Time 180, Status 104:
-     616 px) + Name at 160 px + about 184 px for Email. It still grows with its normal width rule when there is room. */
+     Email column to nothing. 960 px = the fixed columns (Reference 132, Status 104, Seats 80, Total 120, Time 180:
+     616 px) + Name at 160 px + about 184 px for Email. It still grows with its normal width rule when there is room,
+     and past 960 px when an email's name or "@domain" needs more. */
   .booking-table:not(.placement-table) {
     min-width: 960px;
   }

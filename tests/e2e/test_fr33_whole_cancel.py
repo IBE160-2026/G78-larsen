@@ -25,7 +25,7 @@ import psycopg
 from playwright.sync_api import Page
 
 from . import a11y, trust
-from .admin import db_url, no_throttle  # noqa: F401 (fixture)
+from .admin import db_url, no_throttle, show_cancelled  # noqa: F401 (fixture)
 from .guest import free_windows, open_session
 from .test_fr26_move import db  # noqa: F401 (fixture)
 from .test_fr27_voucher import CODE, _booking_list, _group, _long, _norm, _summary
@@ -242,11 +242,12 @@ def test_a_guest_cancels_a_private_sauna_for_a_refund_with_the_keyboard_alone(pa
     # the Booking list: cancelled by the Guest for a refund, outside Seats booked
     admin = _booking_list(browser, base_url, window["date"])
     try:
+        show_cancelled(admin)
         row = _group(admin, window).locator("tr.booking-row").filter(has_text=reference)
         row.wait_for()
         cells = [_norm(c) for c in row.locator("td").all_inner_texts()]
-        assert cells[3] == "Kajo"
-        assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Refund", cells[6]), cells[6]
+        assert cells[4] == "Kajo"
+        assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Refund", cells[1]), cells[1]
         history = _norm(_group(admin, window).locator("tr.booking-history").inner_text())
         assert re.fullmatch(r"Cancelled on \d\d\.\d\d\.\d{4} \d\d:\d\d for a refund", history), history
         assert (
@@ -322,10 +323,11 @@ def test_a_partly_voucher_paid_private_sauna_is_cancelled_for_a_voucher(page: Pa
 
     admin = _booking_list(browser, base_url, windows[5]["date"])
     try:
+        show_cancelled(admin)
         row = _group(admin, windows[5]).locator("tr.booking-row").filter(has_text=reference)
         row.wait_for()
         cells = [_norm(c) for c in row.locator("td").all_inner_texts()]
-        assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Voucher", cells[6]), cells[6]
+        assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Voucher", cells[1]), cells[1]
         history = _norm(_group(admin, windows[5]).locator("tr.booking-history").inner_text())
         assert re.fullmatch(r"Cancelled on \d\d\.\d\d\.\d{4} \d\d:\d\d for a voucher of NOK 1850", history), history
         assert new_code not in admin.locator("main").inner_text()

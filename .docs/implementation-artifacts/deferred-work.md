@@ -173,3 +173,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-admin-single-history-entry.md`
   summary: The e2e layer (including the Administrator history-entry tests in `tests/e2e/test_fr15_sign_in.py`) is not run by CI, so a regression from `replace` back to `push` would pass a green PR.
   evidence: `.github/workflows/ci.yml:2` and `:39` (`pytest --ignore=tests/e2e`); the only guard is a local `uv run pytest` with Docker and Playwright.
+- source_spec: `.docs/implementation-artifacts/spec-admin-phone-goal-b.md`
+  summary: The Administrator bar's Booking list link returns to the last day shown in this tab (kept in `sessionStorage` through `frontend/lib/admin-view.js` from Goal B, forgotten at Sign out and at a new Sign-in, still replacing the history entry), with the step "Outbox, then Booking list returns to the last day" added to the `history.length` matrix test in `tests/e2e/test_fr15_sign_in.py`, and the Back swipe checked on the phone again.
+  evidence: Split from Goal B by Lisa (2026-12-03) because the spec reached about 2 100 tokens after the "Show cancelled" toggle was added; the remembered day is shippable on its own and reuses Goal B's per-tab storage helper.

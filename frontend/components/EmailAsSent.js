@@ -3,7 +3,8 @@
 //
 // - By default (Confirmation) the block is labelled "Sent by email:".
 // - The Outbox entry (UX-DR32) passes its own `heading` (the subject), header `lines` (time and recipient) shown in
-//   `label` between the heading and the body, an `id` for the heading and a `className` for its spacing. The body
+//   `label` between the heading and the body (text or React nodes, such as a recipient with a `<wbr>` before its
+//   "@"), an `id` for the heading and a `className` for its spacing. The body
 //   block is the same, so the two never drift.
 import { CONFIRMATION } from '@/lib/copy';
 

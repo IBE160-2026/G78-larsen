@@ -14,10 +14,12 @@
 // Administrator page with the old sign-in. Caddy sends `no-store` on Administrator pages, which asks the browser to
 // keep no copy of them either (AD-27); a browser may still restore one from its back/forward cache, so
 // `AdminGuard`'s `pageshow` re-check stays the backstop. A 401 means it is already over, so it also goes to Sign-in the same way; any other
-// failure keeps the page and shows a Notice under the bar.
+// failure keeps the page and shows a Notice under the bar. Both ways out first forget the view choices of
+// `lib/admin-view` ("Show cancelled"), so the next sign-in starts with the default view.
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import Notice from './Notice';
+import { forgetAdminView } from '@/lib/admin-view';
 import { ApiError, api } from '@/lib/api';
 import { ADMIN } from '@/lib/copy';
 
@@ -37,10 +39,12 @@ export default function AdminBar({ links = true, current }) {
     busy.current = true;
     try {
       await api('/api/admin/sign-out', { method: 'POST' });
+      forgetAdminView();
       window.location.replace(SIGN_IN_PATH);
       return;
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
+        forgetAdminView();
         window.location.replace(SIGN_IN_PATH);
         return;
       }

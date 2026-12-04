@@ -1,9 +1,11 @@
 """Shared Administrator steps of the e2e layer (Stories 2.1 and 2.2): the seeded login, a fixture that keeps it from
-being throttled, opening Sign-in and typing the login with the keyboard alone (through `a11y`)."""
+being throttled, opening Sign-in and typing the login with the keyboard alone (through `a11y`), and showing the
+cancelled Bookings on the Booking list."""
 
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import psycopg
@@ -49,3 +51,11 @@ def type_login(page: Page, password: str) -> None:
     page.keyboard.type(password)
     a11y.tab_to(page, page.get_by_role("button", name="Sign in"))
     a11y.press(page, "Enter")
+
+
+def show_cancelled(page: Page) -> None:
+    """Tick "Show cancelled ({n})" on the Booking list (spec-admin-phone-goal-b): cancelled Bookings are hidden until
+    then."""
+    box = page.get_by_role("checkbox", name=re.compile(r"^Show cancelled \(\d+\)$"))
+    box.check()
+    assert box.is_checked()

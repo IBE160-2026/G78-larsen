@@ -18,6 +18,14 @@
 - "Choose from calendar" opens a pop-up month calendar (spec-booking-list-date-picker): a pick, in this month, the
   next or a past one, replaces the address as a typed date does and clears a Field error; the shown day, Escape and
   a click outside close it without navigating; it works with the keyboard alone, passes axe and fits at 200 % zoom.
+- The phone check (spec-admin-phone-goal-b): Status comes right after Reference. Cancelled Bookings (raw rows) are
+  hidden until "Show cancelled ({n})" is ticked, n being the day's cancelled Bookings ("(0)" on a day with none); a
+  group with only cancelled ones then says "No active bookings" and has no Booking table. Ticked with Space (focus
+  stays), they come last in their group, muted at 4.5:1 or more, "Cancelled" in italics and nothing struck through,
+  the figures unchanged, and axe passes. The choice is kept across days and Outbox and back, starts off again after
+  Sign out and a new Sign-in, and still works in the page when `sessionStorage` throws. A Private sauna's name in
+  Seats is right-aligned with the numbers and the header. A long email at 320 and 384 px takes two whole lines,
+  broken only before its "@", and the page does not scroll sideways.
 
 The stack runs on the real clock with the sample Bookings of the seed.
 """
@@ -34,7 +42,16 @@ import psycopg
 from playwright.sync_api import Browser, Page, expect
 
 from . import a11y, trust
-from .admin import BOOKINGS, LOGIN, SIGN_IN, db_url, no_throttle, open_sign_in, type_login  # noqa: F401 (fixture)
+from .admin import (  # noqa: F401 (fixture)
+    BOOKINGS,
+    LOGIN,
+    SIGN_IN,
+    db_url,
+    no_throttle,
+    open_sign_in,
+    show_cancelled,
+    type_login,
+)
 from .guest import book_in_browser, free_windows, open_session
 
 CROCKFORD = "0123456789ABCDEFGHJKMNPQRSTVWXYZ"
@@ -107,13 +124,13 @@ def test_a_guest_flow_booking_is_in_the_right_group(page: Page, base_url, browse
     expected_time = f"{stamp[8:10]}.{stamp[5:7]}.{stamp[0:4]} {stamp[11:16]}"
     assert cells == [
         booked["reference"],
+        "Active",  # the Status column (Story 4.2), right after Reference (spec-admin-phone-goal-b)
         "Marit Solberg",
         "ingrid@example.com",
         "1",
         "NOK 250",
         expected_time,
-        "Active",
-    ]  # the Status column (Story 4.2)
+    ]
     assert (
         _norm(g.locator(".session-group-figures").inner_text()) == "Seat capacity 44 · Seats booked 1 · Seats left 43"
     )
@@ -196,6 +213,14 @@ def test_each_session_group_shows_where_seats_are_counted(page: Page, base_url, 
     page.locator("#date").focus()
     a11y.tab_to(page, page.get_by_role("link", name="Next day"))
     a11y.no_horizontal_scroll(page)
+    # the Private sauna's name in Seats is right-aligned like the numbers and the header (spec-admin-phone-goal-b)
+    bookings = g.get_by_role("table", name=f"Bookings in the session {start} to {end}")
+    whole = bookings.locator("tr.booking-row").filter(has_text=reference).locator("td").nth(4)
+    seats = bookings.locator("tr.booking-row").filter(has_text="Marit Solberg").locator("td").nth(4)
+    header = bookings.get_by_role("columnheader", name="Seats")
+    assert _norm(whole.inner_text()) == "Löyly" and _norm(seats.inner_text()) == "9"
+    ends = [_text_right(x) for x in (header, whole, seats)]
+    assert max(ends) - min(ends) < 1, ends
 
 
 def test_blocked_and_private_sauna_only_are_said_in_words(page: Page, base_url, stack):
@@ -299,31 +324,42 @@ def test_the_booking_table_scrolls_in_its_own_box_with_the_keyboard_at_320(page:
     attachment = region.evaluate("el => getComputedStyle(el).backgroundAttachment")
     assert attachment == "local, local, scroll, scroll", attachment
     assert region.evaluate("el => getComputedStyle(el).backgroundImage").count("gradient(") == 4
-    # an email breaks only before its "@" (a <wbr>, as in the Booking summary), never mid-domain: where it takes two
-    # lines, the second starts with the "@" at the cell's left edge
+    # an email breaks only before its "@" (a <wbr> between two parts that never break), never mid-name or mid-domain:
+    # where it takes two lines, the second starts with the "@" at the cell's left edge
     cells = region.locator("td.col-email")
     assert cells.count() >= 1
     for i in range(cells.count()):
-        lines = cells.nth(i).evaluate(
-            """td => {
-                const range = document.createRange();
-                range.selectNodeContents(td);
-                const tops = [...new Set([...range.getClientRects()].map(r => Math.round(r.top)))];
-                const at = [...td.childNodes].find(n => n.nodeType === 3 && n.textContent.startsWith('@'));
-                const r = document.createRange();
-                r.setStart(at, 0); r.setEnd(at, 1);
-                const left = td.getBoundingClientRect().left + parseFloat(getComputedStyle(td).paddingLeft);
-                return {lines: tops.length, atAtLineStart: Math.abs(r.getBoundingClientRect().left - left) < 2,
-                        text: td.textContent};
-            }"""
-        )
-        assert lines["lines"] <= 2, lines
+        lines = _email_lines(cells.nth(i))
+        assert lines["partLines"] == [1, 1] and lines["lines"] <= 2, lines
         assert lines["lines"] == 1 or lines["atAtLineStart"], lines
     a11y.tab_to(page, region)
     a11y.press(page, "ArrowRight")
     page.wait_for_function("el => el.scrollLeft > 0", arg=region.element_handle(), timeout=3000)
     assert region.evaluate("el => el.scrollLeft") > 0
     assert page.evaluate("window.scrollX") == 0
+
+
+def _text_right(cell) -> float:
+    """The right edge of a cell's text."""
+    return cell.evaluate("""el => {
+        const r = document.createRange(); r.selectNodeContents(el);
+        return Math.max(...[...r.getClientRects()].map(x => x.right));
+    }""")
+
+
+def _email_lines(td) -> dict:
+    """How an Email cell is laid out: its parts, the lines each part and the cell take, and whether the "@" part
+    starts at the cell's left edge."""
+    return td.evaluate("""td => {
+        const lines = el => {
+            const r = document.createRange(); r.selectNodeContents(el);
+            return new Set([...r.getClientRects()].filter(x => x.width > 0).map(x => Math.round(x.top))).size;
+        };
+        const parts = [...td.querySelectorAll('.email-part')];
+        const left = td.getBoundingClientRect().left + parseFloat(getComputedStyle(td).paddingLeft);
+        return {parts: parts.map(p => p.textContent), partLines: parts.map(lines), lines: lines(td),
+                atAtLineStart: parts.length === 2 && Math.abs(parts[1].getBoundingClientRect().left - left) < 2};
+    }""")
 
 
 def test_hostile_text_is_shown_as_text(page: Page, base_url, stack):
@@ -346,7 +382,7 @@ def test_hostile_text_is_shown_as_text(page: Page, base_url, stack):
     open_day(page, base_url, day)
     row = page.locator("tbody tr").filter(has_text=reference)
     cells = row.locator("td").all_inner_texts()
-    assert cells[1] == name and cells[2] == email
+    assert cells[2] == name and cells[3] == email
     assert page.locator("table script").count() == 0
     page.wait_for_timeout(300)
     assert dialogs == []
@@ -628,3 +664,233 @@ def test_the_calendar_fits_at_200_percent_zoom(browser: Browser, base_url):
             "() => [document.documentElement.scrollWidth, document.documentElement.clientWidth]"
         )
         assert scroll <= client, (scroll, client)
+
+
+# ------------------------------------------------------------- the phone check (spec-admin-phone-goal-b)
+
+STORE = "admin:show-cancelled"
+LONG_EMAIL = "fredrikkelangtnavnkjempelangeposttestidag@testepost.no"
+# the contrast of an element's text with the first background behind it (WCAG 2.2 relative luminance)
+CONTRAST = """el => {
+    const rgb = s => s.match(/[\\d.]+/g).slice(0, 3).map(Number);
+    const lum = c => {
+        const [r, g, b] = c.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+    };
+    let n = el, bg = null;
+    while (n && !bg) {
+        const c = getComputedStyle(n).backgroundColor;
+        if (c && c !== 'transparent' && !/rgba\\(.*,\\s*0\\)$/.test(c)) bg = c;
+        n = n.parentElement;
+    }
+    const [a, b] = [lum(rgb(getComputedStyle(el).color)), lum(rgb(bg || 'rgb(255, 255, 255)'))].sort((x, y) => y - x);
+    return (a + 0.05) / (b + 0.05);
+}"""
+
+
+def _insert(
+    c, window: dict, name: str, *, cancelled: bool = False, minutes_ago: int = 0, email: str = "guest@example.com"
+) -> str:
+    """A raw one-Seat Booking in the Window; a cancelled one is cancelled by the Guest for a Voucher. Returns its
+    reference (the module cleanup deletes it)."""
+    reference = "".join(secrets.choice(CROCKFORD) for _ in range(8))
+    c.execute(
+        "INSERT INTO bookings (window_id, seats, reference, name, email, price_per_seat_ore, total_ore, created_at, "
+        "status, cancelled_at, cancel_cause, cancel_remedy) "
+        "VALUES (%s, 1, %s, %s, %s, 25000, 25000, app_now() - make_interval(mins => %s), %s, "
+        "CASE WHEN %s THEN app_now() END, CASE WHEN %s THEN 'guest' END, CASE WHEN %s THEN 'voucher' END)",
+        (
+            window["id"],
+            reference,
+            name,
+            email,
+            minutes_ago,
+            "cancelled" if cancelled else "active",
+            cancelled,
+            cancelled,
+            cancelled,
+        ),
+    )
+    return reference
+
+
+def show_box(page: Page):
+    return page.get_by_role("checkbox", name=re.compile(r"^Show cancelled \(\d+\)$"))
+
+
+def bookings_table(g):
+    return g.locator("table.booking-table:not(.placement-table)")
+
+
+def test_cancelled_bookings_are_hidden_until_shown(page: Page, base_url, stack):
+    """Matrix rows Default, Toggle on, Kept, All cancelled and None cancelled."""
+    windows = free_windows(base_url)
+    day = dt.date.fromisoformat(windows[0]["date"])
+    sign_in(page, base_url)
+    open_day(page, base_url, day)
+    # None cancelled: "(0)", unticked, and the box sits under Previous day and Next day
+    box = show_box(page)
+    assert _norm(page.locator("label.show-cancelled").inner_text()) == "Show cancelled (0)"
+    assert not box.is_checked()
+    links = page.locator(".date-bar-links").bounding_box()
+    assert box.bounding_box()["y"] >= links["y"] + links["height"] - 1
+
+    mixed, only = windows[4], windows[5]
+    with psycopg.connect(db_url(stack)) as c:
+        # the cancelled one is the oldest, so "last in its group" is the page's doing, not the API's order
+        gone = _insert(c, mixed, "Cancelled Early", cancelled=True, minutes_ago=90)
+        for i in range(3):
+            _insert(c, mixed, f"Active {i}", minutes_ago=60 - i)
+        _insert(c, only, "Only Cancelled", cancelled=True)
+    open_day(page, base_url, day)
+    mixed_g = group(page, mixed["start"][11:16], mixed["end"][11:16])
+    only_g = group(page, only["start"][11:16], only["end"][11:16])
+    figures = [_norm(g.locator(".session-group-figures").inner_text()) for g in (mixed_g, only_g)]
+    assert figures == [
+        "Seat capacity 44 · Seats booked 3 · Seats left 41",
+        "Seat capacity 44 · Seats booked 0 · Seats left 44",
+    ]
+
+    # Default: only the active ones, the box "(2)" unticked; the all-cancelled group says so, with no Booking table
+    assert _norm(page.locator("label.show-cancelled").inner_text()) == "Show cancelled (2)"
+    assert not box.is_checked()
+    rows = bookings_table(mixed_g).locator("tr.booking-row")
+    assert [_norm(t) for t in rows.locator("td:nth-child(3)").all_inner_texts()] == ["Active 0", "Active 1", "Active 2"]
+    assert _norm(only_g.locator(".session-group-none").inner_text()) == "No active bookings"
+    assert bookings_table(only_g).count() == 0
+    assert page.locator("tr.booking-cancelled").count() == 0
+    a11y.check_axe(page)
+
+    # Toggle on, with the keyboard alone: Space ticks it and focus stays on it; no address change
+    before = page.url
+    a11y.tab_to(page, box)
+    a11y.press(page, "Space")
+    expect(box).to_be_checked()
+    assert box.evaluate("el => el === document.activeElement")
+    assert page.url == before
+    assert [_norm(t) for t in rows.locator("td:nth-child(3)").all_inner_texts()] == [
+        "Active 0",
+        "Active 1",
+        "Active 2",
+        "Cancelled Early",
+    ]
+    last = rows.last
+    assert _norm(last.locator("td").first.inner_text()) == gone
+    assert "booking-cancelled" in last.get_attribute("class")
+    status = last.locator("td").nth(1)
+    text = _norm(status.inner_text())
+    assert re.fullmatch(r"Cancelled \d\d\.\d\d\.\d{4} \d\d:\d\d · Guest · Voucher", text), text
+    assert _norm(status.locator("em").inner_text()) == "Cancelled"
+    assert status.locator("em").evaluate("el => getComputedStyle(el).fontStyle") == "italic"
+    for cell in last.locator("td").all():
+        assert cell.evaluate("el => getComputedStyle(el).textDecorationLine") == "none"
+        assert cell.evaluate(CONTRAST) >= 4.5
+    assert last.locator("td").first.evaluate("el => getComputedStyle(el).color") == "rgb(76, 93, 102)"  # muted
+    active_color = rows.first.locator("td").first.evaluate("el => getComputedStyle(el).color")
+    assert active_color == "rgb(38, 53, 61)"  # text: the cancelled row is the greyer one
+    assert only_g.locator(".session-group-none").count() == 0
+    assert bookings_table(only_g).locator("tr.booking-row").count() == 1
+    # the figures never change with the toggle
+    assert [_norm(g.locator(".session-group-figures").inner_text()) for g in (mixed_g, only_g)] == figures
+    a11y.check_axe(page)
+    a11y.no_horizontal_scroll(page)
+
+    # Kept: across days, and Outbox and back
+    page.get_by_role("link", name="Next day").click()
+    wait_for_day(page, base_url, day + dt.timedelta(days=1))
+    expect(show_box(page)).to_be_checked()
+    page.get_by_role("link", name="Previous day").click()
+    wait_for_day(page, base_url, day)
+    expect(show_box(page)).to_be_checked()
+    expect(bookings_table(only_g).locator("tr.booking-row")).to_have_count(1)
+    nav = page.get_by_role("navigation", name="Administrator")
+    nav.get_by_role("link", name="Outbox").click()
+    page.get_by_role("heading", level=1, name="Outbox").wait_for()
+    nav.get_by_role("link", name="Booking list").click()
+    page.get_by_role("heading", level=1, name="Booking list").wait_for()
+    expect(show_box(page)).to_be_checked()
+
+    # and unticking hides them again
+    show_box(page).uncheck()
+    assert page.evaluate(f"sessionStorage.getItem('{STORE}')") == "false"
+    open_day(page, base_url, day)
+    expect(show_box(page)).not_to_be_checked()
+    assert page.locator("tr.booking-cancelled").count() == 0
+
+
+def test_show_cancelled_starts_off_again_after_sign_out_and_sign_in(page: Page, base_url):
+    """Matrix row Reset: Sign out forgets the choice, and so does a new Sign-in."""
+    sign_in(page, base_url)
+    show_cancelled(page)
+    assert page.evaluate(f"sessionStorage.getItem('{STORE}')") == "true"
+    page.get_by_role("navigation", name="Administrator").get_by_role("button", name="Sign out").click()
+    page.wait_for_url(base_url + SIGN_IN)
+    page.wait_for_selector("#password")
+    assert page.evaluate(f"sessionStorage.getItem('{STORE}')") is None
+    sign_in(page, base_url)
+    expect(show_box(page)).not_to_be_checked()
+
+    # a choice left in the tab before Sign-in (a sign-in that expired, then a new one) is forgotten too
+    page.evaluate(f"sessionStorage.setItem('{STORE}', 'true')")
+    open_sign_in(page, base_url)
+    page.wait_for_url(base_url + BOOKINGS)  # already signed in: the choice is kept
+    expect(show_box(page)).to_be_checked()
+    page.get_by_role("navigation", name="Administrator").get_by_role("button", name="Sign out").click()
+    page.wait_for_url(base_url + SIGN_IN)
+    page.wait_for_selector("#password")
+    page.evaluate(f"sessionStorage.setItem('{STORE}', 'true')")
+    sign_in(page, base_url)
+    expect(show_box(page)).not_to_be_checked()
+    assert page.evaluate(f"sessionStorage.getItem('{STORE}')") is None
+
+
+def test_show_cancelled_works_when_storage_is_blocked(browser: Browser, base_url):
+    """Matrix row Storage blocked: `sessionStorage` throws; the box starts unticked and still works in the page."""
+    context = browser.new_context(base_url=base_url, ignore_https_errors=True)
+    context.add_init_script(
+        "Object.defineProperty(window, 'sessionStorage', {configurable: true, "
+        "get() { throw new DOMException('blocked', 'SecurityError'); }});"
+    )
+    page = context.new_page()
+    try:
+        sign_in(page, base_url)
+        box = show_box(page)
+        expect(box).not_to_be_checked()
+        box.check()
+        expect(box).to_be_checked()
+        page.get_by_role("link", name="Next day").click()
+        page.wait_for_url(re.compile(r".*\?date=\d{4}-\d\d-\d\d$"))
+        expect(show_box(page)).to_be_checked()
+        # the list is mounted again (Outbox and back): the choice in memory is kept
+        nav = page.get_by_role("navigation", name="Administrator")
+        nav.get_by_role("link", name="Outbox").click()
+        page.get_by_role("heading", level=1, name="Outbox").wait_for()
+        nav.get_by_role("link", name="Booking list").click()
+        page.get_by_role("heading", level=1, name="Booking list").wait_for()
+        expect(show_box(page)).to_be_checked()
+        show_box(page).uncheck()
+        expect(show_box(page)).not_to_be_checked()
+    finally:
+        context.close()
+
+
+def test_a_long_email_breaks_only_before_its_at_on_a_phone(page: Page, base_url, stack):
+    """Matrix row Long email: two whole lines in the Booking table at 320 and 384 px; the table scrolls in its own
+    box and the page never sideways."""
+    window = free_windows(base_url)[6]
+    with psycopg.connect(db_url(stack)) as c:
+        reference = _insert(c, window, "Fredrikke Lang", email=LONG_EMAIL)
+    sign_in(page, base_url)
+    for width in (320, 384):
+        page.set_viewport_size({"width": width, "height": 640})
+        open_day(page, base_url, dt.date.fromisoformat(window["date"]))
+        g = group(page, window["start"][11:16], window["end"][11:16])
+        cell = bookings_table(g).locator("tr.booking-row").filter(has_text=reference).locator("td.col-email")
+        lines = _email_lines(cell)
+        assert lines == {
+            "parts": ["fredrikkelangtnavnkjempelangeposttestidag", "@testepost.no"],
+            "partLines": [1, 1],
+            "lines": 2,
+            "atAtLineStart": True,
+        }, (width, lines)
+        a11y.no_horizontal_scroll(page)
