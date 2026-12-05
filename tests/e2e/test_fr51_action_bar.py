@@ -22,7 +22,7 @@ import pytest
 from playwright.sync_api import Page
 
 from . import a11y, trust
-from .guest import free_windows, open_session
+from .guest import free_windows, open_session, sessions_read
 
 PHONE = {"width": 320, "height": 640}
 CONTINUE = "Continue booking"
@@ -140,12 +140,11 @@ def assert_end_clear_of_bar(page: Page) -> None:
 def choose_seats_and_session(page: Page, iso: str) -> None:
     a11y.tab_to(page, page.locator("#date"))
     page.keyboard.type(dotted(iso))
-    a11y.press(page, "Enter")
-    page.wait_for_selector(".session-rows")
+    with sessions_read(page):
+        a11y.press(page, "Enter")
     # the Sessions are read again for 2 Seats; the row is chosen once they are drawn again
-    with page.expect_response(lambda r: "/api/windows" in r.url and "seats=2" in r.url):
+    with sessions_read(page, 2):
         page.locator("label.cell:has(#seats-2)").click()
-    page.wait_for_selector(".session-rows")
     session = page.locator(".session-row input:not([disabled])").first
     page.locator(".session-row:has(input:not([disabled]))").first.click()
     assert session.is_checked()
@@ -238,8 +237,10 @@ def test_book_seats_error_summary_links_focus_fields_clear_of_the_bar(page: Page
     open_at(page, base_url, "/book-seats")
     a11y.tab_to(page, page.locator("#date"))
     page.keyboard.type(dotted(window["date"]))
-    a11y.press(page, "Enter")
-    page.wait_for_selector(".session-rows")
+    # wait for the read, not for `.session-rows`: the list is drawn empty once first, and a link followed then
+    # finds no Session radio and focuses the whole fieldset, which grows under the bar when the rows arrive (F8)
+    with sessions_read(page):
+        a11y.press(page, "Enter")
     follow_each_error_link(page)  # "Choose the number of seats", "Choose a session"
 
 

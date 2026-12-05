@@ -28,7 +28,7 @@ from playwright.sync_api import Browser, Page
 
 from . import a11y
 from .admin import db_url
-from .guest import free_windows, open_session
+from .guest import free_windows, open_session, sessions_read
 from .test_fr11_refusals import RAW_FILL
 
 ZOOM_DIR = Path(__file__).resolve().parents[2] / "test-results" / "zoom"
@@ -59,14 +59,13 @@ def choose(page: Page, iso: str) -> None:
     """Type the date, choose 2 Seats and the first open Session, all with the keyboard."""
     a11y.tab_to(page, page.locator("#date"))
     page.keyboard.type(dotted(iso))
-    a11y.press(page, "Enter")
-    page.wait_for_selector(".session-rows")
+    with sessions_read(page):
+        a11y.press(page, "Enter")
     a11y.tab_to(page, page.locator("#seats-1"))
     # the Sessions are read again for 2 Seats; Tab must not reach the rows before they are drawn again
-    with page.expect_response(lambda r: "/api/windows" in r.url and "seats=2" in r.url):
+    with sessions_read(page, 2):
         a11y.press(page, "ArrowRight")
     assert page.locator("#seats-2").is_checked()
-    page.wait_for_selector(".session-rows")
     session = page.locator(".session-row input:not([disabled])").first
     a11y.tab_to(page, session)
     a11y.press(page, "Space")
@@ -77,9 +76,9 @@ def test_book_seats_tab_order_puts_the_questions_before_continue(page: Page, bas
     window = free_windows(base_url)[0]
     open_session(page, base_url)
     choose(page, window["date"])
-    page.reload()  # the draft is restored and nothing has focus: Tab starts at the top
+    with sessions_read(page, 2):
+        page.reload()  # the draft is restored and nothing has focus: Tab starts at the top
     page.wait_for_selector(".session-row input:checked")
-    page.wait_for_load_state("networkidle")
     continue_booking = page.get_by_role("button", name="Continue booking")
     stops = []
     for _ in range(80):
@@ -113,8 +112,8 @@ def test_the_session_list_names_each_row_with_its_seats_left(page: Page, base_ur
     page.fill("#date", dotted(one_left["date"]))
     page.locator("#date").focus()
     a11y.press(page, "Enter")
-    page.locator("label.cell:has(#seats-2)").click()
-    page.wait_for_load_state("networkidle")
+    with sessions_read(page, 2):
+        page.locator("label.cell:has(#seats-2)").click()
     page.locator(".session-row.unavailable", has_text="Sold out").wait_for()
     snapshot = page.locator(".session-rows").aria_snapshot()
     radios = [line.strip() for line in snapshot.splitlines() if line.strip().startswith("- radio")]

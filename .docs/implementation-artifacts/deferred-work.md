@@ -186,3 +186,6 @@
 - source_spec: `.docs/implementation-artifacts/spec-booking-list-today-link.md`
   summary: A modifier or middle click on the Booking list's Today link keeps the browser default and opens the link's `href`, the last known `today`, which is untested and can be stale past the Venue's midnight.
   evidence: `goToday` in `frontend/components/BookingList.js` returns early on a modifier or non-primary button; no test in `tests/e2e/` clicks Today with a modifier. A test would wrap `link.click(modifiers=["ControlOrMeta"])` in `context.expect_page()`.
+- source_spec: `.docs/implementation-artifacts/spec-f8-e2e-state-waits.md`
+  summary: Add a committed e2e test that delays the `/api/windows?date=` read in the page and checks that "Choose a session" focuses a Session radio, so no test can go back to waiting for `.session-rows`.
+  evidence: F8's proof was a temporary test (old wait → `FIELDSET#sessions` in 2 of 3 runs, `sessions_read` → radio in 3 of 3); nothing in the suite now fails if a new test uses the racy wait.

@@ -117,5 +117,5 @@ action_items:
     action: "Replace time-based waits in the Tab-after-seat-change and error-summary
       e2e tests with state waits (F8)"
     owner: "Lisa"
-    status: open
+    status: done  # 2026-12-04: sessions_read in tests/e2e/guest.py, spec-f8-e2e-state-waits.md
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
