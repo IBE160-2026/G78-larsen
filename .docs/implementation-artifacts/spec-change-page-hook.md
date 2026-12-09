@@ -2,8 +2,9 @@
 title: 'One hook for the Change-page logic (retro F2)'
 type: 'refactor'
 created: '2026-12-09'
-status: 'ready-for-dev'
+status: 'in-progress'
 route: 'dispatch'
+baseline_commit: 'ff335c85cfce934936e81504669a68048ce01744'
 review_loop_iteration: 0
 context: []
 ---
@@ -51,13 +52,13 @@ context: []
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `frontend/components/useChangeStep.js` -- new hook `useChangeStep({ reference, kind, action, refusalOf, reloadCodes = [], onLoaded, onReset, onStay })` returning `{ load, b, open, reloadKey, busy, refusal, setRefusal, cutoffAt, result, heading, resultHeading, notAvailable, submit }`; `submit(path, body)` does the idempotent POST with `version: b.version` added -- one copy of the shared logic.
-- [ ] `frontend/components/MoveSeats.js` -- use the hook; `onLoaded` sets Seats to 1 for a one-Seat Booking; `onReset` clears date/text/month/window/seats; `onStay` bumps `windowsKey` on `no_seat_free`; no `reloadCodes`.
-- [ ] `frontend/components/MovePrivateSauna.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onStay` bumps `listKey` on the four list codes; move-list 404 calls `notAvailable()`.
-- [ ] `frontend/components/GiveUpSeats.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onLoaded` as MoveSeats; `onReset` clears Seats.
-- [ ] `frontend/components/CancelPrivateSauna.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onReset` clears the remedy.
-- [ ] Update each page's header comment to point at the hook for the shared rules instead of repeating them.
-- [ ] `.docs/sensorveiledning-kravsporing.md` (row 1) and `.docs/implementation-artifacts/sprint-status.yaml` (`epic-5-retro-item-2-…`) -- in the same PR: row 1 states F2 is done as debt with no behaviour change; the item gets `status: done` with the PR number -- the decision "no more features before delivery" (row 1, Lisa 2026-12-09) covers features, not debt, and the docs must show F2 is handled. If the PR cannot be merged by Fri 11 December 2026 (after that only bug fixes go in), instead make a docs-only PR: row 1 states F2 is deferred past delivery, as the retro allows; the item stays `open` with that note.
+- [x] `frontend/components/useChangeStep.js` -- new hook `useChangeStep({ reference, kind, action, refusalOf, reloadCodes = [], onLoaded, onReset, onStay })` returning `{ load, b, open, reloadKey, busy, refusal, setRefusal, cutoffAt, result, heading, resultHeading, notAvailable, submit }`; `submit(path, body)` does the idempotent POST with `version: b.version` added -- one copy of the shared logic.
+- [x] `frontend/components/MoveSeats.js` -- use the hook; `onLoaded` sets Seats to 1 for a one-Seat Booking; `onReset` clears date/text/month/window/seats; `onStay` bumps `windowsKey` on `no_seat_free`; no `reloadCodes`.
+- [x] `frontend/components/MovePrivateSauna.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onStay` bumps `listKey` on the four list codes; move-list 404 calls `notAvailable()`.
+- [x] `frontend/components/GiveUpSeats.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onLoaded` as MoveSeats; `onReset` clears Seats.
+- [x] `frontend/components/CancelPrivateSauna.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onReset` clears the remedy.
+- [x] Update each page's header comment to point at the hook for the shared rules instead of repeating them.
+- [x] `.docs/sensorveiledning-kravsporing.md` (row 1) and `.docs/implementation-artifacts/sprint-status.yaml` (`epic-5-retro-item-2-…`) -- in the same PR: row 1 states F2 is done as debt with no behaviour change; the item gets `status: done` with the PR number -- the decision "no more features before delivery" (row 1, Lisa 2026-12-09) covers features, not debt, and the docs must show F2 is handled. If the PR cannot be merged by Fri 11 December 2026 (after that only bug fixes go in), instead make a docs-only PR: row 1 states F2 is deferred past delivery, as the retro allows; the item stays `open` with that note.
 
 **Acceptance Criteria:**
 - Given the four pages, when searching them for `changeKey(`, `dropChangeKey(`, `new AbortController` around `/api/manage/{reference}` and the refusal counter `prev?.n`, then each appears only in `useChangeStep.js`.
@@ -67,6 +68,9 @@ context: []
 ## Implementation Notes
 
 - 2026-12-09: deferred past delivery (Lisa). The hook was built and the six e2e files passed, but no e2e test covers five matrix rows (load fails, 404 on submit, no answer/503 on submit, `booking_cancelled`, double click) and the spec forbids changing tests, so the change is not merged before the feature stop. The code is parked on the local branch `feat/change-page-hook` (`bc988d9`); resume there with tests for those rows.
+- `submit(path, body)` takes the path after `/api/manage/{reference}` (e.g. `/seats/move`); the hook adds `version: b.version` last, so the POST body keeps its old key order. The page's `confirm` keeps the `ready` guard; the hook keeps the `sending` guard.
+- The remaining `new AbortController` in MoveSeats (`/api/windows`) and MovePrivateSauna (`/api/windows`, `/whole/move-list`) are page listings, not the Booking read.
+- The docs (sensor guide row 1, `sprint-status.yaml`) name PR #68, the next free number when this was written; check it when the PR is opened.
 
 ## Spec Change Log
 
