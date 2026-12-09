@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-19-2026 22:10
-last_updated: 12-04-2026 18:24
+last_updated: 12-09-2026 09:30
 project: Booking platform
 project_key: NOKEY
 tracking_system: file-system
@@ -89,7 +89,7 @@ action_items:
     action: "Make e2e count in the PR gate: CI job or fixed PR-template line with
       the local e2e result (F4)"
     owner: "Lisa"
-    status: open
+    status: done  # 2026-12-09: CI job "e2e tests" (PR #60)
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-4-ask-an-ibe160-2026-org-admin-for-branch"
     epic: 5
@@ -110,7 +110,7 @@ action_items:
     action: "Triage deferred-work.md and issues.md before 15 December; move undelivered
       items to README Ikke levert (F9)"
     owner: "Lisa"
-    status: open
+    status: done  # 2026-12-09: every deferred-work.md entry has a status; README Ikke levert and Kjente begrensninger updated
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-7-replace-time-based-waits-in-the-tab-afte"
     epic: 5
