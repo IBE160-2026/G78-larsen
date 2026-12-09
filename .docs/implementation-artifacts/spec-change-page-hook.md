@@ -66,6 +66,8 @@ context: []
 
 ## Implementation Notes
 
+- 2026-12-09: deferred past delivery (Lisa). The hook was built and the six e2e files passed, but no e2e test covers five matrix rows (load fails, 404 on submit, no answer/503 on submit, `booking_cancelled`, double click) and the spec forbids changing tests, so the change is not merged before the feature stop. The code is parked on the local branch `feat/change-page-hook` (`bc988d9`); resume there with tests for those rows.
+
 ## Spec Change Log
 
 ## Review Triage Log
