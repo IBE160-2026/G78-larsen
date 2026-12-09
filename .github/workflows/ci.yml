@@ -1,5 +1,6 @@
-# CI: ruff (lint and format) and the API tests on every pull request and on main.
-# The e2e layer (tests/e2e/, the whole compose stack with Playwright) is not run here; see README "Tester".
+# CI: ruff (lint and format), the API tests and the e2e tests on every pull request and on main.
+# The e2e job builds and starts the whole compose stack (project `booking_e2e`, free ports) through the session
+# fixture in tests/e2e/conftest.py, runs Playwright and axe-core against it, and ends with `down -v`; see README "Tester".
 name: CI
 
 on:
@@ -37,3 +38,29 @@ jobs:
       - run: uv sync --locked
       # the session fixture starts the `db` service itself (docker compose up -d --wait db)
       - run: uv run pytest --ignore=tests/e2e -q
+
+  e2e-tests:
+    name: e2e tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.1  # setup-uv publishes no major-version tag
+      - run: uv sync --locked
+      # axe-core is read from frontend/node_modules (tests/e2e/a11y.py); Node 24 as in frontend/Dockerfile
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm --prefix frontend ci
+      - run: uv run playwright install --with-deps chromium
+      # the session fixture runs `docker compose -p booking_e2e up --build --wait` itself
+      - run: uv run pytest tests/e2e -q --screenshot=only-on-failure
+      - if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: e2e-test-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
