@@ -82,7 +82,7 @@ action_items:
     action: "Extract the shared Change-page logic (load, idempotent submit, refusal
       focus) into one hook (F2)"
     owner: "Lisa"
-    status: open
+    status: open  # 2026-12-09: deferred past delivery; hook built but e2e does not cover five matrix rows, not merged
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-3-make-e2e-count-in-the-pr-gate-ci-job-or"
     epic: 5
