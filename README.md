@@ -12,6 +12,20 @@ Saunalöyly er et fiktivt, finsk-inspirert badstuanlegg med fire badstuer. Gjest
 
 Det vanskelige er kapasiteten: plattformen skal aldri selge samme plass to ganger, heller ikke når to gjester trykker «Pay» i samme sekund. Hele kravsettet står i [PRD-en](.docs/planning-artifacts/prds/prd-booking-platform-2026-10-29/prd.md).
 
+## Skjermbilder
+
+Tatt 2026-12-09 fra en ren klone av `main`, startet med `docker compose up --build --wait`, med eksempelbookingene fra seeden.
+
+| Landingssiden | Landingssiden: «Before you come» |
+|---|---|
+| ![Landingssiden](docs/skjermbilder/landing.png) | ![Before you come](docs/skjermbilder/before-you-come.png) |
+| **Landingssiden: badstuene med størrelse og pris** | **Landingssiden på en telefon (390 px)** |
+| ![Badstuene](docs/skjermbilder/badstuene.png) | <img src="docs/skjermbilder/landing-telefon.png" alt="Landingssiden på telefon" width="240"> |
+| **Book seats: to plasser, med «2 seats left» kl. 17:30** | **Private sauna: badstuene for en dato** |
+| ![Book seats](docs/skjermbilder/book-seats.png) | ![Private sauna](docs/skjermbilder/private-sauna.png) |
+| **Bookinglisten for Administrator, med Plasseringen per badstue** | **Outbox: bekreftelses-e-posten slik den ble sendt** |
+| ![Bookinglisten](docs/skjermbilder/booking-list.png) | ![Outbox](docs/skjermbilder/outbox.png) |
+
 ## Status (2026-12-09)
 
 Core er bygget (Epic 1 og 2, PRD §10.1): landingssiden, Book seats, Details, Review og Confirmation med simulert betaling og avvisninger uten belastning, vilkår og personvern, og for Administrator innlogging, bookinglisten og Outbox. Hele plattformen går over HTTPS (Epic 3, FR-24); vanlig HTTP blir bare sendt videre til HTTPS. Epic 4 er bygget: hver Seat-booking får en Manage-lenke i bekreftelses-e-posten, og lenken åpner bookingen uten konto (Story 4.1). Med lenken kan gjesten flytte alle eller noen av plassene til en annen badstueøkt fram til 12 timer før start, og bookinglisten viser status og endringshistorikk (Story 4.2, FR-26). Gjesten kan også gi opp noen eller alle plassene mot en Voucher verdt det som ble betalt; gir gjesten opp alle, er bookingen kansellert (Story 4.3, FR-27). En Voucher betaler hele eller deler av en ny booking på Review; resten betales med simulert kortbetaling (Story 4.4, FR-28). Epic 5 er levert: siden **Private sauna** (`https://localhost:8443/private-sauna`, lenket fra landingssiden rett under Book seats) viser for en valgt dato hvilke badstuer som kan bookes hele, med størrelse, pris og ledige økter, sortert etter badstue eller etter økt (Story 5.1, FR-29, FR-30). Gjesten velger badstue og økt, trykker **Continue booking** og går gjennom de samme sidene Details, Review og Confirmation som for plasser, og betaler badstuens pris med simulert kort eller Voucher (Story 5.2, FR-29). Badstuen holdes ikke av mens gjesten betaler: er den tatt i mellomtiden, blir ingenting belastet, og Review lenker tilbake til Private sauna for samme dato. Bekreftelsen og e-posten nevner badstuen, aldri hvor mange den rommer, og bookinglisten viser badstuens navn i Seats-kolonnen. Med Manage-lenken kan gjesten kansellere en Private sauna fram til 72 timer før start, mot refusjon (hver del tilbake slik den ble betalt: kortdelen til kortet, en Voucher-del som ny Voucher) eller mot en Voucher for hele beløpet, gyldig ett år; badstuens plasser blir ledige med en gang, og bookinglisten viser bookingen som kansellert med tid, årsak og valg (Story 5.3, første del, FR-33). Gjesten kan også flytte en Private sauna til en annen økt fram til 72 timer før start, med samme badstue eller en annen badstue med samme pris; referansen og prisen er de samme, og plassene følger med en gang i begge øktene (Story 5.3, andre del, FR-33). Administrator ser Plasseringen i **bookinglisten** (`https://localhost:8443/admin/bookings`): hver økt har tabellen **Saunas** med badstuene i fyllrekkefølge og hvor mange plasser som telles i hver («7 of 7»), eller «Booked whole · {referanse}», «Blocked» eller «Private sauna only». Tallene kommer fra databasefunksjonen `placement(wid)` gjennom `GET /api/admin/bookings`, og ingen respons utenfor `/api/admin/` viser Plassering (Story 5.4, FR-31). At Plasseringen og hele badstuer holder, er vist på to måter (Story 5.5, FR-32). En modelltest (Hypothesis) kjører tilfeldige rekkefølger av alle bookinghandlinger, også flytting og kansellering av en hel badstue, og sjekker invariantene etter hvert steg. Kappløpstestene C2–C5 og testen på tvers av økter kjører plassbookinger, plassflyttinger og oppgitte plasser mot bookinger av hele badstuer, 100 runder hver gjennom det ekte API-et. Kansellering og flytting av en hel badstue er ikke testet i kappløp, men tar den samme låsen på økten. Mobiloppsettet er levert som reflow (FR-51, 2026-12-02): hver gjeste- og Administrator-side virker fra 320 px bredde uten at siden ruller sidelengs, og e2e-testene kjører axe og rullesjekken på hver tilstand ved 320 × 640. Tabellene i bookinglisten ruller inne i hver sin egen boks, som kan nås med tastaturet. På en telefon (under 600 px bredde, og når vinduet er minst 500 px høyt) står totalen og «Continue booking» på Book seats og Private sauna i en fast handlingslinje nederst i vinduet; siden holder av plass under innholdet, så linja aldri dekker fokus eller tekst (`tests/e2e/test_fr51_action_bar.py`). Under 1024 px bredde (også ved 200 % zoom på en laptop) står «Book seats» og «Book private sauna» rett under logoen på landingssiden, taglinen «A warm escape by the sea» vises bare på laptop, og åpningstider, økter og pris står rett over «Before you come» (`tests/e2e/test_fr51_landing_order.py`). Administrator-sidene er tilpasset telefon (2026-12-03–04): Seats-kolonnen står på linje, lange e-postadresser brytes bare foran «@», og bookinglisten skjuler kansellerte bookinger til Administrator krysser av for «Show cancelled ({n})». Datolinja har en «Today»-lenke, og lenken «Booking list» går tilbake til den siste dagen som ble vist. Hele Administrator-økten bruker ett innslag i nettleserhistorikken, og Caddy sender `Cache-Control: no-store` på `/admin`, så Tilbake etter utlogging aldri viser gjestedata. Status per vurderingskriterium står i [sensorveiledningen](.docs/sensorveiledning-kravsporing.md).
@@ -42,7 +56,7 @@ cd G78-larsen
 docker compose up --build --wait
 ```
 
-Kommandoen bygger og starter de fire tjenestene (Caddy, FastAPI, Next.js og PostgreSQL) og venter til alle er friske. Første gang tar det noen minutter. Åpne så **`https://localhost:8443`**. Bruk `localhost`, ikke `127.0.0.1`: Caddy svarer bare for `localhost`.
+Kommandoen bygger og starter de fire tjenestene (Caddy 2.11, FastAPI, Next.js og PostgreSQL 18; versjonene er festet i `docker-compose.yml` og Dockerfilene) og venter til alle er friske. Første gang tar det noen minutter. Åpne så **`https://localhost:8443`**. Bruk `localhost`, ikke `127.0.0.1`: Caddy svarer bare for `localhost`.
 
 Nettleseren advarer én gang om sertifikatet, fordi det er utstedt av Caddys egen lokale sertifikatutsteder (CA) og ikke av en offentlig. Godta advarselen (i Chrome: «Avansert» og «Fortsett til localhost»), så åpnes landingssiden. Det er ikke nødvendig å gjøre mer.
 
@@ -107,7 +121,7 @@ Docker må kjøre. Testene har to lag:
 - **API-testene** (`tests/`) starter `db`-tjenesten, oppretter databasen `booking_test` på nytt og sender ekte HTTP-forespørsler til en egen backend-prosess mot ekte PostgreSQL. Noen skriver også rett til databasen for å vise at reglene holder utenom API-et (FR-10).
 - **E2e-testene** (`tests/e2e/`) starter hele stakken som et eget compose-prosjekt, `booking_e2e`, på ledige porter (så de aldri kolliderer med stakken på 8000 og 8443), kjører Playwright og axe-core mot den og fjerner den med `down -v` til slutt.
 
-Hele settet (1000 tester: 688 API-tester og 312 e2e-tester) tar 10–15 minutter, mer første gang imagene bygges. Skjermbildene fra 200 %-zoom-testen havner i `test-results/zoom/` (ikke i git). De manuelle tilgjengelighetstestene, med dato, nettleser, utfall og hvilken automatisk test som dekker hver av dem, står i [`tests/manual/core-accessibility.md`](tests/manual/core-accessibility.md).
+Hele settet (1000 tester: 688 API-tester og 312 e2e-tester) tar 10–15 minutter, og opptil en halvtime første gang, når imagene bygges (på en ren klone 2026-12-09: 1000 bestått på 25 minutter). Skjermbildene fra 200 %-zoom-testen havner i `test-results/zoom/` (ikke i git). De manuelle tilgjengelighetstestene, med dato, nettleser, utfall og hvilken automatisk test som dekker hver av dem, står i [`tests/manual/core-accessibility.md`](tests/manual/core-accessibility.md).
 
 `BP_TEST_MUTATE=<navn>` slår av én beskyttelse i databasen (se `MUTATIONS` i `tests/conftest.py`) for å vise at testene da feiler.
 
@@ -266,6 +280,7 @@ frontend/               Next.js (App Router, JavaScript): app/, components/, lib
 tests/                  API-tester mot ekte backend og PostgreSQL
 tests/e2e/              Nettlesertester med Playwright og axe-core mot hele stakken
 tests/manual/           Sjekklisten og resultatene for de manuelle tilgjengelighetstestene (FR-23)
+docs/skjermbilder/      Skjermbildene i denne README-en
 Caddyfile               Proxyen: eneste inngang, ruting og svarhoder
 docker-compose.yml      De fire tjenestene (proxy, backend, frontend, db) med helsesjekker
 Dockerfile              Backend-imaget (frontend/Dockerfile er frontend-imaget)
@@ -274,7 +289,7 @@ ASSETS.md               Register over fonter og bilder med kilde og lisens (DR-3
 .logs/<bruker>/         Sesjonslogger: oppgave, plan, resultat og åpne punkter per økt
 _bmad/, .claude/skills/ BMad Method og prosjektets egne skills for Claude Code
 pyproject.toml, uv.lock Avhengigheter (eneste kilde), låste versjoner og ruff-oppsettet
-.github/                CI (workflows/ci.yml: ruff og API-testene) og PR-malen
+.github/                CI (workflows/ci.yml: ruff, API-testene og e2e-testene) og PR-malen
 ```
 
 ## Plan- og prosessdokumentasjon
