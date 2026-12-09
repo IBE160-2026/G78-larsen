@@ -217,6 +217,15 @@ Microcopy. Brand voice lives in `DESIGN.md`, Brand & Style. Copy is short and co
 |---|---|
 | Subject "Manage your booking: {ref}"; body "Manage your booking", "Booking reference: {ref}", "Date: {long date}", "Session: {HH:MM}–{HH:MM}", "Seats: N", then how it was paid: "Paid with voucher: NOK {part}, valid until {long date}" and "Paid by card: NOK {card}", each only when that part is above zero, so both when both paid; then the change statement, last the Manage link on its own line | Outbox email that the seed sends to a sample Booking that has no Manage link yet. Guests never get it; they get the link in the confirmation email. The voucher date is the last valid date of the Voucher that paid, which a Voucher for Seats given up keeps. No Sauna, Total or Venue block |
 
+**Manage booking wording, accepted by Lisa (2026-11-24, Story 4.1, FR-25)**
+
+| Text | Where |
+|---|---|
+| "Manage booking" | Manage page, the `h1`; the page title is "Manage booking – Saunalöyly" |
+| "You can change this booking until {long date} at {HH:MM}." | Manage page of an active Booking before its Cutoff |
+| "This booking can no longer be changed. Changes are only possible until 12 hours before the session starts." | Manage page after the Cutoff, and the reason for `cutoff_passed`. Lisa 2026-11-24 first had "…, and that was {long date} at {HH:MM}."; she dropped the date on 2026-11-26 because it could be misread. A Private sauna says 72 hours |
+| "This page is not available." | Manage link after the Booking's Session has ended, the same `404 not_found` as an unknown or revoked link (Open Item 21) |
+
 **Move seats wording, accepted by Lisa (2026-11-24, Story 4.2, FR-26)**
 
 | Text | Where |
@@ -735,8 +744,8 @@ The mock's bracketed text and flat image blocks are placeholders, not content. T
 
 19. Manage page after a Voucher: what remains shown if all Seats were given up. Closed by Lisa 2026-11-24 (Story 4.3): the link still opens the Booking and shows it as cancelled (reference, date, session, the Seats given up) with "This booking was cancelled on {long date} at {HH:MM}. You gave up all seats for a voucher, which was sent by email." and no Changes. See the Give up seats wording in Voice and Tone.
 20. Manage page after a Venue cancellation.
-21. Manage page after the end of the Session. FR-25 says the link shows the Booking until then, and the page after that is undecided. It may simply be "This page is not available."
-22. Wording of the reason shown after the Cutoff.
+21. Manage page after the end of the Session. FR-25 says the link shows the Booking until then, and the page after that is undecided. It may simply be "This page is not available." Closed by Lisa 2026-11-24 (Story 4.1): after the Session has ended the link shows "This page is not available.", with the same `404 not_found` as an unknown link. See the Manage booking wording in Voice and Tone.
+22. Wording of the reason shown after the Cutoff. Closed by Lisa 2026-11-24 (Story 4.1), changed 2026-11-26: "This booking can no longer be changed. Changes are only possible until 12 hours before the session starts." (72 hours for a Private sauna). See the Manage booking wording in Voice and Tone.
 23. A Voucher that covers the whole total, where "Pay NOK 0" needs other wording. Closed by Lisa 2026-11-24 (Story 4.4): Pay says "Book with voucher" and the payment note is left out when no card part is paid. See the Pay with a voucher wording in Voice and Tone.
 24. A resend refused by the rate limit. FR-34 requires the same response for match and no match, so check how the two fit together.
 25. Remedy page after the choice or after 30 days. Depends on FR-42 in §4.13.

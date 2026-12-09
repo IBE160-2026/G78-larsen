@@ -278,6 +278,7 @@ flowchart LR
 ### AD-21: The slice is reshaped, never loosened [ADOPTED]
 
 - **Binds:** the first skeleton story; `tests/`
+- **As built (2026-12-09):** `epics.md` splits the skeleton story in two. Story 1.1 moves the slice to the layered backend, the migration runner, the `/api` paths, server sessions and Seats 1–10; Story 1.2 adds the compose stack. The rule binds both, and the split is accepted: each story kept every slice test green with its assertions unchanged.
 - **Prevents:** the FR-10 proof turning red and being "fixed" by weakening a rule.
 - **Rule:** the first skeleton story moves the slice to this spine:
   - the `/api` paths;
@@ -468,8 +469,8 @@ flowchart LR
 | uvicorn | 0.54.0 |
 | argon2-cffi | 25.1.0 |
 | pytest | 9.2.0 |
-| hypothesis | 6.170.15 (latest on 2026-11-19; pinned in `uv.lock` when added) |
-| pytest-playwright / playwright | 0.10.0 / 1.64.1 (1.65.2 out on 2026-11-19; take it when the lockfile is next updated) |
+| hypothesis | 6.170.22 (6.170.15 was latest on 2026-11-19; `uv.lock` pinned 6.170.22 when it was added, checked 2026-12-09) |
+| pytest-playwright / playwright | 0.10.0 / 1.65.2 (taken when the lockfile was updated; checked against `uv.lock` 2026-12-09) |
 | Backend image | `python:3.12-slim`, with uv copied from `ghcr.io/astral-sh/uv:0.12.24` (0.13.9 out on 2026-11-19; move together with `uv_build` when the lockfile is next updated) |
 | Caddy (Docker image `caddy:2.11`) | 2.11.9 |
 | Node.js (frontend image `node:24-alpine`) | 24 LTS or 26 LTS (Next.js needs ≥ 20.9) |
