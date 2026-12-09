@@ -19,6 +19,8 @@ Tatt 2026-12-09 fra en ren klone av `main`, startet med `docker compose up --bui
 | Landingssiden | Book seats: to plasser, med «2 seats left» kl. 17:30 |
 |---|---|
 | ![Landingssiden](docs/skjermbilder/landing.png) | ![Book seats](docs/skjermbilder/book-seats.png) |
+| **Landingssiden: «Before you come»** | **Landingssiden: badstuene med størrelse og pris** |
+| ![Before you come](docs/skjermbilder/before-you-come.png) | ![Badstuene](docs/skjermbilder/badstuene.png) |
 | **Private sauna: badstuene for en dato** | **Bookinglisten for Administrator, med Plasseringen per badstue** |
 | ![Private sauna](docs/skjermbilder/private-sauna.png) | ![Bookinglisten](docs/skjermbilder/booking-list.png) |
 | **Outbox: bekreftelses-e-posten slik den ble sendt** | **Landingssiden på en telefon (390 px)** |
