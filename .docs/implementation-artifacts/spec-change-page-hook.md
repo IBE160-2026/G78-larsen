@@ -57,6 +57,7 @@ context: []
 - [ ] `frontend/components/GiveUpSeats.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onLoaded` as MoveSeats; `onReset` clears Seats.
 - [ ] `frontend/components/CancelPrivateSauna.js` -- use the hook with `reloadCodes: ['booking_cancelled']`; `onReset` clears the remedy.
 - [ ] Update each page's header comment to point at the hook for the shared rules instead of repeating them.
+- [ ] `.docs/sensorveiledning-kravsporing.md` (row 1) and `.docs/implementation-artifacts/sprint-status.yaml` (`epic-5-retro-item-2-…`) -- in the same PR: row 1 states F2 is done as debt with no behaviour change; the item gets `status: done` with the PR number -- the decision "no more features before delivery" (row 1, Lisa 2026-12-09) covers features, not debt, and the docs must show F2 is handled. If the PR cannot be merged by Fri 11 December 2026 (after that only bug fixes go in), instead make a docs-only PR: row 1 states F2 is deferred past delivery, as the retro allows; the item stays `open` with that note.
 
 **Acceptance Criteria:**
 - Given the four pages, when searching them for `changeKey(`, `dropChangeKey(`, `new AbortController` around `/api/manage/{reference}` and the refusal counter `prev?.n`, then each appears only in `useChangeStep.js`.
