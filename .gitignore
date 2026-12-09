@@ -63,6 +63,9 @@ Thumbs.db
 # Test switches (AD-14): the example is committed, the real file is not
 config/test-switches.toml
 
+# Caddy's local root certificate, copied out of the container as README "Kom i gang" shows
+root.crt
+
 # Shared text copied from content/ by frontend/scripts/run-next.mjs (AD-17)
 frontend/content/
 
