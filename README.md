@@ -121,7 +121,7 @@ Docker må kjøre. Testene har to lag:
 - **API-testene** (`tests/`) starter `db`-tjenesten, oppretter databasen `booking_test` på nytt og sender ekte HTTP-forespørsler til en egen backend-prosess mot ekte PostgreSQL. Noen skriver også rett til databasen for å vise at reglene holder utenom API-et (FR-10).
 - **E2e-testene** (`tests/e2e/`) starter hele stakken som et eget compose-prosjekt, `booking_e2e`, på ledige porter (så de aldri kolliderer med stakken på 8000 og 8443), kjører Playwright og axe-core mot den og fjerner den med `down -v` til slutt.
 
-Hele settet (1000 tester: 688 API-tester og 312 e2e-tester) tar 10–15 minutter, og opptil en halvtime første gang, når imagene bygges (på en ren klone 2026-12-09: 1000 bestått på 25 minutter). Skjermbildene fra 200 %-zoom-testen havner i `test-results/zoom/` (ikke i git). De manuelle tilgjengelighetstestene, med dato, nettleser, utfall og hvilken automatisk test som dekker hver av dem, står i [`tests/manual/core-accessibility.md`](tests/manual/core-accessibility.md).
+Hele settet (1000 tester: 688 API-tester og 312 e2e-tester) tar 10–15 minutter, og opptil en halvtime første gang, når imagene bygges (på en ren klone 2026-12-09: 1000 bestått på 25 minutter). Skjermbildene fra 200 %-zoom-testen havner i `test-results/zoom/` (ikke i git). De manuelle tilgjengelighetstestene, med dato, nettleser, utfall og hvilken automatisk test som dekker hver av dem, står i [`tests/manual/core-accessibility.md`](tests/manual/core-accessibility.md). Sjekklisten for den manuelle røyktesten av alle flytene i frysen, med dato og utfall, står i [`tests/manual/smoke-pass-freeze.md`](tests/manual/smoke-pass-freeze.md).
 
 `BP_TEST_MUTATE=<navn>` slår av én beskyttelse i databasen (se `MUTATIONS` i `tests/conftest.py`) for å vise at testene da feiler.
 
@@ -279,7 +279,7 @@ config/                 Eksempel på testbryterfil (den ekte filen committes ikk
 frontend/               Next.js (App Router, JavaScript): app/, components/, lib/, public/ (fonter og bilder)
 tests/                  API-tester mot ekte backend og PostgreSQL
 tests/e2e/              Nettlesertester med Playwright og axe-core mot hele stakken
-tests/manual/           Sjekklisten og resultatene for de manuelle tilgjengelighetstestene (FR-23)
+tests/manual/           Sjekklistene og resultatene for de manuelle testene: tilgjengelighet (FR-23) og røyktesten i frysen
 docs/skjermbilder/      Skjermbildene i denne README-en
 Caddyfile               Proxyen: eneste inngang, ruting og svarhoder
 docker-compose.yml      De fire tjenestene (proxy, backend, frontend, db) med helsesjekker
