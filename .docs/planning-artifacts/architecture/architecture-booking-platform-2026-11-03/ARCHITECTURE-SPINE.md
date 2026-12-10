@@ -7,7 +7,7 @@ paradigm: 'Layered (api → services → db) around a database-enforced invarian
 scope: 'v1 as planned: the Core in full (PRD §4.1–4.6) plus If-time 1–3 in that order (PRD §10.1, 2026-11-19): HTTPS (§4.7), Change Seats or take a Voucher (§4.8) and Whole-sauna booking (§4.9). Later phases only where a choice made now would otherwise force a rewrite (PRD §10.3)'
 status: final
 created: '2026-11-03'
-updated: '2026-11-19'
+updated: '2026-12-09'
 binds: [FR-1..FR-33, NFR-1..NFR-11, DR-1..DR-5; shape-only for FR-34..FR-42]
 sources:
   - .docs/planning-artifacts/prds/prd-booking-platform-2026-10-29/prd.md

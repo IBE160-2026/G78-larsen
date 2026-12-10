@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-19-2026 22:10
-last_updated: 12-09-2026 09:30
+last_updated: 12-10-2026 08:56
 project: Booking platform
 project_key: NOKEY
 tracking_system: file-system
@@ -103,7 +103,7 @@ action_items:
     action: "Reconcile the spine: AD-21 split into Story 1.1 and 1.2, Hypothesis 6.170.22
       in the stack table (F5, F6)"
     owner: "Lisa"
-    status: open
+    status: done  # 2026-12-09: AD-21 "As built" note and hypothesis 6.170.22 in the stack table (5b9bdb2, PR #66)
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-6-triage-deferred-work-md-and-issues-md-be"
     epic: 5
