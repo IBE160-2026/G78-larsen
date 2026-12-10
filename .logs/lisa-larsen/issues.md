@@ -369,3 +369,4 @@
 - [ ] 2026-12-09 [ren-klone-sjekk](908-2026-12-09-14-43-54-ren-klone-sjekk.md) — ny klone-sjekk av `main` etter siste PR, før man 14.12 kl. 12:00
 - [ ] 2026-12-09 [hemmelighetssjekk](907-2026-12-09-16-06-35-hemmelighetssjekk.md) — valgfritt: full gitleaks-skanning av historikken (eget søk fant ingen hemmeligheter, men dekker bare de vanligste mønstrene); krever at Lisa tillater `docker run` av imaget eller installerer gitleaks
 - [ ] 2026-12-09 [innleveringsfrist](909-2026-12-09-14-04-16-innleveringsfrist.md) — sett en tag (for eksempel `innlevering`) på `main` når frysen er ferdig man 14.12, så det leverte er merket
+- [ ] 2026-12-10 [sensorveiledning-gjenstaar](902-2026-12-10-09-33-52-sensorveiledning-gjenstaar.md) — oppdater tallene i rad 1 og 3 i sensorveiledningen (PR-er, sesjonslogger, tester) etter klone-sjekken i frysen
