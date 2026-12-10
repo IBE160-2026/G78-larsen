@@ -371,3 +371,4 @@
 - [ ] 2026-12-09 [innleveringsfrist](909-2026-12-09-14-04-16-innleveringsfrist.md) — sett en tag (for eksempel `innlevering`) på `main` når frysen er ferdig man 14.12, så det leverte er merket
 - [ ] 2026-12-10 [sensorveiledning-gjenstaar](902-2026-12-10-09-33-52-sensorveiledning-gjenstaar.md) — oppdater tallene i rad 1 og 3 i sensorveiledningen (PR-er, sesjonslogger, tester) etter klone-sjekken i frysen
 - [ ] 2026-12-10 [sensorveiledning-gjenstaar](902-2026-12-10-09-33-52-sensorveiledning-gjenstaar.md) — manuell testing i frysen: Lisa tester flytene for hånd på `main` før man 14.12 kl. 12:00 (sensorveiledningen rad 3); feil som blir funnet, rettes via PR med grønn CI
+- [ ] 2026-12-10 [manuell-testrunde](901-2026-12-10-09-42-22-manuell-testrunde.md) — lenk `tests/manual/smoke-pass-freeze.md` fra sensorveiledningen rad 3 når tallene oppdateres etter klone-sjekken
