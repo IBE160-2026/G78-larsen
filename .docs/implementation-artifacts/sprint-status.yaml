@@ -29,7 +29,7 @@
 # - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
 # - Retrospective appends its action items to action_items; the status view surfaces open ones
 generated: 11-19-2026 22:10
-last_updated: 12-10-2026 08:56
+last_updated: 12-10-2026 09:08
 project: Booking platform
 project_key: NOKEY
 tracking_system: file-system
@@ -96,7 +96,7 @@ action_items:
     action: "Ask an IBE160-2026 org admin for branch protection on main: PR and green
       CI required (F3)"
     owner: "Lisa"
-    status: open
+    status: done  # 2026-12-10: closed as not applicable (Lisa); main is guarded by .githooks/ and the PR + green CI rule in CLAUDE.md
     ref: ".docs/implementation-artifacts/epic-1-5-retro-2026-12-04.md"
   - id: "epic-5-retro-item-5-reconcile-the-spine-ad-21-split-into-sto"
     epic: 5
