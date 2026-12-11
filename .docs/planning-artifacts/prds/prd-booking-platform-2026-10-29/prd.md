@@ -2,7 +2,7 @@
 title: "Saunalöyly Booking Platform"
 status: final
 created: 2026-10-29
-updated: 2026-11-19
+updated: 2026-12-11
 ---
 
 # PRD: Saunalöyly Booking Platform
@@ -196,7 +196,7 @@ For the chosen date and number of Seats, a Guest sees every bookable Window with
 **Consequences (testable):**
 - Seats left equals Seat capacity minus Seats booked (FR-10), and matches the Administrator's booking list (FR-16).
 - A Window with fewer Seats left than the Guest chose is shown as unavailable and cannot be selected. A text label such as "1 seat left" says so; colour alone never does.
-- If no Window on the date has room, the page offers up to three of the nearest Windows that do, the same day first, then the following days within the Booking horizon `[ASSUMPTION: same day first, then the following days, at most three]`.
+- If no Window on the date has room, the page offers up to three of the nearest Windows that do, the same day first, then the following days within the Booking horizon.
 - A Window whose Booking deadline has passed is not offered.
 - No countdown, "people viewing" count, padded number or other urgency cue appears. Any text about scarcity states the true current Seats left.
 - The total is shown once, not per Window, for the chosen number and visible for the chosen Window. This holds while the price is the same in every Window, and must change if per-Window prices arrive.
@@ -221,7 +221,7 @@ The Seat booking flow never asks the Guest to choose a Sauna and never shows whi
 A Guest can enter a name and an email, and review the Booking before paying. Realizes UJ-1.
 
 **Consequences (testable):**
-- The name is free text of 1–100 characters, and the email is a valid address of at most 254 characters `[ASSUMPTION: text limits]`. Nothing else is asked.
+- The name is free text of 1–100 characters, and the email is a valid address of at most 254 characters. Nothing else is asked.
 - Details and Review are two separate pages. Before the pay button, on Review, the Guest sees:
   - the Window, the number of Seats, and the total price in NOK including VAT;
   - the Guest's name and email;
@@ -334,7 +334,7 @@ An Administrator can sign in with email and password, and sign out. Nobody else 
 - A seeded Administrator account exists, and the README documents its login (DR-2).
 - Administrator accounts are created, and their passwords changed, only through the seed or a documented command. Both apply FR-19, so PW-1 to PW-3 can be tested on Administrator accounts in the Core. The API never returns a password.
 - A wrong email and a wrong password give the same message (brief test PW-5).
-- After 5 failed sign-ins in a row for the same email, further attempts for that email are refused for 15 minutes, also with the correct password. A successful sign-in resets the count (PW-6) `[ASSUMPTION: 5 attempts and 15 minutes are starting values the architecture may adjust; NIST SP 800-63B-4 allows at most 100 consecutive failures]`.
+- After 5 failed sign-ins in a row for the same email, further attempts for that email are refused for 15 minutes, also with the correct password. A successful sign-in resets the count (PW-6).
 - The count applies to any email, known or not, and the refusal gives the same message as a wrong password, so the throttling does not reveal whether an account exists (PW-5, PW-6).
 - After sign-out, the session no longer grants access.
 
@@ -427,7 +427,7 @@ The platform stores only the personal data a Booking needs, and a privacy notice
 Guests and the Administrator can use every Core page on a laptop screen, in the look described in §6.
 
 **Consequences (testable):**
-- Every Core page works without horizontal scrolling at 1366×768 and 1920×1080 `[ASSUMPTION: these two sizes define "laptop screen"]`.
+- Every Core page works without horizontal scrolling at 1366×768 and 1920×1080.
 - Every Core page also works without horizontal scrolling at window widths from 1024 px, which covers a laptop with display scaling.
 - All styling comes from one stylesheet. The fonts are the self-hosted, OFL-licensed files listed in the asset register (DR-3).
 - Error and sold-out messages state what happened and what the Guest can do next. "Sold out" is shown as information about availability, with alternatives, not as an error.
@@ -491,7 +491,7 @@ Before the Cutoff, a Guest can move some or all Seats of a Seat booking to anoth
 Before the Cutoff, a Guest can give up some or all Seats and receive a Voucher. Realizes UJ-4.
 
 **Consequences (testable):**
-- The Voucher is worth the price paid for the Seats given up `[ASSUMPTION: the Voucher equals the price paid]`.
+- The Voucher is worth the price paid for the Seats given up.
 - The Voucher's code, value and expiry date, one year after issue, are in the Change's confirmation email (Outbox), so the Change sends one email. The result page shows that email (FR-17).
 - The freed Seats count in Seats left at once.
 - No money is refunded.
@@ -500,7 +500,7 @@ Before the Cutoff, a Guest can give up some or all Seats and receive a Voucher. 
 A Guest can use a Voucher code to pay for a later Booking. Realizes UJ-4.
 
 **Consequences (testable):**
-- A Voucher can pay for all or part of a Booking, and the rest is paid by Simulated payment `[ASSUMPTION: partial use and combination work as for Gift cards]`. Any remaining value stays on the Voucher until it expires.
+- A Voucher can pay for all or part of a Booking, and the rest is paid by Simulated payment. Any remaining value stays on the Voucher until it expires.
 - An expired, used-up or unknown code is refused with the same message. A Voucher is never paid out in money.
 - Two simultaneous uses of one Voucher never spend more than its value.
 - When a Booking paid partly with a Voucher is cancelled and the Guest chooses a refund, each part goes back the way it was paid: the money part as a Simulated refund, and the Voucher part as a new Voucher with the earliest expiry date of the Vouchers used, but never less than 30 days after the cancellation.
@@ -582,7 +582,7 @@ Before its Cutoff (72 hours), a Guest with the Manage link can cancel a Whole-sa
 
 **Consequences (testable):**
 - On cancellation, the Guest chooses a Simulated refund or a Voucher for the full price paid, valid for one year, also when part was paid with a Voucher. Capacity is restored, and the Administrator sees the cancellation.
-- A move to a Window where the Sauna is not available whole (FR-29) is rejected, and the original Booking is untouched `[ASSUMPTION: a move keeps the same Sauna unless the Guest picks another one that is available]`.
+- A move to a Window where the Sauna is not available whole (FR-29) is rejected, and the original Booking is untouched.
 - A move to a Sauna with a different price is refused with the reason, and the Guest can cancel and book again.
 - Every cancellation or move sends a confirmation email (§7).
 - After the Cutoff, every Change is refused with an explanation.
@@ -619,12 +619,12 @@ v1 is built so that these are extensions, not rewrites. That readiness costs no 
 ## 5. Cross-Cutting Requirements
 - **NFR-1 Runs locally.** A fresh clone runs from the README alone on a laptop. It needs no keys, paid accounts or external services at run time; the first build downloads public images and packages. The examiner installs Python with uv, Node.js and Docker, and nothing else (Lisa, 2026-10-30; confirmed with the change to PostgreSQL on 2026-11-03). The browser tests use a Chromium that Playwright downloads through uv. Docker runs the whole platform (the PostgreSQL data store, the backend, the frontend and the Caddy proxy) with one command from the README (§12 Q4, architecture AD-27). One more command runs all tests, after two one-time preparation commands; the tests use uv, Node.js and Docker, and development uses uv and Node.js.
 - **NFR-2 One API, and the server decides.** The website talks to the booking platform only through one API. The platform enforces every rule in this PRD, whatever the website does. Other websites are not supported, but the API is kept clean so that support can be added later.
-- **NFR-3 Venue time.** All Windows, Booking deadlines, Cutoffs, Release times and Send times are in Venue time, including on the days when daylight saving time starts or ends `[ASSUMPTION: a Window keeps its local clock times across the change]`. Offsets (Booking horizon, Booking deadline, Cutoffs, Send time, Hold length and the 45-minute limit) are elapsed time from the Window's start or end. The Release time is a clock time on the date the Window starts. A Window belongs to the date it starts. A Window that would start or end in a skipped or repeated hour is refused.
+- **NFR-3 Venue time.** All Windows, Booking deadlines, Cutoffs, Release times and Send times are in Venue time, including on the days when daylight saving time starts or ends. Offsets (Booking horizon, Booking deadline, Cutoffs, Send time, Hold length and the 45-minute limit) are elapsed time from the Window's start or end. The Release time is a clock time on the date the Window starts. A Window belongs to the date it starts. A Window that would start or end in a skipped or repeated hour is refused.
 - **NFR-4 Money.** Prices are in NOK including VAT and come from seed data in the Core. A Booking keeps the price it was paid at.
 - **NFR-5 English.** The website and the emails are in English only.
 - **NFR-6 Test depth.** Each story includes its tests as part of being done. Concurrency, capacity, validation and SC1 are tested in depth; other features are tested for breadth (Lisa, 2026-10-30). Concurrency tests run in parallel against the same kind of data store the platform uses, never against a mock. All tests run with one command.
 - **NFR-7 No performance promise.** v1 states no throughput or latency target.
-- **NFR-8 Dependencies.** At the freeze, dependencies are current, and a dependency audit reports no known critical vulnerability `[ASSUMPTION: an audit tool is run at the freeze]`.
+- **NFR-8 Dependencies.** At the freeze, dependencies are current, and a dependency audit reports no known critical vulnerability.
 - **NFR-9 Honest interface.** The interface has no dark patterns anywhere: no countdown timers, false scarcity, pre-ticked options or hidden fees (markedsføringsloven § 7; forskrift om urimelig handelspraksis § 1 nr. 7).
 - **NFR-10 Real data.** Windows, Capacity, prices, Bookings and the Outbox are stored in the data store and survive a restart. Nothing the product shows is faked (Lisa, brainstorm 2026-10-27: "the database tables cannot be fake").
 - **NFR-11 Time rules are checked, not scheduled.** The Release time, Booking deadline, Hold expiry, Cutoff and the 30-day remedy limit are conditions, evaluated against the data store's clock when a request is handled and after its lock is taken. No request relies on a timer having fired. Effects that need a timed action, such as counting Seats again at the Release time or making the default refund after 30 days without a choice, are caught up at the next start and by the next request that reads the affected Window or remedy, so a platform that was off at the time still reaches the right state. The platform runs no background job for this in v1. Tests control the clock and never wait in real time (Lisa, 2026-10-30).
@@ -844,19 +844,12 @@ The relative order of items 4 to 6 is the brainstorm's proposal `[ASSUMPTION: or
 - §2.3: protagonist names are placeholders.
 - §3: reception staff use the Administrator Booking list, and v1 has no check-in marking.
 - FR-1: content of the "Before you come" section, apart from the two towels and the bathing rules.
-- FR-3: the nearest Windows with room come from the same day first, then the following days, at most three.
-- FR-5: names are 1–100 characters, and emails at most 254.
 - FR-8: the confirmation page is tied to the paying browser session.
 - FR-8: the Core confirmation has no Manage link.
 - FR-11: 100 race repetitions per test run.
 - FR-13: the seed generates Windows from the run date.
-- FR-15: the sign-in throttling thresholds (5 failed attempts, 15 minutes) are starting values, and the architecture may adjust them.
 - FR-16: the booking list is grouped by date and Window, with totals.
-- FR-22: "laptop screen" means 1366×768 and 1920×1080.
 - §4.8: moving Seats is built before the Voucher.
-- FR-27: a Voucher is worth the price paid for the Seats given up.
-- FR-28: Vouchers can be used in part and combined with payment, as Gift cards can.
-- FR-33: a move keeps the same Sauna unless the Guest picks another available one.
 - FR-34: the resend limit is 5 per hour per email address and per source address.
 - FR-35: Holds per source address are limited; the architecture sets the limit.
 - FR-37: Guests sign in by email.
@@ -873,7 +866,5 @@ The relative order of items 4 to 6 is the brainstorm's proposal `[ASSUMPTION: or
 - FR-48: H14 as in the brief, widened to every way a Sauna becomes open.
 - FR-48: H15 as in the brief.
 - FR-49: H11 as recommended.
-- NFR-3: Windows keep their local clock times across daylight-saving changes.
-- NFR-8: a dependency audit is run at the freeze.
 - §9: no waiting list.
 - §10.1: the order of If-time items 4 to 6.

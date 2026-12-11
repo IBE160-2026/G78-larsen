@@ -462,6 +462,15 @@ On 2026-11-19 these dates and names were taken out of the FR text (PRD §4 and `
 | FR-28 | A returned Voucher keeps the earliest expiry of the Vouchers used, but never less than 30 days after the cancellation (replaces the assumption) | Lisa | 2026-11-19 |
 | FR-33 | A move to a Sauna with a different price is refused with the reason, and the Guest can cancel and book again | Lisa | 2026-10-30 |
 | FR-33 | The Voucher choice covers the full price paid and is valid for one year, also when part was paid with a Voucher | Lisa | 2026-11-19 |
+| FR-3 | If no Window on the date has room, the nearest Windows with room come from the same day first, then the following days, at most three (replaces the assumption) | Lisa | 2026-12-11 |
+| FR-5 | The name is 1–100 characters, and the email at most 254 characters (replaces the assumption) | Lisa | 2026-12-11 |
+| FR-15 | Sign-in is refused for 15 minutes after 5 failed attempts; these are the final values, not starting values (replaces the assumption) | Lisa | 2026-12-11 |
+| FR-22 | "Laptop screen" means 1366×768 and 1920×1080 (replaces the assumption) | Lisa | 2026-12-11 |
+| FR-27 | A Voucher is worth the price paid for the Seats given up (replaces the assumption) | Lisa | 2026-12-11 |
+| FR-28 | A Voucher can be used in part and combined with Simulated payment (replaces the assumption) | Lisa | 2026-12-11 |
+| FR-33 | A move keeps the same Sauna unless the Guest picks another one (replaces the assumption) | Lisa | 2026-12-11 |
+| NFR-3 | A Window keeps its local clock times when daylight saving time starts or ends (replaces the assumption) | Lisa | 2026-12-11 |
+| NFR-8 | Dependencies are checked for vulnerabilities at the code freeze (replaces the assumption) | Lisa | 2026-12-11 |
 | NFR-1 | Docker runs the whole platform (data store, backend, frontend, Caddy proxy) with one command, and one more command runs all tests (replaces the assumption; architecture AD-17, AD-27, following `technology.md`) | Lisa | 2026-11-19 |
 | §4.7 | HTTPS ends at the Caddy proxy; behind it, traffic stays on the machine's internal network (architecture AD-27). FR-24's local test checks that a plain-HTTP request carrying the cookie is only redirected | Lisa | 2026-11-19 |
 | NFR-1 | Run-time services only: the first build downloads public images and packages; Playwright's Chromium comes through uv; two one-time preparation commands come before the test command | Lisa | 2026-11-19 |
