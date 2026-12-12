@@ -266,6 +266,7 @@ Slik beskyttes dataene i denne versjonen (FR-21). Det stemmer med personvernerkl
 - **En Voucher kan fornyes**: plasser som er betalt med en Voucher, kan gis opp (FR-27) mot en ny Voucher for hele verdien, gyldig ett år fra da. Slik kan en Voucher som snart går ut, holdes i live ved å booke og gi opp plasser. Regelen burde latt den delen beholde den brukte Voucherens utløpsdato; det rakk vi ikke å rette før levering.
 - **Ingen CSP fra Caddy**: Caddy sender `Strict-Transport-Security`, og `X-Robots-Tag` og `Referrer-Policy` på Manage-sidene, men ikke `Content-Security-Policy`, `X-Content-Type-Options: nosniff` eller beskyttelse mot innramming (AD-27 har dem ikke). Siden laster ingenting fra tredjeparter, men nettleseren håndhever det ikke.
 - **Mange innlogginger samtidig**: Argon2id-sjekken av passordet (64 MiB) kjører inne i databasetransaksjonen, så en storm av innloggingsforsøk kan bruke opp tilkoblingene til databasen en stund. Sperren etter 5 feil per e-post begrenser det for én adresse, ikke for mange.
+- **Administrator-økten avsluttes ikke når siden forlates**: Administrator-økten varer til Sign out eller 8 timer uten aktivitet. Den avsluttes ikke av at fanen eller nettleseren lukkes, så på en delt maskin må man logge ut. Dette ønskes endret, men først etter eksamen.
 - **Back på Terms og Privacy i eldre nettlesere**: uten Navigation API (eldre Firefox og Safari) går Back-lenken tilbake i historikken også når siden ble nådd med nettleserens tilbake/frem-knapp.
 
 ## Mappestruktur
