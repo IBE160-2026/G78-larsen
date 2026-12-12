@@ -34,7 +34,7 @@ checked_against:
 | Input | Point (short quote) | Origin | Status | PRD / addendum location | Note |
 |---|---|---|---|---|---|
 | I-L14 | "One person, 27.10.2026 to 15.12.2026 … teacher rates the schedule risk as high" | source | captured | PRD L33, §8.2 L810, §10.1 NOTE L853 | |
-| I-L15 | "Two other exams … 16.11.2026 and 08.12.2026" | user | captured | §8.2 L810 | |
+| I-L15 | [personal information removed 2026-12-11] | user | removed | — | |
 | I-L16 | "Claude tokens and long-running tasks are a real limit" | user | captured | §8.2 L811 | |
 | I-L17 | "Frontend/design and extensive testing are the likeliest overruns" | user | captured (as a constraint) | §8.2 L811; SM-C1, SM-C4 L876-879 | The constraint is stated, but Core frontend scope grew past the brainstorm's mitigation (see Gap 5). |
 | I-L18 | "Planning (PRD and architecture) takes 7-8 days of the first 12; coding starts after, as tokens allow" | user | captured | §8.2 L812 | "as tokens allow" dropped; harmless. |
@@ -138,10 +138,10 @@ Lines that repeat an intent point refer to Table A.
 | M-L21 | "kjernen kan booke atomært i én transaksjon uten 10-minutters hold" | coach | captured | §4.2 L199 | Confirmed by M-L22. |
 | M-L22 | "(decision by user) 10-minutters hold utsettes … booker atomært i én transaksjon" | user | captured | §4.2 L199, §4.11, Add G L241 | |
 | M-L23 | technique started | process | n/a | — | |
-| M-L24 | "to andre fag med eksamener konkurrerer om tiden" | user | captured | §8.2 L810 | The mitigation (build windows around the exams) is only in Add I L278. |
+| M-L24 | "andre forpliktelser konkurrerer om tiden" | user | captured | §8.2 L810 | The mitigation (build windows) is only in Add I L278. |
 | M-L25 | "tokens/kvote går tom" | user | captured | §8.2 L811 | |
 | M-L26 | "Walking skeleton først … hold hver story liten … siste uke til buffer/README/test" | coach | captured (addendum); freeze untagged | Add I L275, L280; §8.2 L813 | = I-L46, I-L49. |
-| M-L27 | "Eksamensdatoer … 16.11.2026 og 08.12.2026" | user | captured | §8.2 L810 | |
+| M-L27 | [personal information removed 2026-12-11] | user | removed | — | |
 | M-L28 | "Tre byggevinduer … planlegging … må komprimeres i første vindu" | coach | captured (addendum) | Add I L278 | |
 | M-L29 | "(decision by user) Planlegging (PRD + arkitektur) 7-8 dager av første 12" | user | captured | §8.2 L812 | |
 | M-L30 | "PRD avledet fra briefen og avgrenset til kjernen, arkitektur bare beslutninger som må være konsistente …, epics/stories kun for kjernen; mål: kode kan starte ca. dag 8" | coach | partially captured: PRD part superseded by decision (PM-L13, PM-L15); architecture and epics part **missing** | — | = I-L44. Gap 1. |

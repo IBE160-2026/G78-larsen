@@ -705,11 +705,11 @@ The part-1 assessment criteria map to this PRD as follows:
 | Repository tidiness (5 %) | DR-3, DR-5 |
 
 ### 8.2 Constraints
-- One person builds it, from 27 October to 15 December 2026, alongside two other exams on 16 November and 8 December.
+- One person builds it, from 27 October to 15 December 2026.
 - Claude tokens and long-running tasks are a real limit. Frontend, design and extensive testing are the likeliest overruns.
 - Planning (PRD and architecture) takes 7–8 of the first 12 days.
-- Building may run to 4 December. 5–7 December is exam reading before the 8 December exam (Lisa, 2026-11-01).
-- The feature cutoff is Friday 11 December: the last pull request is merged and `main` is green. 9–11 December is buffer after the exam, with no committed stories.
+- Building may run to 4 December. 5–8 December is set aside, with no building (Lisa, 2026-11-01).
+- The feature cutoff is Friday 11 December: the last pull request is merged and `main` is green. 9–11 December is buffer, with no committed stories.
 - 12–15 December is a freeze for the README, the AI-use documentation and the final checks: clean-clone run, dependency audit, secrets scan, asset register and the list of what is not delivered. Only documentation and fixes for failing tests are accepted. Each story already includes its tests (NFR-6). Decided by Lisa on 2026-11-01; see `backcasting-2026-11-01.md`.
 - The backend is Python and the frontend JavaScript; the frameworks are an architecture decision. No paid services are used. The README already uses uv, so the architecture either keeps it or replaces it on purpose.
 
@@ -760,7 +760,7 @@ The relative order of items 4 to 6 is the brainstorm's proposal `[ASSUMPTION: or
 
 *Decided by Lisa on 2026-11-19, after the teacher's feedback on the PRD (§4.1):* items 1 to 3 are planned with epics and stories and kept in this order. *Changed by Lisa later on 2026-11-19, following the teacher's advice to test along the way and to stay involved:* the website is built interactively, one story at a time with `bmad-build`, with Lisa taking part in and reviewing each story, instead of autonomously with a `/goal` command. Moving §4.9 before HTTPS was considered and not chosen, because FR-33 needs the Manage link and Voucher from §4.8, and HTTPS should be in place before Manage links are sent. §4.9 is planned instead, so the domain logic is built. The planned v1 is therefore the Core plus If-time items 1 to 3, and the Core plus HTTPS is the floor.
 
-`[NOTE FOR PM]` The Core is deliberately narrower than the teacher's suggested minimum, which was SC1 to SC4 with an Administrator view. The teacher rated time and scope a high risk, and two other exams fall inside the build period. Vouchers stay in v1 (If time 2), although the teacher suggested Step 2, because changing Seats depends on them.
+`[NOTE FOR PM]` The Core is deliberately narrower than the teacher's suggested minimum, which was SC1 to SC4 with an Administrator view. The teacher rated time and scope a high risk. Vouchers stay in v1 (If time 2), although the teacher suggested Step 2, because changing Seats depends on them.
 
 ### 10.2 Out of scope for v1
 - **Step 2, in this order:** Gift cards (§4.14), then Door codes with the optional Gradual opening (§4.15), then the mobile layout (§4.16).
