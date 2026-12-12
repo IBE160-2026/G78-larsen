@@ -234,3 +234,7 @@
   summary: Add a committed e2e test that delays the `/api/windows?date=` read in the page and checks that "Choose a session" focuses a Session radio, so no test can go back to waiting for `.session-rows`.
   evidence: F8's proof was a temporary test (old wait → `FIELDSET#sessions` in 2 of 3 runs, `sessions_read` → radio in 3 of 3); nothing in the suite now fails if a new test uses the racy wait.
   status: not done before delivery (F9 triage 2026-12-09): a known internal test or design gap with no effect on what the examiner runs; kept here, not in the README.
+
+- source_spec: `.docs/implementation-artifacts/spec-fr-22-e2e-back-from-terms.md`
+  summary: `test_fr23_keyboard_and_zoom.py` types into `#name` on Details right after a client navigation without waiting for FocusMover's h1 focus, the same race fixed in FR-22's Back test.
+  evidence: Book seats -> Details is a client navigation; the test waits only for the URL and `#name`, so a late h1 focus can take focus before `keyboard.type`.

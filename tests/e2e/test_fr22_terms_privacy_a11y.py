@@ -159,6 +159,16 @@ def test_tab_order_on_privacy(page: Page, base_url):
     assert a11y.tab_order(page, 3) == [("link", "Back"), ("link", "datatilsynet.no"), ("link", "Saunalöyly")]
 
 
+def _wait_for_h1_focus(page: Page, text: str) -> None:
+    """After a client navigation FocusMover moves focus to the new page's h1 in an effect, which can run after the
+    URL has changed (AD-17). Keyboard steps before that race it: the h1 can take focus from the element `tab_to` just
+    reached, so the next key (Enter, typing) lands on the h1 and does nothing."""
+    page.wait_for_function(
+        "t => { const el = document.activeElement; return el && el.tagName === 'H1' && el.textContent.trim() === t; }",
+        arg=text,
+    )
+
+
 # Each site link: (page, link name, where it leads, the focus target there). Following a link moves focus to the
 # target page's h1 (AD-17); on Landing that is the Wordmark. A link to a fragment focuses that part instead.
 SITE_LINKS = [
@@ -184,10 +194,7 @@ def test_every_link_can_be_reached_and_followed_with_the_keyboard(page: Page, ba
         page.wait_for_function("id => document.activeElement && document.activeElement.id === id", arg=focus[1:])
         a11y.assert_focus_visible(page)
         return
-    page.wait_for_function(
-        "t => { const el = document.activeElement; return el && el.tagName === 'H1' && el.textContent.trim() === t; }",
-        arg=focus,
-    )
+    _wait_for_h1_focus(page, focus)
     state = a11y.assert_focus_visible(page)
     assert state["tag"] == "h1"
 
@@ -231,7 +238,8 @@ def test_first_load_focuses_an_existing_fragment_target(page: Page, base_url):
 
 def test_back_from_terms_and_the_privacy_notice_returns_to_review_with_everything_kept(page: Page, base_url):
     """Review -> Terms -> Privacy notice, then Back twice with the keyboard: Review again, from the draft, with the
-    name, email and Seats as entered and the same key (AD-9)."""
+    name, email and Seats as entered and the same key (AD-9). Each step waits for focus on the new page's h1 before
+    it tabs on."""
     window = free_windows(base_url)[0]
     open_session(page, base_url)
     set_draft(page, review_draft(window, seats=3))
@@ -241,18 +249,17 @@ def test_back_from_terms_and_the_privacy_notice_returns_to_review_with_everythin
     a11y.tab_to(page, page.locator(".terms-section").get_by_role("link", name="Terms", exact=True))
     a11y.press(page, "Enter")
     page.wait_for_url(base_url + "/terms")
+    _wait_for_h1_focus(page, "Booking terms")
     a11y.tab_to(page, page.locator("main").get_by_role("link", name="Privacy notice", exact=True))
     a11y.press(page, "Enter")
     page.wait_for_url(base_url + "/privacy")
-    for back_to in ("/terms", "/book-seats/review"):
+    _wait_for_h1_focus(page, "Privacy notice")
+    for back_to, h1 in (("/terms", "Booking terms"), ("/book-seats/review", "Review")):
         a11y.tab_to(page, page.get_by_role("link", name="Back", exact=True))
         a11y.press(page, "Enter")
         page.wait_for_url(base_url + back_to)
+        _wait_for_h1_focus(page, h1)
     page.get_by_role("button", name="Pay NOK 750").wait_for()
-    page.wait_for_function(
-        "() => { const el = document.activeElement; "
-        "return el && el.tagName === 'H1' && el.textContent.trim() === 'Review'; }"
-    )
     rows = [_norm(t) for t in page.locator(".summary-row").all_inner_texts()]
     assert "Seats 3 seats" in rows and "Name Ingrid Hansen" in rows and "Email ingrid@example.com" in rows, rows
     assert page.evaluate("JSON.parse(sessionStorage.getItem('draft:seats')).key") == key
