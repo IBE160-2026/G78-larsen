@@ -268,6 +268,7 @@ Slik beskyttes dataene i denne versjonen (FR-21). Det stemmer med personvernerkl
 - **Mange innlogginger samtidig**: Argon2id-sjekken av passordet (64 MiB) kjører inne i databasetransaksjonen, så en storm av innloggingsforsøk kan bruke opp tilkoblingene til databasen en stund. Sperren etter 5 feil per e-post begrenser det for én adresse, ikke for mange.
 - **Administrator-økten avsluttes ikke når siden forlates**: Administrator-økten varer til Sign out eller 8 timer uten aktivitet. Den avsluttes ikke av at fanen eller nettleseren lukkes, så på en delt maskin må man logge ut. Dette ønskes endret, men først etter eksamen.
 - **Back på Terms og Privacy i eldre nettlesere**: uten Navigation API (eldre Firefox og Safari) går Back-lenken tilbake i historikken også når siden ble nådd med nettleserens tilbake/frem-knapp.
+- **Ordmerket er venstrestilt i stablet visning**: logoen og navnet «Saunalöyly» midtstilles bare under 600 px. Fra 600 til 1023 px står navnet til venstre, som i fullt vindu. Vi ønsker å midtstille både logo og navn også der, men først etter eksamen.
 
 ## Mappestruktur
 
