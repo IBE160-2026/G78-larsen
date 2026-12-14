@@ -8,7 +8,7 @@ Denne fila samler promptene jeg (Lisa Larsen) skrev til Claude Code i prosjektet
 - Tidspunkt er norsk normaltid (UTC+1) hele veien. Før 25.10.2026 var det sommertid (UTC+2), så klokka viste da én time mer enn det som står her. «Økt» er de første tegnene i id-en til samtalen i Claude Code, så prompter fra samme økt kan kjennes igjen.
 - Slash-kommandoer står som `/navn argumenter`, for eksempel `/bmad-build` og `/bmad-help`. Kommandoer jeg kjørte selv i terminalen gjennom Claude Code står med `!` foran.
 - Tekst jeg limte inn, for eksempel fra faglærerens tilbakemelding, fra `technology.md` eller fra Claudes forrige svar, er merket `[innlimt tekst start]` og `[innlimt tekst slutt]`.
-- Utelatt: svar fra Claude, utskrift fra kommandoer, varsler fra hjelpeagenter, oppsummeringer laget ved komprimering av konteksten, og tekniske kommandoer uten innhold (`/clear`, `/model`, `/effort` og lignende). Like prompter med samme tidspunkt (fra gjenopptatte økter) står én gang. To prompter fra 27.10.2026 om andre fag og eksamenene der er tatt ut, og én fra 12.12.2026 som siterte eksamensdatoene.
+- Utelatt: svar fra Claude, utskrift fra kommandoer, varsler fra hjelpeagenter, oppsummeringer laget ved komprimering av konteksten, og tekniske kommandoer uten innhold (`/clear`, `/model`, `/effort` og lignende). Like prompter med samme tidspunkt (fra gjenopptatte økter) står én gang. To prompter fra 27.10.2026 om andre fag og eksamenene der er tatt ut, og én fra 12.12.2026 som siterte eksamensdatoene. Navnet og e-posten fra én testbooking (12.12.2026 kl. 23:26) er erstattet med `[navn tatt ut]` og `[e-post tatt ut]`.
 - Fra 21.9.2026 til 16.11.2026 kl. 13:43 er kilden `~/.claude/history.jsonl`. Den lagrer det jeg skrev inn, med tidspunkt og økt-id, men ikke svarene fra Claude. Innlimt tekst er lagret for de fleste innlimingene. På to steder er bare plassholderen igjen, og der står `[innlimt tekst, innholdet er ikke lagret]`. Fra 16.11.2026 kl. 13:43 er kilden samtaleloggene.
 - `[⧉ In fil]` foran en prompt betyr at fila var åpen i editoren da jeg skrev prompten. Claude Code legger merket til selv.
 - Fila går til 14.12.2026 kl. 11:46, siste prompt før den ble oppdatert.
@@ -6890,9 +6890,9 @@ Fra 7.9. til 20.9.2026 finnes det ingen lagrede prompter. Svarene fra Claude i h
 >
 > Cancelled 12.12.2026 23:08 · Guest · Refund 
 >
-> Joao Nunes 
+> [navn tatt ut] 
 >
-> joao@test.net 
+> [e-post tatt ut] 
 >
 > Kajo 
 >
