@@ -17,3 +17,20 @@ Lisa kjørte `bmad-help` for å se hvor prosjektet står før fristen 15.12 kl. 
 
 ### Åpne punkter
 - Ingen nye. Det som gjenstår før innleveringen står alt i `issues.md`: klone-sjekk av `main`, tag `innlevering`, lenke til `smoke-pass-freeze.md` fra sensorveiledningen og om promptene fra 12.–14.12. skal med.
+
+## 2026-12-14 kl. 07:34 — Lisa Larsen
+
+### Oppgave
+Lisa kjørte `bmad-help` igjen for å se status. Deretter ba hun om å pushe `docs/valider-sprint-status` og opprette en PR for den gjenværende logg-commiten.
+
+### Plan
+- Sjekk sprintstatus, `issues.md` og hva som ligger foran `main`.
+- Push grenen, opprett PR, vent på CI.
+
+### Resultat
+- Status: PR #88 er flettet. Alle epics og stories er `done`. Bare `f17051f` (logg for PR #88) lå utenfor `main`. Det finnes ingen tag ennå.
+- Pushet `docs/valider-sprint-status` og opprettet PR #89 (https://github.com/IBE160-2026/G78-larsen/pull/89). Den gjelder bare `.logs/`.
+- CI grønn: ruff, API tests, e2e tests.
+
+### Åpne punkter
+- Ingen nye. Det som gjenstår før innleveringen står i `issues.md`.
