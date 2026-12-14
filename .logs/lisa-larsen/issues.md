@@ -387,3 +387,4 @@
 - [ ] 2026-12-12 [manuell-testrunde](901-2026-12-10-09-42-22-manuell-testrunde.md) — etter eksamen: Administrator-økten skal avsluttes ved inaktivitet/lukking (kortere grense for inaktive økter, AD-8) og README-linjen i «Kjente begrensninger» tas bort
 - [ ] 2026-12-13 [manuell-testrunde](901-2026-12-10-09-42-22-manuell-testrunde.md) — etter eksamen: midtstill ordmerket (logo og navn) også i stablet visning fra 600 til 1023 px og ta bort README-linjen i «Kjente begrensninger»
 - [ ] 2026-12-13 [refleksjon-fase-4](889-2026-12-13-19-48-59-refleksjon-fase-4.md) — fasegrensen mellom Fase 3 og 4: rapportutkastet tar med F8a/F8b fra 4.12., `.docs/ki-prompter.md` starter Fase 4 den 5.12.; velg én og bruk den begge steder
+- [ ] 2026-12-14 [refleksjon-alle-faser](888-2026-12-14-06-37-19-refleksjon-alle-faser.md) — `.docs/ki-prompter.md` slutter 11.12; avgjør om promptene fra 12.–14.12. skal legges til før innleveringen
