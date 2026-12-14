@@ -13,6 +13,7 @@ Lisa ba om nye oversikter over hver fase (Fase 1–4) i refleksjonsrapporten, me
 
 ### Resultat
 - Utkastet til alle fire fasene ble levert i chat, ikke i repoet. Det har ingen ordrette prompter, og hver fase har en lenke til sin seksjon i `.docs/ki-prompter.md` på GitHub.
+- Etterpå: alle fire fasene er levert på nytt i listeformat (Steg / KI-verktøy / Hva KI gjorde / Hva jeg gjorde), delt i Del 1 «Hva gjorde jeg» og Del 2 «Hvordan brukte jeg KI». Fase 3 har 30 steg og Fase 4 har 26, kontrollert mot alle promptene og loggene `968-…` til `888-…`.
 - Ingen filer er endret utenom denne loggen og `issues.md`.
 
 ### Åpne punkter
