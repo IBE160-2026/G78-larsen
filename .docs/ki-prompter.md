@@ -8,8 +8,10 @@ Denne fila samler promptene jeg (Lisa Larsen) skrev til Claude Code i prosjektet
 - Tidspunkt er norsk normaltid (UTC+1) hele veien. Før 25.10.2026 var det sommertid (UTC+2), så klokka viste da én time mer enn det som står her. «Økt» er de første tegnene i id-en til samtalen i Claude Code, så prompter fra samme økt kan kjennes igjen.
 - Slash-kommandoer står som `/navn argumenter`, for eksempel `/bmad-build` og `/bmad-help`. Kommandoer jeg kjørte selv i terminalen gjennom Claude Code står med `!` foran.
 - Tekst jeg limte inn, for eksempel fra faglærerens tilbakemelding, fra `technology.md` eller fra Claudes forrige svar, er merket `[innlimt tekst start]` og `[innlimt tekst slutt]`.
-- Utelatt: svar fra Claude, utskrift fra kommandoer, varsler fra hjelpeagenter, oppsummeringer laget ved komprimering av konteksten, og tekniske kommandoer uten innhold (`/clear`, `/model`, `/effort` og lignende). Like prompter med samme tidspunkt (fra gjenopptatte økter) står én gang. To prompter fra 27.10.2026 om andre fag og eksamenene der er tatt ut.
+- Utelatt: svar fra Claude, utskrift fra kommandoer, varsler fra hjelpeagenter, oppsummeringer laget ved komprimering av konteksten, og tekniske kommandoer uten innhold (`/clear`, `/model`, `/effort` og lignende). Like prompter med samme tidspunkt (fra gjenopptatte økter) står én gang. To prompter fra 27.10.2026 om andre fag og eksamenene der er tatt ut, og én fra 12.12.2026 som siterte eksamensdatoene. Navnet og e-posten fra én testbooking (12.12.2026 kl. 23:26) er erstattet med `[navn tatt ut]` og `[e-post tatt ut]`.
 - Fra 21.9.2026 til 16.11.2026 kl. 13:43 er kilden `~/.claude/history.jsonl`. Den lagrer det jeg skrev inn, med tidspunkt og økt-id, men ikke svarene fra Claude. Innlimt tekst er lagret for de fleste innlimingene. På to steder er bare plassholderen igjen, og der står `[innlimt tekst, innholdet er ikke lagret]`. Fra 16.11.2026 kl. 13:43 er kilden samtaleloggene.
+- `[⧉ In fil]` foran en prompt betyr at fila var åpen i editoren da jeg skrev prompten. Claude Code legger merket til selv.
+- Fila går til 14.12.2026 kl. 11:46, siste prompt før den ble oppdatert.
 - Faseinndelingen følger rapporten: Fase 3 starter med Story 1.1 (20.11.2026 kl. 13:24), og Fase 4 starter 5.12.2026, etter retrospektiven.
 
 ## Fase 1: Planlegging (7.9.–1.11.2026)
@@ -6286,7 +6288,7 @@ Fra 7.9. til 20.9.2026 finnes det ingen lagrede prompter. Svarene fra Claude i h
 
 ## Fase 4: Testing, kvalitetssikring og innlevering
 
-89 prompter, 05.12.2026 til 11.12.2026.
+151 prompter, 05.12.2026 til 14.12.2026.
 
 ### 05.12.2026
 
@@ -6689,3 +6691,415 @@ Fra 7.9. til 20.9.2026 finnes det ingen lagrede prompter. Svarene fra Claude i h
 **22:53** · økt `2f54259e`
 
 > Kan du legge en fil i repoet med alle prompter for alle faser?
+
+**22:55** · økt `2f54259e`
+
+> push
+
+**23:22** · økt `6df44441`
+
+> Den 2. desember Hvor mange commits gikk rett til main?: Tallet «rundt 150 commits rett på main». Retroen teller 34 commits rett på main 2. desember (F3). Sjekk hvilket tall som stemmer
+
+**23:36** · økt `2f54259e`
+
+> Fase 4 (testing og innlevering)
+
+**23:40** · økt `15c6817b`
+
+> /bmad-help
+
+**23:44** · økt `15c6817b`
+
+> bør jeg kjøre gitleaks nå eller vente til senere?
+
+**23:46** · økt `15c6817b`
+
+> ja, kjør gitleaks nå
+
+**23:48** · økt `15c6817b`
+
+> push grenen og opprett pr
+
+### 12.12.2026
+
+**01:06** · økt `86ccadc0`
+
+> /bmad-build e2e-testen for FR-22 (test_back_from_terms_and_the_privacy_notice_returns_to_review_with_everything_kept). Den bør rettes i egen fix/…-gren.
+
+**01:23** · økt `86ccadc0`
+
+> push grenen fix/fr-22-e2e-back-from-terms og lag en PR
+
+**01:41** · økt `31d01de1`
+
+> /bmad-help
+
+**01:46** · økt `31d01de1`
+
+> Er det noe som kan styrke dokumentasjonen i Github for perioden det mangler prompt-historikk?
+
+**01:49** · økt `31d01de1`
+
+>  Ja, lag grenen og legg inn promptene
+
+**01:57** · økt `31d01de1`
+
+> ta bort det som handler om andre fag og eksamen
+
+**02:03** · økt `31d01de1`
+
+> commit, push grenen docs/prompter-fase-1 og lag PR
+
+**02:16** · økt `31d01de1`
+
+> Refleksjonsrapporten.  Gå igjennom fase 1 og 2 på nytt med de nye promptene: 2.4 Utviklingsfaser 
+>
+> [Beskriv de ulike fasene i utviklingen] Fase 1: Planlegging 
+>
+> [Hva gjorde dere i denne fasen?] 
+>
+> [Hvordan brukte dere KI her?
+
+**11:38** · økt `4f160072`
+
+> Til refleksjonsrapporten. Kvalitet på koden: Eksempler på forbedringer KI foreslo
+
+**12:58** · økt `4f160072`
+
+> Tellnøyaktig
+
+**13:05** · økt `4f160072`
+
+> Lag en iste over de viktigste teknologiene og verktøyene brukt i prosjektet. Frontend, backend, database, KI-vertkøy, Andre verktøy
+
+**13:15** · økt `4f160072`
+
+> hvilke bilder mangler det link til?
+
+**13:16** · økt `4f160072`
+
+> trengs det link til nettsiden?
+
+**20:24** · økt `12d07a45`
+
+> /bmad-help
+
+**20:27** · økt `12d07a45`
+
+> refleksjonsrapporten skrives manuelt utenom claude
+
+**20:28** · økt `12d07a45`
+
+> ja, push og lag pr
+
+**20:39** · økt `07f70194`
+
+> Teste flytene for hånd på main på laptop og mobil. Se siste utkast til smoketest
+
+**21:51** · økt `07f70194`
+
+> [⧉ In smoke-pass-freeze.md] Sikkerhetsfeil: Når jeg står i administrasjonssiden https://192.168.0.3:8843/admin/outbox og trykker på tilbake i nettleservinduet kommer jeg til en gammel sign-in side jeg feilaktig først hadde prøvd https://localhost:8443/admin/sign-in, når jeg trykker på pil frem igjen skulle jeg ikke kunne komme tilbake på den nye admin-siden, siden jeg har gått ut av innlogget admin-side, og ikke logget inn igjen på den nye versjonen. Vet ikke om samme type feil kan gjelde flere steder?
+
+**21:56** · økt `07f70194`
+
+>  Legg sveip-tilbake-saken inn i README «Kjente begrensninger»
+
+**22:01** · økt `07f70194`
+
+> Smoketest punkt 10. Ved tilbakesveip og trykk pil tilbake ettr utlogging kommer jeg til en ekstern side på mobilen. Ingen gjestedata synes. På laptopen kommer jeg til en ekstern side ved trykk på tilbakepil etter utlogging. Ingen gjestedata synes.
+
+**22:02** · økt `07f70194`
+
+> Kan det implemeteres automatisk utlogging når man forlater admin-siden?
+
+**22:06** · økt `07f70194`
+
+> Foreslår: «Administrator-økten varer til Sign out eller 8 timer uten aktivitet. Den avsluttes ikke av at fanen eller nettleseren lukkes, så på en delt maskin må man logge ut. Dette ønskes endret, men først etter eksamen»
+
+**22:33** · økt `07f70194`
+
+> Smoketest: 
+>
+>
+> [innlimt tekst start]
+> Ok, laptop inkl. stablet side, mobil, 
+>
+> Ok, laptop, mobil Bestilte 2 seter og fikk bekreftelse med referanse, eposten med managelink ligger også i outboks. 
+>
+> Testet at bookingen kunne flyttes, har fått ny referanse og epost og bookinglisten viser Moved 1 seat on 12.12.2026 21:34 from 24.12.2026 20:30–22:00 to 28.12.2026 17:30–19:00 · new booking P3P4V5ED 
+>
+> The voucher code is only in the email. Booking likst shows: Gave up 1 seat on 12.12.2026 22:21 for a voucher of NOK 250 
+>
+> Booked a seat, and typed in the voucher. Pressed Book directly without “Apply voucher, to test it. Was asked to tick the Terms box. Pressed book again. Text: 
+>
+> Total 
+>
+> NOK 250 incl. VAT 
+>
+> Voucher 
+>
+> -NOK 250 
+>
+> Book with voucher appeared 
+>
+> Could book the seat. 
+>
+> Wrong voucher gives This voucher code cannot be used. It may be mistyped, used up or expired. Check the code and try again. 
+> [innlimt tekst slutt]
+
+**23:26** · økt `07f70194`
+
+> [innlimt tekst start]
+> Smoketest: 
+>
+>
+>
+> Ok, laptop inkl. stablet side, mobil, 
+>
+> Ok, laptop, mobil Bestilte 2 seter og fikk bekreftelse med referanse, eposten med managelink ligger også i outboks. 
+>
+> Testet at bookingen kunne flyttes, har fått ny referanse og epost og bookinglisten viser Moved 1 seat on 12.12.2026 21:34 from 24.12.2026 20:30–22:00 to 28.12.2026 17:30–19:00 · new booking P3P4V5ED 
+>
+> The voucher code is only in the email. Booking likst shows: Gave up 1 seat on 12.12.2026 22:21 for a voucher of NOK 250 
+>
+> Booked a seat, and typed in the voucher. Pressed Book directly without “Apply voucher, to test it. Was asked to tick the Terms box. Pressed book again. Text: 
+>
+> Total 
+>
+> NOK 250 incl. VAT 
+>
+> Voucher 
+>
+> -NOK 250 
+>
+> Book with voucher appeared 
+>
+> Could book the seat. 
+>
+> Wrong voucher gives This voucher code cannot be used. It may be mistyped, used up or expired. Check the code and try again. 
+>
+> 6.  Mobil: Testet booking av Kajo for 04.01.2027 kl 16:00. Bookingen lyktes, og etter det er Kajo  utilgjengelig på det samme tidspunktet og seats left redusert fra 44 til 32 
+>
+> 7. Mobil: Move a private sauna Kajo som testet i punkt. 6 – viser riktnok kun mulighet for å endre til Kajo, og riktig tekst under de andre. Price NOK 3150 (unchanged). Booking moved bekreftelse: Email: Booking changed. Kajo er utilgjengelig den 20.12.2026 kl. 10 og tilgjengelig den 04.01.2027 kl 16:00. Setene er redusert fra 44 til 32 den 20.12.2026 og 44 tilgjengelige den 04.01.2027 kl 16:00 
+>
+> 8. Laptop. Kansellert bookingen av Kajo den 20.12.2026 kl 10. Refunded to card: NOK 3150. Kajo er tilgjengelig igjen, og det er 44 tilgjengelige seter, den 20.12.2026 kl 10. 
+>
+> 9. Bookingen av Kajo den 04.01.2027 kl 16:00 vises ikke i bookinglisten på det tidspunktet. Den vises kun i listen den 20.12.2026 kl.10:00: 
+>
+> C8BDJHH4 
+>
+> Cancelled 12.12.2026 23:08 · Guest · Refund 
+>
+> [navn tatt ut] 
+>
+> [e-post tatt ut] 
+>
+> Kajo 
+>
+> NOK 3150 
+>
+> 12.12.2026 22:49 
+>
+> Moved on 12.12.2026 23:02 from Kajo 04.01.2027 16:00–17:30 to Kajo 20.12.2026 10:00–11:30 
+>
+> Cancelled on 12.12.2026 23:08 for a refund 
+>
+>
+>
+> Er dette en feil? 
+>
+> 10. Testet igjen på mobil med utloggingsveip fra høyre mot venstre. Kommer ikke inn i admin-siden igjen, og ser ikke gjestedata. OK. Testet  igjen på laptop med Alt+ pil til venstre. Blir stående på innloggingssiden. Klikket deretter på venstrepilen. Kommer til annen side. Ser ikke gjestedata i noen av tilfellene. OK 
+>
+> 11. Testet å legge inn http://localhost:8000. Ble videresendt til https://localhost:8443/ 
+> [innlimt tekst slutt]
+
+**23:36** · økt `07f70194`
+
+> Ja, jeg kan se plassringen. Alle saunaer er ledige den datoen.
+>
+> Også testet med en ny booking: 
+>
+>
+> [innlimt tekst start]
+> 13:00–14:30
+> Seat capacity 34 · Seats booked 0 · Seats left 34
+>
+> Saunas in the session 13:00 to 14:30
+> Sauna    Seats counted
+> Rauha    0 of 7
+> Löyly    Booked whole · 6N4GAG4W
+> Kajo    0 of 12
+> Lumo    0 of 15
+> Bookings in the session 13:00 to 14:30
+> Reference    Status    Name    Email    Seats    Total    Time of booking
+> 6N4GAG4W    Active    Julenisse Nord    julenisse@nord.com    Löyly    NOK 2600    12.12.2026 23:35
+> [innlimt tekst slutt]
+
+**23:41** · økt `07f70194`
+
+> flett pr #82
+
+**23:43** · økt `07f70194`
+
+> kan jeg kjøre rad A på min laptop? Jeg har ingen smalere telefon å teste på
+
+**23:46** · økt `07f70194`
+
+> jeg venter med dette
+
+**23:46** · økt `07f70194`
+
+> sett stacken tilbake til localhost
+
+**23:58** · økt `07f70194`
+
+> flett pr #83 og #84
+
+### 13.12.2026
+
+**13:12** · økt `da35652c`
+
+> [innlimt tekst start]
+> Testet landingssiden, i fullt vindu og vindu minimert med knappen i midten øverst til høyre (stablet versjon). Husker ikke om teksten Saunalöyly og logo skulle være midstilt i stablet versjon. På mobilen er den midtstilt ser det ut til. 
+>
+> Sjekket your details Privacy notice og back 
+>
+> Testet at jeg kommer tilbake til samme dato som før i bookinglisten når jeg går til outboks og tilbake. 
+> [innlimt tekst slutt]
+
+**13:14** · økt `da35652c`
+
+>  ja, før det inn under rad 9
+
+**13:57** · økt `da35652c`
+
+> ha ønsket i README «Kjente begrensninger»
+
+**14:25** · økt `59a567f2`
+
+> /bmad-help
+
+**20:49** · økt `9798699e`
+
+> kjører npm audit og pip-audit på en ny gren
+
+**20:51** · økt `9798699e`
+
+> ja, push og åpne pr
+
+**21:02** · økt `3f2a9f6e`
+
+> /bmad-help
+
+**21:05** · økt `3f2a9f6e`
+
+> er bmad-sprint-planning til slutt, eller kan det tas nå?
+
+**21:06** · økt `9097f551`
+
+> Lag en egen gren først, for eksempel docs/valider-sprint-status. Kjør deretter bmad-sprint-planning
+
+**21:09** · økt `9097f551`
+
+> ja, push og åpnw pr
+
+**23:30** · økt `1624be9d`
+
+> /bmad-help
+
+**23:47** · økt `1624be9d`
+
+> Det mangler noe tekst her [Hva gjorde dere i denne fasen?] 
+>
+> [Hvordan brukte dere KI her? Inkluder ALLE stegene dere gjorde.] 
+>
+>
+> [innlimt tekst start]
+> - Da Claude Codes tillatelsessystem stoppet gitleaks, ble stoppet ikke omgått. Jeg brukte et eget søk i stedet og skrev begrensningen inn i loggen.  
+>
+>
+>
+> Testet hypotese og prøvde den med en isolert repro, målinger og testen kjørt i løkke (2 feil på 46 kjøringer). Regnet ut sannsynligheten for «12» i en referanse. Rettet og kjørte gjennomgang med en Blind Hunter-reviewer 
+>
+> Hva jeg gjorde: Krevde forklaring før rettelse, og valgte rettelsen 
+>
+> ──────────────────────────────────────── 
+>
+> Steg: E2e i CI 
+>
+> KI-verktøy: Claude Code 
+>
+> Hva KI gjorde: Skrev en ny CI-jobb som gjør det samme som den lokale kjøringen, og lastet opp skjermbilder fra tester som feilet 
+>
+> Hva jeg gjorde: Ba om det og merget etter grønn kjøring 
+>
+> ──────────────────────────────────────── 
+>
+> Steg: Gjennomgang og status 
+>
+> KI-verktøy: bmad-help, Claude Code 
+> [innlimt tekst slutt]
+>
+>  Ikke ta med promptene i svaret, men les gjerne promptene
+
+### 14.12.2026
+
+**00:00** · økt `1624be9d`
+
+> kan du tidfeste disse punktene
+
+**01:48** · økt `1624be9d`
+
+> Beskriv fase 3 implementering [Hva gjorde jeg i denne fasen?] 
+>
+> [Hvordan brukte jeg KI her? Inkluder ALLE stegene dere gjorde.
+
+**10:26** · økt `c5c0118f`
+
+> /bmad-help
+
+**10:36** · økt `c5c0118f`
+
+> Først lag nye oversikter over hver fase, og svar på:
+>
+> [Hva gjorde dere i denne fasen?] 
+>
+> [Hvordan brukte dere KI her? Inkluder ALLE stegene dere gjorde.] 
+>
+> Les promptene, men ikke legg dem inn. Legg en link til hvor prompter kan leses i github
+
+**10:38** · økt `c5c0118f`
+
+> Ta med fase 1 og 2 også
+
+**10:38** · økt `c5c0118f`
+
+> del evt. opp i flere deler
+
+**10:42** · økt `c5c0118f`
+
+> Skriv fase 3 og 4 i samme listeformat. Pass på at alle steg er med, og at ingenting mangler
+
+**11:07** · økt `7738e356`
+
+> /bmad-help
+
+**11:10** · økt `7738e356`
+
+> push grenen docs/valider-sprint-status og opprett en PR mot main
+
+**11:23** · økt `66390ff2`
+
+> /bmad-help
+
+**11:24** · økt `66390ff2`
+
+> ja, push og lag PR
+
+**11:36** · økt `66390ff2`
+
+> push loggkommiten til PR#89
+
+**11:46** · økt `66390ff2`
+
+> Fortsett med det som gjenstår i den rekkefølgen som er best: klone-sjekk av main, lenke til smoke-pass-freeze.md fra sensorveiledningen, om promptene fra 12.–14.12. skal med, og taggen innlevering.
