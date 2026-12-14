@@ -18,4 +18,21 @@ Lisa ba om å ta det som gjenstår før innleveringen, i den rekkefølgen som er
 
 ### Åpne punkter
 - Sett taggen `innlevering` på `main` når PR-en for `docs/innlevering-sluttsjekk` er flettet.
-- Prompten 12.12 kl. 23:26 og 23:36 har navn og e-post fra testbookingene (Joao Nunes, Julenisse Nord) ordrett fra den innlimte teksten. Lisa bør bekrefte at de er oppdiktet.
+- Navn og e-post fra testbookingene står ordrett i to innlimte prompter fra smoketesten (12.12 kl. 23:26 og 23:36). Lisa må bekrefte at de er oppdiktet.
+
+## 2026-12-14 kl. 08:20 — Lisa Larsen
+
+### Oppgave
+Lisa bekreftet at navnene fra testbookingene er oppdiktet, men ba om at det ene navnet tas ut av `.docs/ki-prompter.md`. Klonemappen skulle slettes.
+
+### Plan
+- Erstatte navnet og e-postadressen (som inneholder det samme navnet) med markører i prompten fra 12.12 kl. 23:26, og forklare det i «Slik er fila laget».
+- Ta navnet ut av loggen og `issues.md` også.
+
+### Resultat
+- `.docs/ki-prompter.md`: navnet og e-posten er erstattet med `[navn tatt ut]` og `[e-post tatt ut]`. «Utelatt» i «Slik er fila laget» sier det.
+- Navnet er tatt ut av denne loggen og `issues.md`, og punktet om navnene er lukket.
+- Klonemappen `C:\Booking platform\G78-larsen-ren` er slettet.
+
+### Åpne punkter
+- Taggen `innlevering` står fortsatt åpen (over).
