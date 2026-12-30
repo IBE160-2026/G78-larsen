@@ -1,8 +1,9 @@
 """FR-21 / AD-8: server-side sessions with hashed tokens, set only by `POST /api/session`.
 
 The cookie holds a 256-bit random token (HttpOnly, SameSite=Strict, Path=/, Secure only with BP_HTTPS); the store
-keeps only its SHA-256 hash. Anonymous sessions last 24 h and Administrator sessions 8 h, both sliding, judged on
-app_now(). Expired rows are purged at startup. Nothing secret reaches the backend log (AD-19).
+keeps only its SHA-256 hash. Anonymous sessions last 24 h, sliding. Administrator sessions last 2 minutes from the last
+Administrator request, and at most 30 seconds once a tab reports that it closed. All judged on app_now().
+Expired rows are purged at startup. Nothing secret reaches the backend log (AD-19).
 """
 
 from __future__ import annotations
@@ -13,7 +14,7 @@ import uuid
 import httpx
 import pytest
 
-from client import _TLS, COOKIE, admin_client, api_client, token_hash
+from client import _TLS, COOKIE, api_client, token_hash
 from conftest import EARLY, raw_booking, set_clock, start_backend
 
 
@@ -87,13 +88,93 @@ def test_the_lifetime_slides_with_use(api, pg):
     assert api.delete("/api/holds", params=dict(window_id=1)).status_code == 401
 
 
-def test_an_administrator_session_lasts_8_hours_sliding(world, pg):
-    with admin_client(world, pg) as admin:
-        set_clock(pg, EARLY + dt.timedelta(hours=7))
+def admin_left(pg) -> float:
+    """Seconds left of the one Administrator session, on the store's clock."""
+    ((left,),) = rows(pg, "SELECT extract(epoch FROM expires_at - app_now())::float FROM sessions WHERE role = 'admin'")
+    return left
+
+
+def later(pg, seconds: float) -> None:
+    """Move the store's clock `seconds` ahead."""
+    pg.execute("UPDATE clock SET off = off + make_interval(secs => %s)", (seconds,))
+    pg.commit()
+
+
+NOT_SIGNED_IN = {"detail": {"error": "not_signed_in"}}
+
+
+def test_an_administrator_session_lasts_2_minutes_sliding(admin, pg):
+    for _ in range(3):  # each Administrator request gives 2 minutes again
+        later(pg, 100)
         assert admin.delete("/api/admin/marks", params=dict(window_id=1, sauna_id=1)).status_code == 200
-        set_clock(pg, EARLY + dt.timedelta(hours=7 + 8, minutes=1))
-        r = admin.delete("/api/admin/marks", params=dict(window_id=1, sauna_id=1))
-        assert r.status_code == 401 and r.json()["detail"]["error"] == "not_signed_in"
+        assert 110 < admin_left(pg) <= 120
+    later(pg, 121)
+    r = admin.delete("/api/admin/marks", params=dict(window_id=1, sauna_id=1))
+    assert r.status_code == 401 and r.json() == NOT_SIGNED_IN
+
+
+def test_time_left_answers_the_seconds_left_and_extends_nothing(admin, pg):
+    later(pg, 60)
+    for _ in range(2):
+        r = admin.get("/api/admin/time-left")
+        assert r.status_code == 200 and list(r.json()) == ["seconds_left"]
+        assert 45 < r.json()["seconds_left"] <= 60
+    later(pg, 61)
+    r = admin.get("/api/admin/time-left")
+    assert r.status_code == 401 and r.json() == NOT_SIGNED_IN
+
+
+def test_guest_requests_do_not_extend_an_administrator_session(admin, pg):
+    later(pg, 60)
+    assert admin.post("/api/session", json={}).json() == {"role": "admin"}
+    assert admin.post("/api/holds", json=dict(window_id=1, seats=1)).status_code == 200
+    assert admin.book(1, 1).status_code == 201
+    assert 0 < admin_left(pg) <= 60
+    later(pg, 61)
+    r = admin.book(1, 1)  # the Guest's booking goes on through the ordinary recovery
+    assert r.status_code == 401 and r.json() == {"detail": {"error": "no_session"}}
+    assert admin.post("/api/session", json={}).json() == {"role": "guest"}
+    assert admin.book(1, 1).status_code == 201
+
+
+def test_leaving_ends_the_sign_in_after_30_seconds(admin, pg):
+    r = admin.post("/api/admin/leave")
+    assert r.status_code == 200 and r.json() == {"ok": True}, r.text
+    assert 15 < admin_left(pg) <= 30
+    later(pg, 31)
+    r = admin.get("/api/admin/me")
+    assert r.status_code == 401 and r.json() == NOT_SIGNED_IN
+
+
+def test_leaving_never_adds_time(admin, pg):
+    later(pg, 100)
+    assert admin.post("/api/admin/leave").status_code == 200
+    assert 0 < admin_left(pg) <= 20
+
+
+def test_an_administrator_request_after_leaving_gives_2_minutes_again(admin, pg):
+    assert admin.post("/api/admin/leave").status_code == 200
+    later(pg, 10)
+    assert admin.get("/api/admin/me").json()["seconds_left"] > 110
+    later(pg, 60)
+    assert admin.get("/api/admin/me").status_code == 200
+
+
+@pytest.mark.parametrize("method,path", [("GET", "/api/admin/time-left"), ("POST", "/api/admin/leave")])
+def test_time_left_and_leave_need_an_administrator_and_change_no_guest_session(world, api, pg, method, path):
+    before = rows(pg, "SELECT id, role FROM sessions")
+    r = api.request(method, path)
+    assert r.status_code == 401 and r.json() == NOT_SIGNED_IN
+    ((left,),) = rows(pg, "SELECT expires_at - app_now() FROM sessions")
+    assert left > dt.timedelta(hours=23) and rows(pg, "SELECT id, role FROM sessions") == before
+    with api_client(world, session=False) as anon:
+        assert anon.request(method, path).json() == NOT_SIGNED_IN
+
+
+def test_a_cross_origin_leave_is_refused(admin, pg):
+    r = admin.post("/api/admin/leave", headers={"Origin": "http://evil.example"})
+    assert r.status_code == 403 and r.json() == {"detail": {"error": "cross_origin"}}
+    assert admin_left(pg) > 60
 
 
 def test_holds_reference_the_server_session(api, pg):

@@ -403,6 +403,13 @@ export const ADMIN = Object.freeze({
   signOutFailed: 'Sign-out could not be completed, please try again.',
 });
 
+// The warning before an idle sign-in ends (components/AdminIdle.js). Verbatim from Lisa's decision of 2026-12-30.
+export const ADMIN_IDLE = Object.freeze({
+  heading: 'You are about to be signed out',
+  text: 'You are signed out after 2 minutes without activity.',
+  stay: 'Stay signed in',
+});
+
 // The Booking list (FR-16, UX-DR31, UX-DR37): every Window is a "session" in the copy. A malformed typed date uses
 // BOOK.dateFormat.
 export const BOOKING_LIST = Object.freeze({

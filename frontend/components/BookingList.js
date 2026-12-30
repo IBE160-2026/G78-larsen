@@ -45,7 +45,7 @@
 // - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice.
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Fragment, useCallback, useEffect, useRef, useState } from 'react';
-import { SIGN_IN_PATH } from './AdminBar';
+import { leaveForSignIn } from './AdminBar';
 import DayPickerPopup from './DayPickerPopup';
 import FieldError from './FieldError';
 import Notice from './Notice';
@@ -308,7 +308,7 @@ export default function BookingList() {
       .catch((err) => {
         if (mine !== reads.current) return;
         if (err instanceof ApiError && err.status === 401) {
-          window.location.replace(SIGN_IN_PATH);
+          leaveForSignIn();
           return;
         }
         setResult({ status: 'failed', data: null });
@@ -396,7 +396,11 @@ export default function BookingList() {
                 aria-describedby={error ? 'date-error' : undefined}
                 aria-invalid={error ? true : undefined}
                 onChange={(e) => setText(e.target.value)}
-                onBlur={commit}
+                onBlur={() => {
+                  // focus taken by the idle warning, or by hiding the page (AdminIdle), commits nothing: a new day
+                  // would be read, and that request extends the sign-in without anyone there
+                  if (!document.querySelector('dialog[open], .admin-page-hidden')) commit();
+                }}
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     e.preventDefault();

@@ -28,6 +28,9 @@ ADMIN_CALLS = [
     ("POST", "/api/admin/marks", dict(json=dict(window_id=1, sauna_id=4))),
     ("DELETE", "/api/admin/marks", dict(params=dict(window_id=2, sauna_id=3))),
     ("PUT", "/api/admin/settings", dict(json=dict(release_on=False, release_time="07:00", booking_deadline_minutes=5))),
+    ("GET", "/api/admin/me", {}),
+    ("GET", "/api/admin/time-left", {}),
+    ("POST", "/api/admin/leave", {}),
 ]
 IDS = [f"{m} {p}" for m, p, _ in ADMIN_CALLS]
 

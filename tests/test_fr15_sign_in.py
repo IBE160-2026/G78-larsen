@@ -1,8 +1,8 @@
 """FR-15 / PW-5 / PW-6 / AD-8 / AD-11: the Administrator signs in and out.
 
 - A correct sign-in (the seeded email in any case) answers `{"role": "admin"}`, rotates the token on the same
-  `sessions` row (the old token names nothing), gives the row the account, the Administrator role and 8 h, and resets
-  the throttle.
+  `sessions` row (the old token names nothing), gives the row the account, the Administrator role and 2 minutes, and
+  resets the throttle.
 - A wrong password, an unknown email and a throttled email all get the byte-identical `401 sign_in_refused`, and every
   refusal adds 1 to the email's `failures`. After 5 in a row the email is refused for 15 minutes even with the right
   password; a locked attempt never extends the lock; once the clock (`clock.off`) has moved past it, the right
@@ -73,9 +73,10 @@ def test_the_right_password_signs_in_and_rotates_the_token_on_the_same_row(world
         account = one(pg, "SELECT id FROM accounts WHERE email = %s", (EMAIL,))[0]
         row = session_row(pg, new)
         assert row[:3] == (sid, "admin", account)  # the same row, now the Administrator's
-        assert dt.timedelta(hours=7, minutes=59) < row[3] <= dt.timedelta(hours=8)
+        assert dt.timedelta(minutes=1, seconds=30) < row[3] <= dt.timedelta(minutes=2)
         assert session_row(pg, old) is None
-        assert c.get("/api/admin/me").json() == {"role": "admin"}
+        me = c.get("/api/admin/me").json()
+        assert me["role"] == "admin" and 90 < me["seconds_left"] <= 120
     with httpx.Client(base_url=world, verify=_TLS) as stale:
         stale.cookies.set(COOKIE, old, domain=httpx.URL(world).host)
         r = stale.get("/api/admin/me")
@@ -281,7 +282,7 @@ def test_me_and_sign_out_need_a_signed_in_administrator(world, api, pg, method, 
 
 
 def test_an_expired_administrator_is_not_signed_in(admin, pg):
-    set_clock(pg, EARLY + dt.timedelta(hours=8, minutes=1))
+    set_clock(pg, EARLY + dt.timedelta(minutes=2, seconds=30))
     r = admin.get("/api/admin/me")
     assert r.status_code == 401 and r.json() == NOT_SIGNED_IN
 

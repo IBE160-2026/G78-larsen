@@ -30,6 +30,12 @@ import { ADMIN } from '@/lib/copy';
 
 export const SIGN_IN_PATH = '/admin/sign-in';
 
+/** The sign-in is over (Sign out, or a 401 on any Administrator request): forget the view choices, load Sign-in. */
+export function leaveForSignIn() {
+  forgetAdminView();
+  window.location.replace(SIGN_IN_PATH);
+}
+
 const LINKS = [
   { key: 'bookings', href: '/admin/bookings', text: ADMIN.bookingList },
   { key: 'outbox', href: '/admin/outbox', text: ADMIN.outbox },
@@ -57,13 +63,11 @@ export default function AdminBar({ links = true, current }) {
     busy.current = true;
     try {
       await api('/api/admin/sign-out', { method: 'POST' });
-      forgetAdminView();
-      window.location.replace(SIGN_IN_PATH);
+      leaveForSignIn();
       return;
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) {
-        forgetAdminView();
-        window.location.replace(SIGN_IN_PATH);
+        leaveForSignIn();
         return;
       }
       setFailed((n) => n + 1);

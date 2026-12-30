@@ -8,7 +8,7 @@ import datetime as dt
 import pytest
 from psycopg import errors
 
-from client import api_client, booking_body, new_key
+from client import api_client, booking_body, new_key, sign_in_again
 from conftest import EARLY, raw_whole, set_clock, win_start
 from test_fr10_through_the_api import fill, left
 
@@ -165,6 +165,7 @@ def test_a_release_that_was_already_due_stays_when_the_release_time_is_moved_lat
     assert left(api) == 29
     set_clock(pg, EARLY + dt.timedelta(hours=2, minutes=5))  # 06:05 Oslo
     assert left(api) == 44
+    sign_in_again(admin)
     assert admin.put("/api/admin/settings", json=dict(ok, release_time="09:00")).status_code == 200
     assert left(api) == 44
 

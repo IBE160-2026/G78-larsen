@@ -15,19 +15,22 @@ class Session:
     id: int
     role: str
     account_id: int | None = None  # set only by sign-in; a Guest's booking session has none (RB-1)
+    seconds_left: float | None = None  # until it expires, as `resolve` read it
 
 
 def token_hash(token: str) -> bytes:
     return hashlib.sha256(token.encode("utf-8")).digest()
 
 
-def resolve(token: str | None) -> Session | None:
+def resolve(token: str | None, *, extend_admin: bool = False) -> Session | None:
     """The still-valid session of a cookie token, its sliding expiry touched in one autocommit statement outside
-    every action transaction (AD-4). None when there is no token, or it is unknown or expired."""
+    every action transaction (AD-4). None when there is no token, or it is unknown or expired. An Administrator
+    session is extended only with `extend_admin`, which only an Administrator request passes: Guest pages in the same
+    browser do not keep it alive (AD-8)."""
     if not token or len(token) > 200:
         return None
-    row = db.statement(lambda c: q.resolve_and_touch(c, token_hash(token)))
-    return None if row is None else Session(id=row[0], role=row[1], account_id=row[2])
+    row = db.statement(lambda c: q.resolve_and_touch(c, token_hash(token), extend_admin))
+    return None if row is None else Session(id=row[0], role=row[1], account_id=row[2], seconds_left=row[3])
 
 
 def new_token() -> str:
@@ -44,6 +47,12 @@ def open_session(token: str | None) -> tuple[Session, str | None]:
     token = new_token()
     sid = db.run(lambda c: q.create(c, token_hash(token), "guest"))
     return Session(id=sid, role="guest"), token
+
+
+def leave(s: Session) -> None:
+    """The browser closed or left an Administrator page: the sign-in ends in 30 seconds, unless an Administrator
+    request (a reload, another tab) extends it again."""
+    db.statement(lambda c: q.leave(c, s.id))
 
 
 def purge_expired() -> int:

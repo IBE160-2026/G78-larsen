@@ -11,7 +11,7 @@
 // - A 401 loads Sign-in as a new document; any other failure shows the "please try again" Notice. No emails:
 //   "No emails".
 import { useEffect, useState } from 'react';
-import { SIGN_IN_PATH } from './AdminBar';
+import { leaveForSignIn } from './AdminBar';
 import { breakable } from './BookingSummary';
 import EmailAsSent from './EmailAsSent';
 import Notice from './Notice';
@@ -41,7 +41,7 @@ export default function Outbox() {
       .catch((err) => {
         if (!live) return;
         if (err instanceof ApiError && err.status === 401) {
-          window.location.replace(SIGN_IN_PATH);
+          leaveForSignIn();
           return;
         }
         setResult({ status: 'failed', emails: null });
