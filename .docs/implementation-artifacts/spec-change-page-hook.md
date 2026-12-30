@@ -2,7 +2,7 @@
 title: 'One hook for the Change-page logic (retro F2)'
 type: 'refactor'
 created: '2026-12-09'
-status: 'in-progress'
+status: 'done'
 route: 'dispatch'
 baseline_commit: 'eac27fef2efeae50f08eb683e4f2a82eaf2ef30c'
 review_loop_iteration: 0
@@ -81,6 +81,26 @@ context: []
 - 2026-12-30 (Lisa, renegotiated frozen intent): new e2e tests for the five uncovered matrix rows are allowed (existing tests unchanged); the 11 December deadline is dropped; the docs task is cut to `sprint-status.yaml` only, since the sensor guide is the delivered document. The branch was rebased onto `main` (`eac27fe`), so `baseline_commit` moved from `ff335c8` to `eac27fe`; the refactor commit is now the branch's only commit on top of it.
 
 ## Review Triage Log
+
+| # | Layer | Finding | Verdict | Route | Evidence |
+|---|-------|---------|---------|-------|----------|
+| 1 | blind | "No answer" (status 0) half of the 503 row has no test | medium | patch | The hook's status-0 branch keeps the key; no test aborts the POST. |
+| 2 | blind + verification-gap | `booking_cancelled` reset is tested only on GiveUpSeats, not MovePrivateSauna/CancelPrivateSauna | medium | patch | The reset now hangs on each page's `reloadCodes`; dropping it from a Whole-sauna page fails no test. |
+| 3 | edge-case (x2) | `wait_for_load_state('networkidle')` returns at once on a loaded page, so `reads == []` (MoveSeats `booking_cancelled`) and `len(posts) == 1` (double click) can pass before a late request | medium | patch | Playwright resolves an already reached load state immediately; the negative checks need a real wait. |
+| 4 | verification-gap | `cutoff_passed` on submit has no e2e test on any page | medium | patch | `grep cutoff_passed tests/e2e` has no hits; the e2e Cutoff tests move the clock before load, not at submit. Matrix row "Cutoff" was uncovered, not only the five listed. |
+| 5 | blind | Hook header says every refusal but the Cutoff shows a Notice; 404 shows none | low | patch | `submit` sends 404 to `notAvailable()` with no Notice; one-word correction. |
+| 6 | blind | 14+ Seats booked in `day[1]` may overflow the Window | false | reject | The four Saunas hold 7+10+12+15 = 44 Seats per Window (`seeds/venue.json`). |
+| 7 | blind | `onLoaded` read from `calls.current` while `kind`/`action` from `c` | false | reject | No named harm: both are the same ref; reading the latest callback at resolve time is intended. |
+| 8 | blind | `notAvailable` missing from effect deps may add lint warnings | false | reject | No ESLint config in `frontend/`; `npm --prefix frontend run build` prints only "Compiled successfully". |
+| 9 | blind | Implementation note 2026-12-09 and Change Log text are stale | low | reject | Fix is an edit to this build's spec. |
+| 10 | blind + verification-gap | `sprint-status.yaml` names PR #91 before it exists | low | reject | `gh pr list` shows #90 as the latest and the repo has no issues, so #91 is the next number; it is checked again when the PR is opened. |
+| 11 | blind | New test imports private helpers from four test modules | low | reject | The Change-page e2e files already import from each other; a helper module is more than a direct fix. |
+| 12 | blind | `LOAD_FAILED`/`TRY_AGAIN` hand-copied from `lib/copy.js` | low | reject | Same pattern as `test_fr25_manage.py` (`LOAD_FAILED`); a wording change fails loudly. |
+| 13 | blind | Load-fails test does not assert heading focus | low | reject | Direct-load heading focus is covered by the existing Change-page tests; unlikely to regress unseen. |
+| 14 | blind | The two new `deferred-work.md` entries are planned work | false | reject | The workflow's split step mandates exactly this entry format for deferred goals. |
+| 15 | blind | No session log in the diff | false | reject | The session log is written at the end of the session, on this branch, before the PR. |
+| 16 | edge-case | Second 503 focus check does not prove the counter went up | false | reject | The click moves focus to the button, so the Notice can only regain focus through a new `n`. |
+| 17 | verification-gap | Move-list 404 -> `notAvailable()` has no e2e test | low | reject | A rewire of one line on a rare path (Booking gone mid-step); adding a test is more than a direct fix. |
 
 ## Design Notes
 
