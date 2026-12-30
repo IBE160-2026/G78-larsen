@@ -15,8 +15,8 @@
 //   once at a time. A refusal is mapped by the page's `refusalOf` (`moveRefusal` / `wholeMoveRefusal`): 404 is "not
 //   available"; `cutoff_passed` shows the Cutoff (from `facts.cutoff_at`, else the Booking's); a `reload` refusal, and
 //   the page's `reloadCodes`, reset the page's choices (`onReset`) and read the Booking again with a new key; any other
-//   code keeps the choices and calls `onStay(code)` for the page's own re-reads. Every refusal but the Cutoff shows a
-//   Notice whose new `n` moves focus to it.
+//   code keeps the choices and calls `onStay(code)` for the page's own re-reads. Every refusal but a 404 and the Cutoff
+//   shows a Notice whose new `n` moves focus to it.
 // Callbacks are read through a ref, so pages may pass inline functions without re-reading the Booking.
 import { useEffect, useRef, useState } from 'react';
 import { ApiError, api } from '@/lib/api';
