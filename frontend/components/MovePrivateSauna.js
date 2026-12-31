@@ -3,9 +3,8 @@
 // Move private sauna (FR-33, AD-9, AD-24, AD-29, UX-DR40, Story 5.3 part 2): the confirming step of a Whole-sauna move
 // and its result, at `/manage/[reference]/move-sauna`. Built like MoveSeats and CancelPrivateSauna.
 //
-// - The Booking is read with this browser's session from `GET /api/manage/{reference}`; a 404, and a Seat booking (the
-//   API refuses it as a route of the other kind), are "This page is not available." (FR-20). Loading changes nothing.
-//   After the 72-hour Cutoff the page shows the Cutoff text.
+// - The Booking (`kind` whole), its key in the slot `draft:change:<reference>:move`, focus and the idempotent submit
+//   are useChangeStep's shared rules.
 // - "1. Choose a date" is the Date calendar of Book seats, fed by `GET /api/windows`. "2. Choose a sauna and a
 //   session" lists the Sauna cards of the Private sauna page, fed by the move list
 //   `GET /api/manage/{reference}/whole/move-list?date=` (the AD-24 listing judged as if this Booking were absent). The
@@ -15,18 +14,15 @@
 //   inside.
 // - Once a pair is chosen, the shared ConfirmingStep states what will happen: From, To, Price "(unchanged)", and that
 //   nothing changes until the Guest confirms "Move booking".
-// - The idempotency key lives in the slot `draft:change:<reference>:move` (lib/draft.js), with the other steps' rules:
-//   made when the step opens, reused on a reload, deleted on success, on every refusal except `503 try_again` (and no
-//   answer at all), and when the Guest leaves the step.
 // - A refusal shows a Notice from `wholeMoveRefusal` and keeps the date; a new date or pair clears it. After
-//   `sauna_unavailable`, `price_differs`, `outside_horizon` or `deadline_passed` the date's list is read again. After `booking_changed` or `invalid_key` the Booking is read again and the step
-//   opens fresh with a new key. After `cutoff_passed` the page shows the Cutoff text. After `booking_cancelled` the
-//   Booking is read again, so the step closes.
+//   `sauna_unavailable`, `price_differs`, `outside_horizon` or `deadline_passed` the date's list is read again. After
+//   `booking_changed`, `invalid_key` or `booking_cancelled` the choices are cleared and the step opens fresh (a
+//   cancelled Booking closes it). A 404 from the move list is "This page is not available."
 // - On success the page shows the result: "Booking moved", "Your booking has been changed.", the email under "Sent by
-//   email:" (ChangeResult), then "Back to your booking". Focus moves to its h1.
+//   email:" (ChangeResult), then "Back to your booking".
 // Wording: Lisa, 2026-11-26 (EXPERIENCE.md "Move private sauna wording"). No clock is read here: dates and times come
 // from the API (AD-4); the price rule is judged again by the API (`409 price_differs`).
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import ChangeResult from './ChangeResult';
 import ConfirmingStep from './ConfirmingStep';
 import DateCalendar from './DateCalendar';
@@ -36,10 +32,10 @@ import Notice from './Notice';
 import { SaunaHead, sessionText } from './PrivateSauna';
 import TextLink from './TextLink';
 import Wordmark from './Wordmark';
+import useChangeStep from './useChangeStep';
 import { ApiError, api } from '@/lib/api';
 import { BOOK, MANAGE, MOVE_WHOLE, PRIVATE, wholeMoveRefusal } from '@/lib/copy';
 import { clockTime, dotted, longDate, monthOf, parseDotted } from '@/lib/dates';
-import { changeKey, dropChangeKey } from '@/lib/draft';
 import { SAUNA_COPY } from '@/lib/sauna-copy';
 import { nok } from '@/lib/venue-format';
 
@@ -121,8 +117,6 @@ function PairCards({ saunas, booking, saunaId, windowId, onChoose }) {
 }
 
 export default function MovePrivateSauna({ reference }) {
-  const [load, setLoad] = useState({ status: 'loading', booking: null });
-  const [reloadKey, setReloadKey] = useState(0);
   const [listKey, setListKey] = useState(0); // a re-read of the date's list after `sauna_unavailable`/`price_differs`
   const [facts, setFacts] = useState(null); // {today, horizon_end, horizon_days, dates}
   const [factsFailed, setFactsFailed] = useState(false);
@@ -134,54 +128,29 @@ export default function MovePrivateSauna({ reference }) {
   const [listing, setListing] = useState('idle');
   const [saunaId, setSaunaId] = useState(null);
   const [windowId, setWindowId] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [refusal, setRefusal] = useState(null); // {text, n}: a new `n` moves focus to the Notice
-  const [cutoffAt, setCutoffAt] = useState(null);
-  const [result, setResult] = useState(null);
-  const sending = useRef(false);
-  const heading = useRef(null);
-  const resultHeading = useRef(null);
-
-  const b = load.booking;
-  const open = Boolean(b && b.status === 'active' && b.change_allowed && !cutoffAt);
-
-  // Read the Booking (again after `booking_changed`, `invalid_key` or `booking_cancelled`). The key is made when the
-  // step opens.
-  useEffect(() => {
-    const controller = new AbortController();
-    api(`/api/manage/${encodeURIComponent(reference)}`, { signal: controller.signal })
-      .then((booking) => {
-        if (controller.signal.aborted) return;
-        if (booking.kind !== 'whole') {
-          // a Whole-sauna Change of a Seat booking: the API refuses it as a route of the other kind (AD-28)
-          setLoad({ status: 'not_available', booking: null });
-          return;
-        }
-        if (booking.status === 'active' && booking.change_allowed) changeKey(reference, ACTION);
-        setLoad({ status: 'ok', booking });
-      })
-      .catch((err) => {
-        if (controller.signal.aborted) return;
-        setLoad((prev) => ({
-          status: err instanceof ApiError && err.status === 404 ? 'not_available' : 'failed',
-          booking: prev.booking,
-        }));
-      });
-    return () => controller.abort();
-  }, [reference, reloadKey]);
-
-  // Leaving the step deletes its key (a reload does not run this, so a reload reuses it).
-  useEffect(() => () => dropChangeKey(reference, ACTION), [reference]);
-
-  // A direct load (a reload) gets no focus move from FocusMover; the heading takes focus when nothing else has it.
-  useEffect(() => {
-    const el = document.activeElement;
-    if (load.status !== 'loading' && heading.current && (!el || el === document.body)) heading.current.focus();
-  }, [load.status]);
-
-  useEffect(() => {
-    if (result && resultHeading.current) resultHeading.current.focus();
-  }, [result]);
+  const {
+    load, b, open, reloadKey, busy, refusal, setRefusal, cutoffAt, result, heading, resultHeading, notAvailable,
+    submit,
+  } = useChangeStep({
+    reference,
+    kind: 'whole',
+    action: ACTION,
+    refusalOf: wholeMoveRefusal,
+    reloadCodes: ['booking_cancelled'],
+    onReset: () => {
+      setDate(null);
+      setText('');
+      setMonth(null);
+      setSaunas([]);
+      setSaunaId(null);
+      setWindowId(null);
+    },
+    onStay: (code) => {
+      if (['sauna_unavailable', 'price_differs', 'outside_horizon', 'deadline_passed'].includes(code)) {
+        setListKey((k) => k + 1); // the date's list changed: read it again, keep the date
+      }
+    },
+  });
 
   // The calendar facts: the bookable dates and the horizon, from the server (AD-4).
   useEffect(() => {
@@ -221,7 +190,7 @@ export default function MovePrivateSauna({ reference }) {
           return;
         }
         if (err instanceof ApiError && err.status === 404) {
-          setLoad({ status: 'not_available', booking: null });
+          notAvailable();
           return;
         }
         setListing('failed');
@@ -290,51 +259,9 @@ export default function MovePrivateSauna({ reference }) {
     setWindowId(wid);
   };
 
-  const confirm = async () => {
-    if (sending.current || !ready) return;
-    sending.current = true;
-    setBusy(true);
-    const key = changeKey(reference, ACTION);
-    try {
-      const body = await api(`/api/manage/${encodeURIComponent(reference)}/whole/move`, {
-        method: 'POST',
-        body: { window_id: target.id, sauna_id: sauna.id, version: b.version },
-        idempotencyKey: key,
-      });
-      dropChangeKey(reference, ACTION);
-      setRefusal(null);
-      setResult(body);
-    } catch (err) {
-      const status = err instanceof ApiError ? err.status : 0;
-      const code = err instanceof ApiError ? err.code : 'unavailable';
-      const errFacts = err instanceof ApiError ? err.facts : {};
-      if (status !== 0 && status !== 503) dropChangeKey(reference, ACTION); // no answer, or try_again: same key
-      if (status === 404) {
-        setLoad({ status: 'not_available', booking: null });
-      } else {
-        const r = wholeMoveRefusal(code, errFacts);
-        if (r.kind === 'cutoff') {
-          setCutoffAt(typeof errFacts.cutoff_at === 'string' ? errFacts.cutoff_at : b.cutoff_at);
-          setRefusal(null);
-        } else {
-          if (r.kind === 'reload' || code === 'booking_cancelled') {
-            // a fresh step: the Booking is read again and a new key is made when it opens
-            setDate(null);
-            setText('');
-            setMonth(null);
-            setSaunas([]);
-            setSaunaId(null);
-            setWindowId(null);
-            setReloadKey((k) => k + 1);
-          } else if (['sauna_unavailable', 'price_differs', 'outside_horizon', 'deadline_passed'].includes(code)) {
-            setListKey((k) => k + 1); // the date's list changed: read it again, keep the date
-          }
-          setRefusal((prev) => ({ text: r.text, n: (prev?.n ?? 0) + 1 }));
-        }
-      }
-    }
-    sending.current = false;
-    setBusy(false);
+  const confirm = () => {
+    if (!ready) return;
+    submit('/whole/move', { window_id: target.id, sauna_id: sauna.id });
   };
 
   if (load.status === 'not_available') return <NotAvailable />;

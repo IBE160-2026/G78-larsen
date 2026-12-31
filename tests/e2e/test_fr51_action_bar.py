@@ -4,8 +4,9 @@ Below 600 px, in a window at least 500 px tall, the Total block and "Continue bo
 Private sauna, are drawn in a bar fixed to the bottom of the window. Their place in the DOM (in `.rail-book`, last in
 tab order) does not change. The page reserves room under its content and sets `scroll-padding-bottom`, so no focused
 element and no content stays under the bar (WCAG 2.4.11). In shorter windows (320 x 480, 400 % zoom, a landscape
-phone) and from 600 px up there is no fixed bar. The Wordmark is compact below 600 px on every guest page: a 72 px
-logo centred over the 52 px name (Lisa, 2026-12-02).
+phone) and from 600 px up there is no fixed bar. The Wordmark is centred in the column wherever the layout stacks (below
+1024 px; Lisa, 2026-12-13) and compact below 600 px on every guest page: a 72 px logo centred over the 52 px name (Lisa,
+2026-12-02).
 
 Every key goes through `a11y.press` or `a11y.tab_to`; after each one this module also checks that no part of the
 focused element is under the bar.
@@ -353,8 +354,12 @@ _WORDMARK = """() => {
   const logo = document.querySelector('.rail .wordmark-logo').getBoundingClientRect();
   const name = document.querySelector('.rail .wordmark-name');
   const n = name.getBoundingClientRect();
+  const rail = document.querySelector('.rail-inner');
+  const r = rail.getBoundingClientRect();
   return {logoW: logo.width, logoH: logo.height, logoCx: logo.left + logo.width / 2, nameCx: n.left + n.width / 2,
-          gap: n.top - logo.bottom, logoTop: logo.top, fontSize: getComputedStyle(name).fontSize};
+          gap: n.top - logo.bottom, logoTop: logo.top, nameLeft: n.left, columnCx: r.left + r.width / 2,
+          columnLeft: r.left + parseFloat(getComputedStyle(rail).paddingLeft),
+          fontSize: getComputedStyle(name).fontSize};
 }"""
 
 
@@ -367,6 +372,7 @@ def assert_compact_wordmark(page: Page) -> None:
     w = wordmark(page)
     assert w["logoW"] == 72 and w["logoH"] == 72, w
     assert abs(w["logoCx"] - w["nameCx"]) <= 1, w  # the logo centred over the name
+    assert abs(w["nameCx"] - w["columnCx"]) <= 1, w  # and both centred in the column
     assert abs(w["gap"] - 12) <= 1, w  # --space-3
     assert w["fontSize"] == "52px", w  # type tokens do not change on narrow screens
 
@@ -401,8 +407,23 @@ def test_compact_wordmark_on_review(page: Page, base_url, window):
     assert page.locator(".action-bar").count() == 0  # no bar on Review
 
 
-def test_wordmark_is_unchanged_at_683(page: Page, base_url):
-    open_at(page, base_url, "/book-seats", {"width": 683, "height": 384})
-    w = wordmark(page)
-    assert w["logoW"] == 117 and w["logoH"] == 117, w
-    assert abs(w["gap"] - 18) <= 1, w  # --space-4, as before
+def test_wordmark_is_full_size_from_600_and_centred_until_the_rail_is_beside_main(page: Page, base_url):
+    # "/" has the h1 Wordmark, /book-seats the one in the flex rail, /terms the plain link in the rail
+    for path in ("/", "/book-seats", "/terms"):
+        for width in (599, 600, 683, 1023, 1024):
+            page.set_viewport_size({"width": width, "height": 700})
+            page.goto(base_url + path)
+            page.wait_for_load_state("networkidle")
+            if width < 600:
+                assert_compact_wordmark(page)
+                continue
+            w = wordmark(page)
+            at = (path, width, w)
+            assert w["fontSize"] == "52px", at
+            assert w["logoW"] == 117 and w["logoH"] == 117, at
+            assert abs(w["gap"] - 18) <= 1, at  # --space-4
+            assert abs(w["logoCx"] - w["nameCx"]) <= 1, at  # the logo centred over the name
+            if width < 1024:
+                assert abs(w["nameCx"] - w["columnCx"]) <= 1, at  # stacked: centred in the column
+            else:
+                assert abs(w["nameLeft"] - w["columnLeft"]) <= 1, at  # laptop: in line with the rail text

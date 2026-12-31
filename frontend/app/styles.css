@@ -317,9 +317,8 @@ a {
 
 /* Wordmark (UX-DR7): the 117 px line logo centred over "Saunalöyly" as typeset text in Finlandica 400, 52 px as
    before 2026-12-02; the pair is as wide as the name and set left, in line with the rail text (Lisa, 2026-12-02,
-   option 40).
-   Rings, bench and name in the link blue, the steam in the button blue; never underlined. On Landing it is the h1;
-   elsewhere a link to Landing. */
+   option 40). Below 1024 px the pair is centred in the column. Rings, bench and name in the link blue, the steam in
+   the button blue; never underlined. On Landing it is the h1; elsewhere a link to Landing. */
 .wordmark {
   display: flex;
   flex-direction: column;
@@ -2088,6 +2087,12 @@ a {
     padding: 0;
   }
 
+  /* The Wordmark centred in the column wherever the layout stacks (Lisa, 2026-12-02 for phones, 2026-12-13 up to
+     1023 px). */
+  .wordmark {
+    margin-inline: auto;
+  }
+
   /* Landing (FR-51, Lisa 2026-12-02 and 2026-12-03): the rail facts, or the Notice that stands in for them, move to
      main, just above Before you come, so the Booking choices come right under the Wordmark. The rail copy is hidden
      and the choices keep their {spacing.5} gap under the Wordmark; the main copy keeps the rail look in Landing's
@@ -2170,16 +2175,15 @@ a {
     text-align: center;
   }
 
-  /* The Wordmark centred in the column, the logo over "Saunalöyly" as on laptop (Lisa, 2026-12-02). It is compact on
-     every guest page: a 72 px logo, still centred over the name, with a {spacing.3} gap. Logo and name do not fit
-     side by side at 320 px, and the name keeps its 52 px type token (DESIGN.md, Narrow screens). On Details, Review
-     and Confirmation, where the rail is drawn above main, this gives about 50 px more of the first view. */
+  /* The Wordmark, centred by the stack above, is compact on every guest page (Lisa, 2026-12-02): a 72 px
+     logo, still centred over the name, with a {spacing.3} gap. Logo and name do not fit side by side at 320 px, and
+     the name keeps its 52 px type token (DESIGN.md, Narrow screens). On Details, Review and Confirmation, where the
+     rail is drawn above main, this gives about 50 px more of the first view. */
   :root {
     --wordmark-logo-size: 72px;
   }
 
   .wordmark {
-    margin-inline: auto;
     gap: var(--space-3);
   }
 
