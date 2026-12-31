@@ -395,3 +395,4 @@
 - [x] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — prøv utloggingen på mobil og etter at enheten har sovet, og hør varselet med skjermleser (løst 2026-12-30 for mobil og dvale; resten står i de to neste punktene)
 - [x] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — prøv rettingen `8da5b29` på telefonen: etter dvale skal Sign in komme uten at siden lastes på nytt (løst 2026-12-30: bestått)
 - [x] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — hør varselet om utlogging av Administrator med skjermleser (løst 2026-12-30: bestått med Narrator)
+- [ ] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — `8da5b29` (ny sjekk når nettet er tilbake etter dvale) har ikke hatt egen KI-review
