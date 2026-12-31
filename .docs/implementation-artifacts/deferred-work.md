@@ -244,3 +244,9 @@
 - source_spec: none
   summary: Centre the wordmark at viewport widths from 600 px to 1023 px.
   evidence: Split from a three-goal request on 2026-12-30 (admin session expiry, wordmark centring at 600–1023 px, finishing the Change-page hook); each is a separate shippable PR, and the hook was taken first.
+
+## Deferred from: code review of spec-admin-session-expiry (2026-12-31)
+
+- source_spec: `.docs/implementation-artifacts/spec-admin-session-expiry.md`
+  summary: `AdminGuard`'s own `GET /api/admin/me` has no time limit, so a request that hangs leaves a blank page, without the "please try again" Notice or its retry.
+  evidence: `check` in `frontend/components/AdminGuard.js` calls `api()` without a signal, while `AdminIdle.js` uses `ask()` with a 10 s limit. Older than `8da5b29`; low.

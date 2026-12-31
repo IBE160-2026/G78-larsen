@@ -2,8 +2,9 @@
 
 `router` carries the one dependency that requires an Administrator: anonymous callers (no session, or a session with
 no account) get 401 `not_signed_in`, other accounts 403 `not_allowed`, and neither changes anything. Every
-Administrator endpoint is on it, sign-out and `me` included. `sign_in_router` holds only `POST /api/admin/sign-in`,
-which has no dependency because the caller is not signed in yet (FR-15)."""
+Administrator endpoint is on it, sign-out and `me` included, and each request extends the sign-in (AD-8), except those
+on `idle_router`, which has the same check without extending: `time-left` and `leave`. `sign_in_router` holds only
+`POST /api/admin/sign-in`, which has no dependency because the caller is not signed in yet (FR-15)."""
 
 from __future__ import annotations
 
@@ -12,10 +13,11 @@ from typing import Annotated
 from fastapi import APIRouter, Depends, Query, Request, Response
 
 from ..services import auth, blocks, booking_list, marks, outbox, sessions, settings
-from .deps import clear_session_cookie, current_session, require_admin, set_session_cookie
+from .deps import clear_session_cookie, current_session, require_admin, require_admin_unextended, set_session_cookie
 from .schemas import BlockIn, BookingListQuery, MarkIn, OutboxQuery, SettingsIn, SignInIn
 
 router = APIRouter(prefix="/api/admin", redirect_slashes=False, dependencies=[Depends(require_admin)])
+idle_router = APIRouter(prefix="/api/admin", redirect_slashes=False, dependencies=[Depends(require_admin_unextended)])
 sign_in_router = APIRouter(prefix="/api/admin", redirect_slashes=False)
 
 
@@ -38,9 +40,24 @@ def sign_out(response: Response, s: sessions.Session = Depends(require_admin)):
 
 
 @router.get("/me")
-def me():
-    """The Administrator page guard's check: 200 for a signed-in Administrator, 401 otherwise."""
-    return {"role": "admin"}
+def me(s: sessions.Session = Depends(require_admin)):
+    """The Administrator page guard's check, and its report of activity: 200 for a signed-in Administrator, with the
+    seconds left after this request extended the sign-in, 401 otherwise."""
+    return {"role": "admin", "seconds_left": s.seconds_left}
+
+
+@idle_router.get("/time-left")
+def time_left(s: sessions.Session = Depends(require_admin_unextended)):
+    """The seconds left of the sign-in, which this request does not extend: another tab may have been active."""
+    return {"seconds_left": s.seconds_left}
+
+
+@idle_router.post("/leave")
+def leave(s: sessions.Session = Depends(require_admin_unextended)):
+    """An Administrator page was closed, reloaded or left (AD-8): at most 30 seconds are left. The new page of a
+    reload, and every other open Administrator tab, extends the sign-in again with `me`."""
+    sessions.leave(s)
+    return {"ok": True}
 
 
 @router.get("/bookings")

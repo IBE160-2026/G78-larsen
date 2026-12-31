@@ -6,9 +6,9 @@ import psycopg
 
 
 def lifetime(role_sql: str) -> str:
-    """The one source of the sliding lifetimes (AD-8): Administrator 8 h, anonymous 24 h. `role_sql` is the SQL
+    """The one source of the sliding lifetimes (AD-8): Administrator 2 minutes, anonymous 24 h. `role_sql` is the SQL
     expression that yields the role (a column or a placeholder)."""
-    return f"CASE {role_sql} WHEN 'admin' THEN interval '8 hours' ELSE interval '24 hours' END"
+    return f"CASE {role_sql} WHEN 'admin' THEN interval '2 minutes' ELSE interval '24 hours' END"
 
 
 _ADMIN = "'admin'"  # the role as an SQL literal, for lifetime()
@@ -23,14 +23,26 @@ def create(c: psycopg.Connection, token_hash: bytes, role: str) -> int:
     ).fetchone()[0]
 
 
-def resolve_and_touch(c: psycopg.Connection, token_hash: bytes) -> tuple[int, str, int | None] | None:
-    """(id, role, account_id) of a still-valid session, sliding its expiry in the same statement; None when unknown
-    or expired. Run as one autocommit statement (`db.statement`), outside every action transaction (AD-4)."""
+def resolve_and_touch(
+    c: psycopg.Connection, token_hash: bytes, extend_admin: bool
+) -> tuple[int, str, int | None, float] | None:
+    """(id, role, account_id, seconds left) of a still-valid session, sliding its expiry in the same statement; None
+    when unknown or expired. An Administrator's expiry slides only with `extend_admin`. Run as one autocommit
+    statement (`db.statement`), outside every action transaction (AD-4)."""
     return c.execute(
-        f"UPDATE sessions SET expires_at = app_now() + {lifetime('role')} "
-        "WHERE token_hash = %s AND expires_at > app_now() RETURNING id, role, account_id",
-        (token_hash,),
+        "UPDATE sessions SET expires_at = CASE WHEN role = 'admin' AND NOT %(x)s THEN expires_at "
+        f"ELSE app_now() + {lifetime('role')} END "
+        "WHERE token_hash = %(h)s AND expires_at > app_now() "
+        "RETURNING id, role, account_id, extract(epoch FROM expires_at - app_now())::float",
+        {"h": token_hash, "x": extend_admin},
     ).fetchone()
+
+
+def leave(c: psycopg.Connection, sid: int) -> None:
+    """An Administrator tab was closed (AD-8): at most 30 seconds are left, never more than before."""
+    c.execute(
+        "UPDATE sessions SET expires_at = least(expires_at, app_now() + interval '30 seconds') WHERE id = %s", (sid,)
+    )
 
 
 def rotate(c: psycopg.Connection, sid: int, token_hash: bytes, account_id: int) -> bool:

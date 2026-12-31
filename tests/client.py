@@ -85,6 +85,13 @@ def sign_in(c: ApiClient, email: str | None = None, password: str | None = None)
     return c.post("/api/admin/sign-in", json=body)
 
 
+def sign_in_again(c: ApiClient) -> None:
+    """For a test that moves the clock while signed in: an Administrator sign-in ends after 2 minutes (AD-8)."""
+    assert c.post("/api/session", json={}).status_code == 200
+    assert sign_in(c).status_code == 200
+    c._session_id = None
+
+
 def admin_client(base: str, pg: psycopg.Connection | None = None) -> ApiClient:
     """A client with an Administrator session made by a real sign-in with the seeded account (AD-21): an anonymous
     session first, then `POST /api/admin/sign-in`. (`pg` is no longer needed; it stays for the existing callers.)"""

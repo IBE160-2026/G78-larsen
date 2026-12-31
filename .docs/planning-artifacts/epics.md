@@ -151,7 +151,7 @@ The PRD, the spine and the UX spines stay the source of truth. Each requirement 
 - AD-5: Seats left, booked and capacity come only from `seats_left()`, `window_booked_seats()`, `window_open_capacity()`.
 - AD-6, AD-25: Placement is derived, never stored; `placement(wid)` is the only computation and is read only under `/api/admin/`.
 - AD-7: Bookings are never deleted; migration `0002` adds `status` and `entry_time`.
-- AD-8: one `sessions` table with hashed 256-bit tokens; cookie HttpOnly, `SameSite=Strict`, `Path=/`, `Secure` when `BP_HTTPS`; created only by `POST /api/session` (Book seats, Sign-in, after `401 no_session`) and `POST /api/manage/open`; anonymous 24 h and Administrator 8 h, sliding; sign-in rotates the token on the same row; sign-out deletes it; CSRF by `Origin` or `Sec-Fetch-Site: same-origin`, else `403 cross_origin`.
+- AD-8: one `sessions` table with hashed 256-bit tokens; cookie HttpOnly, `SameSite=Strict`, `Path=/`, `Secure` when `BP_HTTPS`; created only by `POST /api/session` (Book seats, Sign-in, after `401 no_session`) and `POST /api/manage/open`; anonymous 24 h, sliding; Administrator 2 minutes from the last Administrator request, or about 30 seconds after the last Administrator tab is closed or left; sign-in rotates the token on the same row; sign-out deletes it; CSRF by `Origin` or `Sec-Fetch-Site: same-origin`, else `403 cross_origin`.
 - AD-9: `Idempotency-Key` on every confirming request; `idempotency_keys` table; only successes stored; a repeat returns the first outcome, any other known key is `409 invalid_key`.
 - AD-10: `/api/admin/` router (401 anonymous, 403 non-Administrator); unknown `/api` paths and 405s answer the JSON `404 not_found` envelope; `redirect_slashes=False`; links never built from the request.
 - AD-11: `sign_in_throttle` table locked `FOR UPDATE`; Argon2id (`argon2-cffi`), rehash on parameter change; one FR-19 password-rule function with a packaged common-password list, used by the seed, `create-admin` and later sign-up.
@@ -263,7 +263,7 @@ The PRD, the spine and the UX spines stay the source of truth. Each requirement 
 - **UX-DR29 Error and fallback pages.** "This page is not available." with a link to Landing for unknown addresses, unknown Bookings and API 404s (one component); "please try again" Notice on `error.js` and `global-error.js`; the `<noscript>` line.
 
 **Administrator (FR-15 to FR-17)**
-- **UX-DR30 Sign-in.** Administrator bar with the name only, heading, email, password, "Sign in". Every refusal (wrong email, wrong password, throttled) shows "Wrong email or password" in an Error summary with no Field error. An anonymous visit to any Administrator address goes to Sign-in; after Sign out, and after expiry on the next action, back to Sign-in (copy never says "session" for this).
+- **UX-DR30 Sign-in.** Administrator bar with the name only, heading, email, password, "Sign in". Every refusal (wrong email, wrong password, throttled) shows "Wrong email or password" in an Error summary with no Field error. An anonymous visit to any Administrator address goes to Sign-in; after Sign out, and when the sign-in ends (2 minutes without activity, with a warning after 1 minute, or about 30 seconds after the last Administrator tab is closed or left), back to Sign-in (copy never says "session" for this).
 - **UX-DR31 Booking list.** Administrator bar (Booking list, Outbox, Sign out); heading; a date Text field defaulting to today with "Previous day" and "Next day" links; one Session group per Session in time order with Seat capacity, Seats booked and Seats left, shown even without Bookings ("No bookings"); a full Session has an `unavailable` header with "Sold out" and "Seats left 0" in weight 600; Booking table with reference, name, email, Seats, total and time of booking (`dd.mm.yyyy HH:MM`, oldest first), numbers right-aligned in tabular figures; escaped text; read failure → Notice "please try again".
 - **UX-DR32 Outbox.** Administrator bar, heading, Outbox entries newest first, each always open with time, recipient, subject and full body with plain-text links; empty → "No emails".
 
@@ -801,7 +801,7 @@ So that only staff can reach the Administrator pages, and a guessed or stolen pa
 
 **Given** an anonymous browser session on the Sign-in page
 **When** `POST /api/admin/sign-in {email, password}` is sent with the correct credentials
-**Then** the same `sessions` row gets a new token (old token no longer works), its role becomes Administrator and its lifetime 8 hours, sliding (AD-8)
+**Then** the same `sessions` row gets a new token (old token no longer works), its role becomes Administrator and its lifetime 2 minutes from the last Administrator request (AD-8)
 **And** the response is a bare JSON object that never contains a password or hash (FR-15)
 **And** the frontend moves to the Booking list address (the page itself is built in Story 2.2; until then the address shows the Administrator bar and a heading only)
 
@@ -831,7 +831,7 @@ So that only staff can reach the Administrator pages, and a guessed or stolen pa
 **Given** the frontend
 **When** an anonymous visitor opens any Administrator address
 **Then** the page sends them to Sign-in and shows nothing else (UX-DR30, UJ-3)
-**And** an Administrator whose session has expired is sent to Sign-in on their next action, with copy that never uses the word "session" for this (UX-DR30, UX-DR37)
+**And** an Administrator is warned after 1 minute without activity and sent to Sign-in after 2, and is signed out about 30 seconds after the last Administrator tab is closed or left, with copy that never uses the word "session" for this (UX-DR30, UX-DR37)
 
 **Given** the Sign-in page and the shared Administrator bar component in `frontend/components/`
 **When** they render

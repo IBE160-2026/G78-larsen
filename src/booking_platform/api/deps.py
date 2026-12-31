@@ -31,6 +31,7 @@ def clear_session_cookie(response: Response) -> None:
 
 
 def current_session(request: Request) -> sessions.Session | None:
+    """The caller's session. It never extends an Administrator sign-in (AD-8)."""
     return sessions.resolve(request.cookies.get(COOKIE))
 
 
@@ -40,7 +41,7 @@ def require_session(s: sessions.Session | None = Depends(current_session)) -> se
     return s
 
 
-def require_admin(s: sessions.Session | None = Depends(current_session)) -> sessions.Session:
+def _admin(s: sessions.Session | None) -> sessions.Session:
     """The caller resolved from the session's account and role (AD-10). No session, or a session with no account
     (a Guest's booking session, RB-1), is anonymous: `401 not_signed_in`. An account without the Administrator role
     is `403 not_allowed` (unreachable in the Core, which has only Administrators)."""
@@ -49,3 +50,13 @@ def require_admin(s: sessions.Session | None = Depends(current_session)) -> sess
     if s.role != "admin":
         raise Refused("not_allowed")
     return s
+
+
+def require_admin(request: Request) -> sessions.Session:
+    """A signed-in Administrator, whose sign-in this request extends (AD-8)."""
+    return _admin(sessions.resolve(request.cookies.get(COOKIE), extend_admin=True))
+
+
+def require_admin_unextended(s: sessions.Session | None = Depends(current_session)) -> sessions.Session:
+    """A signed-in Administrator, without extending the sign-in: for asking how long is left, and for leaving."""
+    return _admin(s)

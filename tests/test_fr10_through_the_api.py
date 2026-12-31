@@ -189,9 +189,10 @@ def test_mixed_load_keeps_every_window_consistent(api, world, pg, database):
     lock = threading.Lock()
 
     # Every former session_id ("w<i>-<0..3>") is a client with its own session, and the Administrator calls use
-    # an Administrator session; all are made before the threads start.
+    # an Administrator session. They are made before the threads start; the Administrators sign in at the start of
+    # their own round, since the clock moves 20 minutes between rounds and a sign-in lasts 2 (AD-8).
     guests_of = {i: [api_client(world) for _ in range(4)] for i in range(32)}
-    admin_of = {i: admin_client(world, pg) for i in range(32)}
+    admin_of = {}
 
     def one(i):
         r = random.Random(i)
@@ -229,6 +230,7 @@ def test_mixed_load_keeps_every_window_consistent(api, world, pg, database):
 
     try:
         for rnd_i in range(4):
+            admin_of.update({i: admin_client(world, pg) for i in range(rnd_i * 8, rnd_i * 8 + 8)})
             with ThreadPoolExecutor(8) as ex:
                 list(ex.map(one, range(rnd_i * 8, rnd_i * 8 + 8)))
             set_clock(pg, EARLY + dt.timedelta(minutes=20 * (rnd_i + 1)))

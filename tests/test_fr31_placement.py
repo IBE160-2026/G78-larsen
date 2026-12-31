@@ -15,7 +15,7 @@ import datetime as dt
 
 import pytest
 
-from client import api_client
+from client import api_client, sign_in_again
 from conftest import SAUNAS, raw_booking, raw_whole, set_clock, state
 from placement import BLOCKED, MARKED, OPEN, WHOLE, Raw, assert_invariants, brute_force, placement, seats_of, violations
 from test_fr16_booking_list import DAY, NOT_SIGNED_IN, booking_list
@@ -202,6 +202,7 @@ def test_blocked_and_marked_saunas_count_none_and_a_released_mark_is_open(admin,
     got = check(pg, admin, [7, 5, 0, 0], 5)
     assert [s for _, s, _ in got] == [OPEN, OPEN, BLOCKED, MARKED]
     set_clock(pg, dt.datetime(2026, 12, 1, 5, 30, tzinfo=dt.UTC))  # 06:30 Oslo: the mark is released
+    sign_in_again(admin)
     got = check(pg, admin, [7, 5, 0, 0], 20)
     assert [s for _, s, _ in got] == [OPEN, OPEN, BLOCKED, OPEN]
 

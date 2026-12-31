@@ -49,11 +49,12 @@ export class ApiError extends Error {
 /**
  * Call the backend through the site's own origin.
  * @param {string} path a path that starts with `/api/`
- * @param {{method?: string, body?: unknown, idempotencyKey?: string, signal?: AbortSignal}} [options]
+ * @param {{method?: string, body?: unknown, idempotencyKey?: string, signal?: AbortSignal, keepalive?: boolean}} [options]
+ *   `keepalive`: the request outlives the page that sends it (`pagehide`)
  * @returns {Promise<any>} the parsed JSON body
  * @throws {ApiError}
  */
-export async function api(path, { method = 'GET', body, idempotencyKey, signal } = {}) {
+export async function api(path, { method = 'GET', body, idempotencyKey, signal, keepalive } = {}) {
   if (!path.startsWith('/api/')) throw new Error(`api(): ${path} is not an /api/ path`);
   const headers = { Accept: 'application/json' };
   if (body !== undefined) headers['Content-Type'] = 'application/json';
@@ -68,6 +69,7 @@ export async function api(path, { method = 'GET', body, idempotencyKey, signal }
       credentials: 'same-origin',
       cache: 'no-store',
       signal,
+      keepalive,
     });
   } catch {
     throw new ApiError(0, 'unavailable');

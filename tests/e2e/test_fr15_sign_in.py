@@ -268,20 +268,26 @@ def _expire_sign_in(stack) -> None:
 
 def test_a_401_on_the_booking_list_loads_sign_in_as_a_new_document(page: Page, base_url, stack):
     _sign_in_and_mark(page, base_url)
+    page.wait_for_function(f"sessionStorage.getItem('{LAST_DAY}')")
     _expire_sign_in(stack)
-    page.get_by_role("link", name="Next day").click()  # the same page reads another day: only the Booking list asks
+    # the page's reports of activity (AdminIdle) get through, so the 401 is the Booking list's own read
+    page.route("**/api/admin/me", lambda route: route.fulfill(status=200, content_type="application/json", body="{}"))
+    page.get_by_role("link", name="Next day").click()
     _wait_for_sign_in(page, base_url)
     assert page.evaluate(UNMARKED)
+    assert page.evaluate(f"sessionStorage.getItem('{LAST_DAY}')") is None  # the view choices are forgotten
 
 
 def test_a_401_on_the_outbox_loads_sign_in_as_a_new_document(page: Page, base_url, stack):
     _sign_in_and_mark(page, base_url)
+    page.wait_for_function(f"sessionStorage.getItem('{LAST_DAY}')")
     _expire_sign_in(stack)
     # the guard lets the Outbox through, so the 401 is the Outbox's own read
     page.route("**/api/admin/me", lambda route: route.fulfill(status=200, content_type="application/json", body="{}"))
     page.get_by_role("navigation", name="Administrator").get_by_role("link", name="Outbox").click()
     _wait_for_sign_in(page, base_url)
     assert page.evaluate(UNMARKED)
+    assert page.evaluate(f"sessionStorage.getItem('{LAST_DAY}')") is None  # the view choices are forgotten
 
 
 def test_a_401_on_the_guard_loads_sign_in_as_a_new_document(page: Page, base_url, stack):

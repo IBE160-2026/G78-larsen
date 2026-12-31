@@ -117,6 +117,7 @@ def create_app() -> FastAPI:
     app.include_router(public.router)
     app.include_router(admin.sign_in_router)
     app.include_router(admin.router)
+    app.include_router(admin.idle_router)
     app.include_router(manage_api.open_router)
     app.include_router(manage_api.router)
     app.add_middleware(RequestGuard)

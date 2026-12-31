@@ -74,7 +74,8 @@ export default function DayPickerPopup({ date, onPick }) {
 
   // Tab (or Shift+Tab) out of the toggle and pop-up closes it; a click on a blank part of the pop-up does not
   const onBlur = (e) => {
-    if (open && e.relatedTarget && rootRef.current && !rootRef.current.contains(e.relatedTarget)) setOpen(false);
+    if (!e.relatedTarget || e.relatedTarget.closest('dialog')) return; // the idle warning gives focus back (AdminIdle)
+    if (open && rootRef.current && !rootRef.current.contains(e.relatedTarget)) setOpen(false);
   };
 
   const pick = (iso) => {
