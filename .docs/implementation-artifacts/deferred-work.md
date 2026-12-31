@@ -238,3 +238,9 @@
 - source_spec: `.docs/implementation-artifacts/spec-fr-22-e2e-back-from-terms.md`
   summary: `test_fr23_keyboard_and_zoom.py` types into `#name` on Details right after a client navigation without waiting for FocusMover's h1 focus, the same race fixed in FR-22's Back test.
   evidence: Book seats -> Details is a client navigation; the test waits only for the URL and `#name`, so a late h1 focus can take focus before `keyboard.type`.
+
+## Deferred from: code review of spec-admin-session-expiry (2026-12-31)
+
+- source_spec: `.docs/implementation-artifacts/spec-admin-session-expiry.md`
+  summary: `AdminGuard`'s own `GET /api/admin/me` has no time limit, so a request that hangs leaves a blank page, without the "please try again" Notice or its retry.
+  evidence: `check` in `frontend/components/AdminGuard.js` calls `api()` without a signal, while `AdminIdle.js` uses `ask()` with a 10 s limit. Older than `8da5b29`; low.

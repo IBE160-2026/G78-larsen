@@ -47,6 +47,12 @@ def skip(page: Page, stack, seconds: float) -> None:
     page.clock.fast_forward(int(seconds * 1000))
 
 
+def stop_clock(page: Page) -> None:
+    """From here no timer of the page fires by itself: Playwright's clock otherwise runs on in real time."""
+    page.clock.pause_at(page.evaluate("Date.now()") + 1000)
+    page.wait_for_timeout(300)  # a question that was out has failed
+
+
 def until(check, what: str, timeout: float = 5) -> None:
     deadline = time.monotonic() + timeout
     while not check():
@@ -120,6 +126,18 @@ def held(page: Page, url: str):
     for route in routes:
         route.continue_()
     page.unroute(url)
+
+
+def refuse_left(page: Page) -> list:
+    """`time-left` gets no answer until `page.unroute(LEFT)`; the list grows by one for each question."""
+    asked = []
+
+    def refuse(route):
+        asked.append(route.request.url)
+        route.abort()
+
+    page.route(LEFT, refuse)
+    return asked
 
 
 # ------------------------------------------------------------------ idle
@@ -245,18 +263,46 @@ def test_a_device_that_wakes_without_a_network_goes_to_sign_in_once_it_is_back(p
     skip(page, stack, 3600)
     page.locator(".notice").wait_for()
     assert page.locator("#date").count() == 0 and page.locator("dialog").count() == 0
-    page.context.set_offline(False)  # the browser's own `online` event; the page's clock need not move
+    stop_clock(page)  # so only the browser's own `online` event can ask, not the 3 s interval
+    page.context.set_offline(False)
+    page.wait_for_url(base_url + SIGN_IN)
+    page.clock.resume()
     signed_out(page, base_url)
 
 
 def test_the_notice_asks_again_by_itself_when_the_browser_reports_no_change(page: Page, base_url, stack):
-    """The network can be up before the server is reachable, so `online` alone is not enough."""
+    """The network can be up before the server is reachable, so `online` alone is not enough, and nor is one retry."""
     sign_in(page, base_url, stack)
-    page.route(LEFT, lambda route: route.abort())
+    asked = refuse_left(page)
     skip(page, stack, 3600)
     page.locator(".notice").wait_for()
+    for _ in range(2):
+        before = len(asked)
+        page.clock.fast_forward(3_500)
+        until(lambda: page.evaluate("1") and len(asked) > before, "the page stopped asking")
+        page.wait_for_timeout(300)
+        assert page.locator(".notice").is_visible() and page.url == base_url + BOOKINGS
     page.unroute(LEFT)
     page.clock.fast_forward(3_500)
+    signed_out(page, base_url)
+
+
+def test_the_notice_does_not_ask_while_hidden_and_asks_at_once_when_shown_again(page: Page, base_url, stack):
+    sign_in(page, base_url, stack)
+    asked = refuse_left(page)
+    skip(page, stack, 3600)
+    page.locator(".notice").wait_for()
+    page.evaluate("Object.defineProperty(document, 'hidden', { configurable: true, get: () => true })")
+    page.wait_for_timeout(300)
+    before = len(asked)
+    page.clock.fast_forward(7_000)
+    page.wait_for_timeout(300)
+    assert len(asked) == before
+    stop_clock(page)  # so only being shown again can ask, not the 3 s interval
+    page.unroute(LEFT)
+    page.evaluate("delete document.hidden; document.dispatchEvent(new Event('visibilitychange'))")
+    page.wait_for_url(base_url + SIGN_IN)
+    page.clock.resume()
     signed_out(page, base_url)
 
 
@@ -274,6 +320,8 @@ def test_the_notice_neither_extends_a_sign_in_nor_leaves_while_it_lasts(page: Pa
     page.wait_for_timeout(300)
     assert page.locator(".notice").is_visible() and page.url == base_url + BOOKINGS
     assert seconds_left(stack) < before
+    skip(page, stack, 125)  # an answer with time left does not end the questions
+    signed_out(page, base_url)
 
 
 def test_a_device_that_wakes_past_the_limit_hides_guest_data_before_the_check(page: Page, base_url, stack):

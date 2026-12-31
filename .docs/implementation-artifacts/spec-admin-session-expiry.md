@@ -73,6 +73,28 @@ context: []
 - Given an Administrator booking as a Guest in the same browser, when the sign-in ends, then the booking continues through the existing `no_session` recovery.
 - Given the warning, when used by keyboard and screen reader, then it is a named modal dialog and passes axe.
 
+### Review Findings
+
+Code review of `8da5b29` (2026-12-31), four layers. All five patches applied the same day; the four tests of the Notice fail when the logic they cover is removed.
+
+- [x] [Review][Patch] The `online` test passes without the `online` listener (medium): Playwright's installed clock keeps running, so the 3 s interval signs the page out by itself [tests/e2e/test_admin_idle.py:242]
+- [x] [Review][Patch] No test needs a second question (medium): polling that stops after one failed retry, or after one 200, passes every test, and the Notice would stay until a reload again [tests/e2e/test_admin_idle.py:252]
+- [x] [Review][Patch] Asking when shown again, and not asking while hidden, has no test (medium) [frontend/components/AdminIdle.js:129]
+- [x] [Review][Patch] The `useSignInRetry` comment is inaccurate (low): the Notice stays until a reload or until the sign-in ends, a hidden page does not ask, and only this hook's own question extends nothing (`useCloseReport` still sends `/me` when another tab closes) [frontend/components/AdminIdle.js:116]
+- [x] [Review][Patch] The header comment is not rewrapped (low) [frontend/components/AdminGuard.js:8]
+- [x] [Review][Defer] The guard's own `/me` has no time limit, so a request that hangs leaves a blank page, without the Notice or its retry (low) [frontend/components/AdminGuard.js:33] — deferred: pre-existing
+
+Rejected:
+
+- An `online` or "shown again" event is dropped while a question hangs: low. Real, but the page recovers by itself within about 13 s, guest data is hidden, and the fix adds state.
+- The Notice stays, with no button, while the sign-in still has time left: low. Decided by Lisa (Spec Change Log); a reload gets the page back.
+- `EXPERIENCE.md` promises Sign-in "once the network is back": false. The row is about a sign-in that has ended, so the server's answer is 401.
+- The "Stay" and "Expired" matrix rows do not mention the retry: the fix is to edit this spec.
+- The spec does not mention that a hidden page does not ask: the fix is to edit this spec.
+- Retry after a failed first load or a failed "Stay signed in" is untested: low. Every path to the Notice sets the same status, which is the hook's only condition.
+- Fixed 3 s interval without backoff: low. Decided by Lisa; one small request per visible tab, and none from hidden ones.
+- The phone test was not repeated after the fix: false. PR #93 records it, on 2026-12-30, after `8da5b29`.
+
 ## Implementation Notes
 
 ## Spec Change Log

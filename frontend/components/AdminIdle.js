@@ -115,8 +115,9 @@ export function useCloseReport(on, onOver) {
 
 /**
  * While the Notice stands in for the page: ask whether the sign-in is over, when the network returns, when the page is
- * shown again and every 3 s in between. `time-left` extends nothing, so a page nobody uses never keeps a sign-in alive;
- * for the same reason an answer with time left changes nothing, and the Notice stays until the page is reloaded.
+ * shown again and every 3 s in between, but not while it is hidden. `time-left` extends nothing, so these questions never
+ * keep a sign-in alive (`useCloseReport` still answers for this tab when another one closes). An answer with time left
+ * changes nothing: the Notice stays until the page is reloaded or the sign-in ends.
  * @param {boolean} on true while the Notice shows
  * @param {() => void} onOver called when the server says the sign-in is over
  */

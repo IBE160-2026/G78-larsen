@@ -5,8 +5,7 @@
 // that answers 200. A 401 (anonymous, signed out, or a sign-in that has ended) replaces the page with Sign-in,
 // loaded as a new document, with no other copy. It never creates a session (AD-8): only Sign-in and Book seats do.
 // Any other failure shows the "please try again" Notice, and `useSignInRetry` then goes to Sign-in as soon as the server
-// says the sign-in is over. The server checks the role on every Administrator request
-// anyway (AD-10).
+// says the sign-in is over. The server checks the role on every Administrator request anyway (AD-10).
 //
 // Inside it, `AdminIdle` ends an idle sign-in on screen, after a warning, and `useCloseReport` tells the server when
 // this tab closes (AD-8, spec-admin-session-expiry).
