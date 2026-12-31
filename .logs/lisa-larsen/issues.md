@@ -393,5 +393,5 @@
 - [x] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — prøv automatisk utlogging av Administrator i Firefox, Safari og på mobil, også etter at enheten har sovet, og hør varselet med skjermleser (bare testet i Chromium med simulert tid) (løst 2026-12-30 for Firefox; resten står i de to neste punktene)
 - [ ] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — ekte Safari: sjekk om lukking av siste Administrator-fane logger ut etter ca. 30 s; i Playwrights WebKit på Windows kom `leave` ikke fram, så bare 2-minuttersgrensen gjaldt
 - [x] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — prøv utloggingen på mobil og etter at enheten har sovet, og hør varselet med skjermleser (løst 2026-12-30 for mobil og dvale; resten står i de to neste punktene)
-- [ ] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — prøv rettingen `8da5b29` på telefonen: etter dvale skal Sign in komme uten at siden lastes på nytt
+- [x] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — prøv rettingen `8da5b29` på telefonen: etter dvale skal Sign in komme uten at siden lastes på nytt (løst 2026-12-30: bestått)
 - [ ] 2026-12-30 [admin-okt-utlop](885-2026-12-30-09-27-24-admin-okt-utlop.md) — hør varselet om utlogging av Administrator med skjermleser
