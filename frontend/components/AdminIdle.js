@@ -20,6 +20,9 @@
 //   which answer with `/me` at once and again 2 s later, in case `leave` arrives late. A new page repeats `/me` once
 //   after 2 s for the same reason (reload). A move between Booking list and Outbox is no `pagehide`.
 // - Accepted: a tab the browser has frozen cannot answer, so closing another tab may sign it out.
+//
+// `useSignInRetry` belongs to the guard too, and runs while the "please try again" Notice shows: a phone that wakes past
+// the limit asks before its network is back, so the question is repeated until the server answers (Lisa 2026-12-30).
 import { useEffect, useId, useRef, useState } from 'react';
 import PrimaryButton from './PrimaryButton';
 import { ApiError, api } from '@/lib/api';
@@ -29,6 +32,7 @@ const LIMIT = 120_000; // only until the server has said how long is left
 const WARN_BEFORE = 60_000;
 const EVERY = 10_000; // between activity reports, and between questions while the warning shows
 const NO_ANSWER = 10_000; // a request without an answer by then has failed
+const RETRY = 3_000; // between questions while the Notice shows
 const SETTLE = 2_000; // after this a `leave` sent at the same time has arrived
 const CHANNEL = 'admin-tabs';
 const INPUT = ['pointerdown', 'pointermove', 'keydown', 'wheel', 'scroll', 'touchstart', 'touchmove'];
@@ -107,6 +111,40 @@ export function useCloseReport(on, onOver) {
       close();
     };
   }, [on]);
+}
+
+/**
+ * While the Notice stands in for the page: ask whether the sign-in is over, when the network returns, when the page is
+ * shown again and every 3 s in between. `time-left` extends nothing, so a page nobody uses never keeps a sign-in alive;
+ * for the same reason an answer with time left changes nothing, and the Notice stays until the page is reloaded.
+ * @param {boolean} on true while the Notice shows
+ * @param {() => void} onOver called when the server says the sign-in is over
+ */
+export function useSignInRetry(on, onOver) {
+  useEffect(() => {
+    if (!on) return undefined;
+    let live = true;
+    let asking = false;
+    const retry = async () => {
+      if (!live || asking || document.hidden) return;
+      asking = true;
+      try {
+        await ask('/api/admin/time-left');
+      } catch (err) {
+        if (live && isOver(err)) onOver();
+      }
+      asking = false;
+    };
+    const timer = setInterval(retry, RETRY);
+    window.addEventListener('online', retry);
+    document.addEventListener('visibilitychange', retry);
+    return () => {
+      live = false;
+      clearInterval(timer);
+      window.removeEventListener('online', retry);
+      document.removeEventListener('visibilitychange', retry);
+    };
+  }, [on, onOver]);
 }
 
 /**

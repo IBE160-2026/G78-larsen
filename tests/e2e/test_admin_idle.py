@@ -239,6 +239,43 @@ def test_at_the_limit_without_an_answer_guest_data_is_gone(page: Page, base_url,
     assert page.url == base_url + BOOKINGS
 
 
+def test_a_device_that_wakes_without_a_network_goes_to_sign_in_once_it_is_back(page: Page, base_url, stack):
+    sign_in(page, base_url, stack)
+    page.context.set_offline(True)
+    skip(page, stack, 3600)
+    page.locator(".notice").wait_for()
+    assert page.locator("#date").count() == 0 and page.locator("dialog").count() == 0
+    page.context.set_offline(False)  # the browser's own `online` event; the page's clock need not move
+    signed_out(page, base_url)
+
+
+def test_the_notice_asks_again_by_itself_when_the_browser_reports_no_change(page: Page, base_url, stack):
+    """The network can be up before the server is reachable, so `online` alone is not enough."""
+    sign_in(page, base_url, stack)
+    page.route(LEFT, lambda route: route.abort())
+    skip(page, stack, 3600)
+    page.locator(".notice").wait_for()
+    page.unroute(LEFT)
+    page.clock.fast_forward(3_500)
+    signed_out(page, base_url)
+
+
+def test_the_notice_neither_extends_a_sign_in_nor_leaves_while_it_lasts(page: Page, base_url, stack):
+    sign_in(page, base_url, stack)
+    with held(page, LEFT) as asked:
+        page.clock.fast_forward(125_000)  # only the browser's time passes: the server has time left
+        until(lambda: page.evaluate("1") and asked, "the server was not asked")
+        asked.pop().abort()
+        page.locator(".notice").wait_for()
+    before = seconds_left(stack)
+    with page.expect_response(LEFT) as answer:
+        page.clock.fast_forward(3_500)
+    assert answer.value.status == 200
+    page.wait_for_timeout(300)
+    assert page.locator(".notice").is_visible() and page.url == base_url + BOOKINGS
+    assert seconds_left(stack) < before
+
+
 def test_a_device_that_wakes_past_the_limit_hides_guest_data_before_the_check(page: Page, base_url, stack):
     window = free_windows(base_url)[2]
     guest = page.context.browser.new_context(base_url=base_url, ignore_https_errors=True).new_page()

@@ -44,7 +44,7 @@ context: []
 | Other tab active | This tab idle | No warning, or an open one closes | N/A |
 | Tab closed | Last Administrator tab | 401 after 30 s; reopened sooner, still signed in | Lost report: idle limit applies |
 | One of two closed | Other tab open | Other tab stays signed in | N/A |
-| Device wakes | Shown again past the limit | Guest data hidden before the check, then Sign-in | No answer: Notice |
+| Device wakes | Shown again past the limit | Guest data hidden before the check, then Sign-in | No answer: Notice, then Sign-in by itself once the server answers 401 |
 
 </frozen-after-approval>
 
@@ -78,6 +78,8 @@ context: []
 ## Spec Change Log
 
 - 2026-12-30, review (intent gap, resolved by Lisa): the Administrator sign-in and the Guest pages of one browser share a `sessions` row, so a Manage grant, a reloaded Confirmation, a Hold and the retry of a lost Pay answer end with the sign-in. Decision: accepted, as Sign out already works, and documented in `README.md`. "No change to Guest pages or Manage grants" means their code and rules. No code was reverted.
+
+- 2026-12-30, manual test on Lisa's phone (renegotiated by Lisa): the phone woke past the limit before its network was back, so the Notice stayed until she reloaded. Decision: while the Notice shows, the page asks `time-left` again on `online`, when shown again and every 3 s, and goes to Sign-in on 401. An answer with time left changes nothing, so an unused page never extends the sign-in. The matrix row "Device wakes" is changed accordingly.
 
 ## Review Triage Log
 
