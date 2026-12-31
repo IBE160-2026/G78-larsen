@@ -238,3 +238,9 @@
 - source_spec: `.docs/implementation-artifacts/spec-fr-22-e2e-back-from-terms.md`
   summary: `test_fr23_keyboard_and_zoom.py` types into `#name` on Details right after a client navigation without waiting for FocusMover's h1 focus, the same race fixed in FR-22's Back test.
   evidence: Book seats -> Details is a client navigation; the test waits only for the URL and `#name`, so a late h1 focus can take focus before `keyboard.type`.
+- source_spec: none
+  summary: End the administrator session when it has been idle for a set time or the browser has been closed.
+  evidence: Split from a three-goal request on 2026-12-30 (admin session expiry, wordmark centring at 600–1023 px, finishing the Change-page hook); each is a separate shippable PR, and the hook was taken first.
+- source_spec: none
+  summary: Centre the wordmark at viewport widths from 600 px to 1023 px.
+  evidence: Split from a three-goal request on 2026-12-30 (admin session expiry, wordmark centring at 600–1023 px, finishing the Change-page hook); each is a separate shippable PR, and the hook was taken first.
